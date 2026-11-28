@@ -5,6 +5,7 @@ import io
 import sys
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -23,7 +24,11 @@ class GitApi:
     def __init__(self, path):
         self.path=path
         self.writes=[]
+        self.immutable_cache={}
+        self.written_blobs=set()
+        self.git_processes=0
         self.git("init","--bare","-q")
+        assert Path(self.git("rev-parse","--absolute-git-dir")).resolve() == Path(path).resolve()
         self.meta={"full_name":REPO,"id":42,"default_branch":"main","private":False}
         self.product=self.commit(self.tree({"product.txt":"unchanged\n"}),[])
         self.ref("main",self.product)
@@ -41,28 +46,85 @@ class GitApi:
         self.old=self.commit(self.tree(self.initial),[self.product])
         self.ref(install.BRANCH,self.old)
         self.ahead=True
+    def git_env(self):
+        env = dict(os.environ)
+        for key in ("GIT_DIR","GIT_WORK_TREE","GIT_COMMON_DIR","GIT_INDEX_FILE",
+                    "GIT_OBJECT_DIRECTORY","GIT_ALTERNATE_OBJECT_DIRECTORIES",
+                    "GIT_NAMESPACE","GIT_GRAFT_FILE","GIT_REPLACE_REF_BASE","GIT_SHALLOW_FILE"):
+            env.pop(key,None)
+        return {**env,"GIT_AUTHOR_NAME":"VIB test","GIT_AUTHOR_EMAIL":"vib@example.invalid",
+                "GIT_COMMITTER_NAME":"VIB test","GIT_COMMITTER_EMAIL":"vib@example.invalid",
+                "GIT_NO_REPLACE_OBJECTS":"1","GIT_INDEX_FILE":str(Path(self.path)/"fixture-index")}
+
+    def git_raw(self,*args,data=None):
+        self.git_processes += 1
+        return subprocess.check_output(["git","-C",self.path,*args],
+            input=data.encode("utf-8") if data is not None else None,
+            env=self.git_env()).decode("utf-8")
+
     def git(self,*args,data=None):
-        env={**os.environ,"GIT_AUTHOR_NAME":"VIB test","GIT_AUTHOR_EMAIL":"vib@example.invalid",
-             "GIT_COMMITTER_NAME":"VIB test","GIT_COMMITTER_EMAIL":"vib@example.invalid",
-             "GIT_INDEX_FILE":str(Path(self.path)/"fixture-index")}
-        return subprocess.check_output(["git","-C",self.path,*args],input=data.encode("utf-8") if data is not None else None,env=env).decode("utf-8").strip()
+        # Only cache successful reads of immutable exact objects in this
+        # disposable repository. Never cache ref observations or API results.
+        sha = lambda value: bool(re.fullmatch(r"[0-9a-f]{40}",value))
+        immutable = data is None and (
+            (len(args)==2 and args[0]=="rev-parse" and re.fullmatch(r"[0-9a-f]{40}\^\{tree\}",args[1]))
+            or (len(args)==4 and args[:3]==("ls-tree","-r","-t") and sha(args[3]))
+            or (len(args)==5 and args[:4]==("rev-list","--parents","-n","1") and sha(args[4]))
+            or (len(args)==3 and args[0]=="merge-base" and sha(args[1]) and sha(args[2])))
+        if immutable and args in self.immutable_cache:
+            return self.immutable_cache[args]
+        value = self.git_raw(*args,data=data).strip()
+        if immutable:
+            self.immutable_cache[args] = value
+        return value
+
     def tree(self,files,base=None):
         self.git("read-tree",base or "--empty")
+        entries = []
         for p,s in files.items():
-            blob=self.git("hash-object","-w","--stdin",data=s)
-            self.git("update-index","--add","--cacheinfo","100644",blob,p)
+            blob = lifecycle.blob_id(s)
+            if blob not in self.written_blobs:
+                assert self.git("hash-object","-w","--stdin",data=s) == blob
+                self.written_blobs.add(blob)
+            entries.append(f"100644 {blob}\t{p}\n")
+        if entries:
+            self.git("update-index","--add","--index-info",data="".join(entries))
         return self.git("write-tree")
-    def commit(self,tree,parents):
+
+    def commit(self,tree,parents,message="fixture\n"):
         args=["commit-tree",tree]
         for p in parents: args.extend(["-p",p])
-        return self.git(*args,data="fixture\n")
+        return self.git(*args,data=message)
+
     def ref(self,name,sha=None):
         if sha:
             self.git("update-ref","refs/heads/"+name,sha)
         else:
+            # Read the ordinary loose fixture ref fresh; symbolic, packed
+            # or missing refs fall back to Git. Writes retain the real CAS.
+            if name in ("main",install.BRANCH):
+                path = Path(self.path)/"refs"/"heads"/name
+                try:
+                    value = path.read_text(encoding="ascii").strip()
+                except FileNotFoundError:
+                    pass
+                else:
+                    if re.fullmatch(r"[0-9a-f]{40}",value):
+                        return value
             return self.git("rev-parse","--verify","refs/heads/"+name)
+
     def read(self,sha,path):
-        return subprocess.check_output(["git","-C",self.path,"show",sha+":"+path]).decode("utf-8")
+        if re.fullmatch(r"[0-9a-f]{40}",sha):
+            tree = self.git("rev-parse",sha+"^{tree}")
+            for line in self.git("ls-tree","-r","-t",tree).splitlines():
+                meta,p = line.split("\t",1)
+                mode,kind,blob = meta.split()
+                if p == path and kind == "blob":
+                    key = ("blob-read",blob)
+                    if key not in self.immutable_cache:
+                        self.immutable_cache[key] = self.git_raw("cat-file","blob",blob)
+                    return self.immutable_cache[key]
+        return self.git_raw("show",sha+":"+path)
     def request(self,method,path,body=None):
         if method!="GET": self.writes.append((method,path,body))
         if path==PREFIX: return self.meta
@@ -86,7 +148,7 @@ class GitApi:
         if method=="POST" and path==PREFIX+"/git/trees":
             return {"sha":self.tree({r["path"]:r["content"] for r in body["tree"]},body.get("base_tree"))}
         if method=="POST" and path==PREFIX+"/git/commits":
-            return {"sha":self.commit(body["tree"],body["parents"])}
+            return {"sha":self.commit(body["tree"],body["parents"],body["message"])}
         if method=="PATCH" and path==PREFIX+"/git/refs/heads/"+install.BRANCH:
             assert body["force"] is False
             old=self.ref(install.BRANCH)
@@ -631,6 +693,8 @@ class LifecycleTests(unittest.TestCase):
         # explicitly simulated, not assertions of real owner decisions or CI.
         # The actual historical content/ancestry mapping still needs review.
         import time
+        started = time.perf_counter()
+        processes_before = self.api.git_processes
         api = self.api
         repo = manifest["target_repository"]
         repo_id = manifest["target_repository_id"]
@@ -797,6 +861,14 @@ class LifecycleTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"integration debt"):
                 session.require_integration_debt_clear(api,observed,999)
             self.assertEqual(len(session.unresolved_integration_debt(observed)),10)
+            self.assertIn("VIB-Deferred-Package-Policy: "+session.closure_digest(approval),
+                          api.git("show","-s","--format=%B",upgraded))
+            duplicate = copy.deepcopy(current)
+            duplicate["handoff"]["history"].append(copy.deepcopy(handoff["history"][11]))
+            with self.assertRaisesRegex(ValueError,"retained staged debt"):
+                lifecycle.deferred_package_binding(duplicate,candidate,product_tree,package,new_package)
+        print(f"VIB actual-state simulated rehearsal: {time.perf_counter()-started:.2f}s; "
+              f"{self.api.git_processes-processes_before} fixture Git processes",flush=True)
 
     def test_exact_041_package_reconciliation_then_idle_upgrade(self):
         # Disposable Git objects only; the real installed branch is never written.
