@@ -626,6 +626,178 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(state,before)
         self.assertEqual(self.api.writes,[])
 
+        # Full structural rehearsal: use the original ledger and all 65 archives
+        # in disposable Git. All remote PR, approval and run receipts below are
+        # explicitly simulated, not assertions of real owner decisions or CI.
+        # The actual historical content/ancestry mapping still needs review.
+        import time
+        api = self.api
+        repo = manifest["target_repository"]
+        repo_id = manifest["target_repository_id"]
+        prefix = "/repos/"+repo
+        old_source = manifest["source_sha"]
+        new_package = {dest:git("show","HEAD:"+src).decode("utf-8")
+                       for src,dest in install.PACKAGE.items()}
+        base = api.product
+        product_tree = api.tree(new_package)
+        candidate = api.commit(product_tree,[base])
+        preview = api.commit(product_tree,[base,candidate])
+        merged = api.git("commit-tree",product_tree,"-p",base,"-p",candidate,
+                         data="SIMULATED product merge for #96 rehearsal\n")
+        api.meta.update(full_name=repo,id=repo_id)
+        start = api.commit(api.tree({**package,"vib-install.json":blob("vib-install.json"),
+                    session.LEDGER:blob(session.LEDGER),session.HANDOFF:blob(session.HANDOFF),
+                    "notes/custom.md":"preserve fixture bytes\n"}),[api.old])
+        api.ref(install.BRANCH,start)
+        staged = [row for row in ledger["issues"] if row["state"] == "staged"]
+        staged_fixes = {r["handoff"]["fix_sha"] for row in staged
+                        for r in records[row["issue"]]}
+        # A distinct PR and run identity avoids recycling historical receipts.
+        pre_id, post_id, workflow = 991000001, 991000002, 991000003
+        run_link = f"https://github.com/{repo}/actions/runs/{pre_id}/attempts/1"
+        pr = {"number":103,"state":"open","merged":False,"merge_commit_sha":preview,
+              "head":{"sha":candidate,"repo":{"id":repo_id}},
+              "base":{"sha":base,"ref":"main","repo":{"id":repo_id}}}
+        pre = {"id":pre_id,"run_attempt":1,"repository":{"id":repo_id},
+               "event":"pull_request","head_sha":preview,"status":"completed","conclusion":"success",
+               "pull_requests":[{"number":103,"head":{"sha":candidate},"base":{"sha":base}}]}
+        post = {"id":post_id,"run_attempt":1,"repository":{"id":repo_id},
+                "head_repository":{"id":repo_id},"workflow_id":workflow,"event":"push",
+                "head_branch":"main","head_sha":merged,"status":"completed","conclusion":"success"}
+        checks = {row["issue"]:[{"text":criterion,"checks":[{"run":post_id,"attempt":1,
+                    "workflow_id":workflow,"job_name":"simulated criterion mapping",
+                    "steps":[f"SIMULATED {row['issue']} criterion {i}"]}]}
+                    for i,criterion in enumerate(row["acceptance"])] for row in ledger["issues"]}
+        jobs = [{"id":991000004,"name":"simulated criterion mapping","run_id":post_id,
+                 "run_attempt":1,"head_sha":merged,"status":"completed","conclusion":"success",
+                 "steps":[{"name":check["checks"][0]["steps"][0],"status":"completed",
+                           "conclusion":"success"} for entries in checks.values() for check in entries]}]
+        request = api.request
+        def simulated(method,path,body=None):
+            if method == "GET" and path.startswith(prefix+"/compare/"):
+                a,b = path.rsplit("/",1)[1].split("...")
+                # Historical source/PR ancestry is an explicit simulator input.
+                # Local synthetic product and installed ancestry uses real Git.
+                if (a==old_source and b==candidate) or (a in staged_fixes and b==candidate):
+                    ancestor = a
+                elif a==manifest["product_baseline_sha"] and b==merged:
+                    ancestor = a
+                else:
+                    ancestor = api.git("merge-base",a,b)
+                return {"status":"identical" if a==b else "ahead" if ancestor==a else "diverged",
+                        "merge_base_commit":{"sha":ancestor}}
+            if method == "GET" and path == prefix+"/pulls/103":
+                return copy.deepcopy(pr)
+            if method == "GET" and path.startswith(prefix+"/issues/"):
+                return {"number":int(path.rsplit("/",1)[1]),"state":"open"}
+            if method == "GET" and path.endswith("/attempts/1/jobs?per_page=100"):
+                return {"total_count":len(jobs),"jobs":copy.deepcopy(jobs)}
+            if method == "GET" and "/actions/runs/" in path:
+                number = int(path.split("/actions/runs/",1)[1].split("/")[0])
+                return copy.deepcopy({pre_id:pre,post_id:post}[number])
+            result = request(method,PREFIX+path[len(prefix):],body)
+            if method == "GET" and path.startswith(prefix+"/git/commits/"):
+                sha = path.rsplit("/",1)[1]
+                result["parents"] = [{"sha":v} for v in api.git("rev-list","--parents","-n","1",sha).split()[1:]]
+            return result
+        def review(current,row,fix):
+            return {"schema_version":1,"repository":repo,"repository_id":repo_id,"product_branch":"main",
+                    "source_sha":current["manifest"]["source_sha"],"installed_sha":current["ref"],
+                    "pull_request":103,"head_sha":candidate,"base_sha":base,"merge_sha":merged,
+                    "issues":[{"issue":row["issue"],"version":row["version"],"fix_sha":fix,
+                               "criteria":checks[row["issue"]]}]}
+        def replay_old_reader(current):
+            with tempfile.TemporaryDirectory() as directory:
+                folder = Path(directory)
+                for name,value in package.items():
+                    dest = folder/name
+                    dest.parent.mkdir(parents=True,exist_ok=True)
+                    dest.write_bytes(value.encode("utf-8"))
+                (folder/"tools"/"__init__.py").write_text("",encoding="utf-8")
+                code = ("import json,sys; from tools import session; "
+                        "assert session.__file__.startswith(sys.argv[1]); "
+                        "data=json.load(sys.stdin); session.validate_handoff(data['handoff'],data['ledger'])")
+                subprocess.run([sys.executable,"-B","-c",code,str(folder)],cwd=folder,
+                    input=json.dumps({"ledger":current["ledger"],"handoff":current["handoff"]}),
+                    text=True,check=True,capture_output=True,timeout=60)
+        with patch.object(api,"request",side_effect=simulated), patch.object(install,"source_files",
+                side_effect=lambda _,sha:dict({old_source:package,candidate:new_package,merged:new_package}[sha])):
+            current = session.load(api,repo,start)
+            def publish(l,h,number,policy=None):
+                self.assertEqual(h["history"][:65],handoff["history"])
+                self.assertEqual(session.save(api,current,l,h,issue=number,policy=policy)["status"],"planned")
+                new = session.save(api,current,l,h,True,issue=number,policy=policy)["installed_sha"]
+                return session.load(api,repo,new)
+            for expected,opts in (("Validate",{"fix":candidate,"candidate":candidate,"pr":103}),
+                                  ("Internal Auditor",{"evidence":[run_link]}),("Head",{})):
+                l,h = session.advance(api,current,"SIMULATED normal phase",**opts)
+                current = publish(l,h,96)
+                self.assertEqual(current["handoff"]["active"]["phase"],expected)
+            replay_old_reader(current)
+            api.ref("main",merged)
+            pr.update(state="closed",merged=True,merge_commit_sha=merged)
+            current = session.load(api,repo,current["ref"])
+            original_active = copy.deepcopy(current["handoff"]["active"])
+            for row in staged:
+                number = row["issue"]
+                # All actual staged rows have one distinct fix, sometimes
+                # multiple historical occurrences. Keep all original occurrences.
+                occurrences = [(i,r) for i,r in enumerate(current["handoff"]["history"])
+                               if r["handoff"]["issue"]==number and r["disposition"]=="staged"]
+                self.assertEqual(len({r["handoff"]["fix_sha"] for _,r in occurrences}),1)
+                index,archive = occurrences[-1]
+                fix = archive["handoff"]["fix_sha"]
+                policy = {"schema_version":1,"outcome":"historical_product_integration",
+                          "archive_index":index,"archive_digest":session.closure_digest(archive),
+                          "premerge":{"merge_sha":preview,"evidence":[run_link]},
+                          "review":review(current,row,fix)}
+                decision = "SIMULATED reviewed replacement PR; not owner authority"
+                now = int(time.time())
+                policy["replacement"] = {"policy_sha256":session.closure_digest(policy),
+                    "preview_tree_sha":product_tree,"owner_decision":decision,
+                    "content_review":"SIMULATED retained content and criterion review, not live evidence",
+                    "approved_at":now,"expires_at":now+3600}
+                l,h = session.reconcile(api,current,number,decision,policy=policy)
+                current = publish(l,h,number,policy)
+                self.assertEqual(current["handoff"]["active"],original_active)
+            self.assertEqual(len(session.unresolved_integration_debt(current)),10)
+            replay_old_reader(current)
+            # Only simulated criterion proof is supplied here. In production,
+            # no actual #96 acceptance/closure is inferred from this replay.
+            active_row = next(row for row in ledger["issues"] if row["issue"]==96)
+            policy = review(current,active_row,candidate)
+            l,h = session.finish(api,current,"integrated","SIMULATED product integration only",policy=policy)
+            current = publish(l,h,96,policy)
+            self.assertIsNone(current["handoff"]["active"])
+            self.assertEqual(len(current["handoff"]["history"]),98)
+            replay_old_reader(current)
+            deferred = {row["issue"]:row for row in ledger["issues"] if row["state"]=="deferred"}
+            self.assertEqual({row["issue"]:row for row in current["ledger"]["issues"]
+                              if row["state"]=="deferred"},deferred)
+            plan = lifecycle.upgrade(api,repo,current["ref"],candidate,preserve_deferred=True)
+            binding = plan["deferred_package_binding"]
+            self.assertEqual({item["issue"] for item in binding["obligations"]},set(deferred))
+            self.assertEqual({item["archive_index"] for item in binding["obligations"] if item["issue"]==34},{11,39})
+            self.assertEqual({item["archive_index"] for item in binding["obligations"] if item["issue"]==40},{6,50})
+            now = int(time.time())
+            approval = {"binding":binding,"owner_decision":"SIMULATED package maintenance only",
+                        "reasons":[{"archive_index":item["archive_index"],"reason":"Retain actual historical debt"}
+                                   for item in binding["obligations"]],
+                        "approved_at":now,"expires_at":now+3600}
+            prior_pin = current["ref"]
+            upgraded = lifecycle.upgrade(api,repo,prior_pin,candidate,preserve_deferred=True,
+                deferred_policy=approval,apply=True,owner_approved=True)["installed_sha"]
+            observed = session.load(api,repo,upgraded)
+            self.assertEqual(observed["ledger"],current["ledger"])
+            self.assertEqual(observed["handoff"],current["handoff"])
+            self.assertEqual(observed["handoff"]["history"][:65],handoff["history"])
+            self.assertEqual(api.ref("main"),merged)
+            for name in (session.LEDGER,session.HANDOFF,"notes/custom.md"):
+                self.assertEqual(api.read(prior_pin,name),api.read(upgraded,name))
+            with self.assertRaisesRegex(ValueError,"integration debt"):
+                session.require_integration_debt_clear(api,observed,999)
+            self.assertEqual(len(session.unresolved_integration_debt(observed)),10)
+
     def test_exact_041_package_reconciliation_then_idle_upgrade(self):
         # Disposable Git objects only; the real installed branch is never written.
         root = Path(__file__).resolve().parents[1]
