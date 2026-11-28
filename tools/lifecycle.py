@@ -130,13 +130,13 @@ def deferred_package_binding(state, source_sha, base_tree, old_files, new_files)
                     fix = "d9994cfb699409d6d377e8edd72e8865c2cfa1e7"
                     parked = (state["ledger"]["repository"] == install.SOURCE
                               and row["issue"] == 34 and row["version"] == "v0.0.0.32"
+                              and index == 11
+                              and session.closure_digest(record) == "a80f6a3c94d43336975356760f52afcb47d3720a882cd8fecaaf778b41f5c0c4"
                               and record["disposition"] == "staged"
                               and record["handoff"]["fix_sha"] == fix
-                              and record["handoff"]["pull_request"] == 2
-                              and record["handoff"]["candidate_sha"] == "1e85153765c0ca908f2ee44f2973ba59b0669c23"
-                              and any(prior["disposition"] == "deferred"
-                                      and prior["handoff"]["fix_sha"] == fix
-                                      and prior["handoff"]["candidate_sha"] == "26e9fe8c019a33c5f84f77a37da70925505204e3"
+                              and len(state["handoff"]["history"]) > 39
+                              and any(prior is state["handoff"]["history"][39]
+                                      and session.closure_digest(prior) == "be236e1e09faa6caa092c20f29a472546c43d9613aed30d53fff5f6b3a0c67be"
                                       for prior in records[row["issue"]]))
                     if not parked:
                         raise ValueError("Package preservation refuses retained staged debt")

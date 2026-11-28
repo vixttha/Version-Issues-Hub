@@ -1012,7 +1012,18 @@ def inspect(api, state, requested=None):
     if inspected and status in ("resume", "staged"):
         if inspected["pull_request"] is not None:
             try:
-                pr = get_pr(api, state, inspected)
+                if staged is not None:
+                    pr = pr_response(api.request("GET",state["prefix"]+"/pulls/"+
+                                                  str(issue_number(inspected["pull_request"]))))
+                    if (not install.same_id(pr.get("number"),inspected["pull_request"])
+                            or pr["base"].get("ref") != state["manifest"]["product_branch"]
+                            or not install.same_id(pr["base"]["repo"].get("id"),
+                                                   state["manifest"]["target_repository_id"])):
+                        raise ValueError("Staged PR identity or target changed")
+                    if pr.get("state") == "open" and pr["head"].get("sha") != inspected["candidate_sha"]:
+                        raise ValueError("Open staged PR candidate changed")
+                else:
+                    pr = get_pr(api, state, inspected)
             except ValueError:
                 status = "stale_candidate"
             else:
@@ -1408,7 +1419,8 @@ def renewed_staged_basis(state, number, index):
     pinless = current["disposition"] == "deferred" and fix is None
     renewal = (current["disposition"] in ("staged", "deferred")
                and fix == prior["handoff"]["fix_sha"]
-               and deferral_record(current, historical=True) is not None)
+               and (current["disposition"] == "deferred"
+                    or deferral_record(current, historical=True) is not None))
     return (prior["handoff"]["issue"] == number and eligible_product_proof_basis(prior)
             and prior["handoff"]["fix_sha"] is not None and (pinless or renewal)
             and any(prior is r for r in outstanding_integration_records(
@@ -2742,6 +2754,11 @@ def save(api, state, ledger, handoff, apply=False, *, issue=None, operation_id=N
             record = state["handoff"]["history"][proof["archive_index"]]
             check_replacement_approval(proof, record, proof["replacement"]["owner_decision"])
     now = time.time()
+    for proof in historical:
+        if isinstance(proof, dict) and "replacement" in proof:
+            approval = proof["replacement"]
+            if not approval["approved_at"] <= now < approval["expires_at"]:
+                raise ValueError("Staged replacement approval expired before publication")
     for deferral in policies:
         if not deferral["approved_at"] <= now < deferral["expires_at"]:
             if recovery:

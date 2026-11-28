@@ -164,7 +164,7 @@ def check_receipt_scope(ledger, scope, previous=None):
 def verify_fix_ancestry(version, fix, candidate):
     if git("cat-file", "-t", fix) != "commit":
         raise ValueError(f"Fix revision for {version} is not a commit")
-    result = subprocess.run(["git", "merge-base", "--is-ancestor", fix, candidate], check=False)
+    result = subprocess.run(["git", "--no-replace-objects", "merge-base", "--is-ancestor", fix, candidate], check=False)
     if result.returncode != 0:
         raise ValueError(f"Fix revision for {version} is not in candidate history: {fix}")
 

@@ -78,6 +78,20 @@ class RecoveryPlanTests(unittest.TestCase):
         self.assertEqual(result["recovery_status"], "merged_reconciliation_required")
         self.assertEqual(result["evidence_reuse"]["links"], [])
 
+    def test_staged_closed_pr_with_changed_head_offers_recovery_binding(self):
+        self.audited()
+        self.advance()
+        self.state["ledger"],self.state["handoff"] = session.finish(
+            self.api,self.state,"staged","Stage original")
+        self.api.pr["head"]["sha"] = "9"*40
+        self.assertEqual(self.plan(247)["recovery_status"],"stale_candidate")
+        self.api.pr.update(state="closed",merged=False)
+        result = self.plan(247)
+        self.assertEqual(result["recovery_status"],"closed_pr_rework_required")
+        self.assertIsNotNone(result["recovery_claim_binding"])
+        self.api.pr["merged"] = True
+        self.assertEqual(self.plan(247)["recovery_status"],"merged_reconciliation_required")
+
     def test_pending_closure_overrides_explicit_issue_guidance(self):
         self.audited()
         with patch.object(session, "pending_closure", return_value={"status": "executing"}):
