@@ -958,11 +958,18 @@ class IntegrationIntegrityTests(unittest.TestCase):
         forged = copy.deepcopy(handoff)
         forged["history"][-1]["decision"] = session.HISTORICAL_INTEGRATION_DECISION + json.dumps(
             {"owner_decision":decision,"policy":stripped},sort_keys=True,separators=(",",":"))
+        invalid_digest = copy.deepcopy(handoff)
+        invalid_digest["history"][-1]["decision"] = session.HISTORICAL_INTEGRATION_DECISION + json.dumps(
+            {"owner_decision":decision,"policy":wrong},sort_keys=True,separators=(",",":"))
+        mislabeled = copy.deepcopy(forged)
+        mislabeled["history"][-1]["handoff"]["pull_request"] = 8
         for apply in (False, True):
-            with self.assertRaises(ValueError):
-                session.save(self.api,self.state,ledger,handoff,apply,issue=247,policy=wrong)
+            with self.assertRaisesRegex(ValueError,"differs from exact reviewed proof"):
+                session.save(self.api,self.state,ledger,invalid_digest,apply,issue=247,policy=wrong)
             with self.assertRaisesRegex(ValueError,"replacement PR approval"):
                 session.save(self.api,self.state,ledger,forged,apply,issue=247,policy=stripped)
+            with self.assertRaisesRegex(ValueError,"replacement PR approval"):
+                session.save(self.api,self.state,ledger,mislabeled,apply,issue=247,policy=stripped)
         self.assertEqual(self.api.writes,[])
 
     def test_historical_batch_requires_every_distinct_fix(self):

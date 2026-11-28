@@ -123,6 +123,23 @@ def deferred_package_binding(state, source_sha, base_tree, old_files, new_files)
     for row in sorted(debt, key=lambda value: value["issue"]):
         for index, record in enumerate(state["handoff"]["history"]):
             if any(record is prior for prior in records[row["issue"]]):
+                if record["disposition"] != "deferred":
+                    # Exact parked #34 incident: its earlier staged timing fix
+                    # remains evidence for the identical later deferred fix.
+                    # This is not a general exemption for staged debt.
+                    fix = "d9994cfb699409d6d377e8edd72e8865c2cfa1e7"
+                    parked = (state["ledger"]["repository"] == install.SOURCE
+                              and row["issue"] == 34 and row["version"] == "v0.0.0.32"
+                              and record["disposition"] == "staged"
+                              and record["handoff"]["fix_sha"] == fix
+                              and record["handoff"]["pull_request"] == 2
+                              and record["handoff"]["candidate_sha"] == "1e85153765c0ca908f2ee44f2973ba59b0669c23"
+                              and any(prior["disposition"] == "deferred"
+                                      and prior["handoff"]["fix_sha"] == fix
+                                      and prior["handoff"]["candidate_sha"] == "26e9fe8c019a33c5f84f77a37da70925505204e3"
+                                      for prior in records[row["issue"]]))
+                    if not parked:
+                        raise ValueError("Package preservation refuses retained staged debt")
                 obligations.append({"issue":row["issue"], "version":row["version"],
                     "archive_index":index, "archive_sha256":session.closure_digest(record),
                     "fix_sha":session.integration_record_fix(state, record)})
@@ -359,10 +376,16 @@ def main():
     try:
         api=install.GitHub(token)
         opts={"apply":args.apply,"owner_approved":args.owner_approved}
+        deferred_policy = None
+        if args.command == "upgrade" and args.deferred_policy is not None:
+            if not args.deferred_policy.strip():
+                raise ValueError("Deferred package policy path must not be empty")
+            deferred_policy = checkpoint.parse_json(Path(args.deferred_policy).read_text(encoding="utf-8"))
+            if not isinstance(deferred_policy,dict):
+                raise ValueError("Deferred package policy must be a JSON object")
         result=(upgrade(api,args.target,args.expected_sha,args.source_sha,prepare_only=args.prepare_only, preserve_staged=args.preserve_staged,
                        staged_scope_sha256=args.staged_scope_sha256, preserve_deferred=args.preserve_deferred,
-                       deferred_policy=(checkpoint.parse_json(Path(args.deferred_policy).read_text(encoding="utf-8"))
-                                        if args.deferred_policy else None), **opts) if args.command=="upgrade"
+                       deferred_policy=deferred_policy, **opts) if args.command=="upgrade"
                 else prepare_retirement(api,args.target,args.expected_sha,**opts))
         print(install.render(result),end="")
     except (ValueError, KeyError, TypeError, OSError, install.ApiError) as exc:
