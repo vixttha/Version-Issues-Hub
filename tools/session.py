@@ -2550,9 +2550,16 @@ def save(api, state, ledger, handoff, apply=False, *, issue=None, operation_id=N
                             or receipt["policy"] != policy or not isinstance(policy, dict)
                             or policy.get("outcome") != "historical_product_integration"):
                         raise ValueError("Historical integration requires exact reconciliation proof")
-                    if "replacement" in policy and reconcile(
-                            api, state, row["issue"], receipt["owner_decision"], policy=policy) != (ledger, handoff):
-                        raise ValueError("Staged replacement publication differs from reviewed intent")
+                    index = policy.get("archive_index")
+                    history = state["handoff"]["history"]
+                    if type(index) is not int or not 0 <= index < len(history):
+                        raise ValueError("Historical integration archive occurrence changed")
+                    archived = history[index]
+                    if ("replacement" in policy or
+                            (archived["disposition"] == "staged" and archived["handoff"]["pull_request"] !=
+                             record["handoff"]["pull_request"])):
+                        if reconcile(api, state, row["issue"], receipt["owner_decision"], policy=policy) != (ledger, handoff):
+                            raise ValueError("Staged replacement publication differs from reviewed intent")
                 else:
                     prior = next((a for a in active_rows(state["handoff"])
                                   if a["issue"] == row["issue"]), None)

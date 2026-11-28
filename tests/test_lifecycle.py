@@ -261,6 +261,66 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(api.read(pin, session.HANDOFF), original)
         self.assertEqual(api.ref("main"), api.product)
 
+    def test_deferred_package_preservation_binding_is_exact_and_idle_only(self):
+        import time
+        api = self.api
+        ledger,handoff = json.loads(api.ledger),json.loads(api.handoff)
+        ledger["issues"][0]["state"] = "deferred"
+        handoff["history"][0].update(disposition="deferred",merged_sha=None,decision="Owner holds this fix")
+        self.change(session.LEDGER,install.render(ledger))
+        pin = self.change(session.HANDOFF,install.render(handoff))
+        state = session.load(api,REPO,pin)
+        tree,_ = lifecycle.tree_entries(api,PREFIX,pin)
+        binding = lifecycle.deferred_package_binding(state,NEW,tree,OLD_FILES,NEW_FILES)
+        self.assertEqual(len(binding["obligations"]),1)
+        self.assertEqual(binding["obligations"][0]["archive_sha256"],
+                         session.closure_digest(handoff["history"][0]))
+        now = int(time.time())
+        policy = {"binding":binding,"owner_decision":"Fixture preserves debt only",
+                  "reasons":[{"archive_index":0,"reason":"Held pending owner review"}],
+                  "approved_at":now,"expires_at":now+3600}
+        lifecycle.check_deferred_package_policy(policy,binding)
+        for changed in ({**policy,"reasons":[]},{**policy,"expires_at":now},
+                        {**policy,"binding":{**binding,"new_source":"0"*40}}):
+            with self.assertRaises(ValueError):
+                lifecycle.check_deferred_package_policy(changed,binding)
+        with self.assertRaisesRegex(ValueError,"restricted to VIB self-use"):
+            lifecycle.upgrade(api,REPO,pin,NEW,preserve_deferred=True)
+        self.assertEqual(api.writes,[])
+        self.assertEqual(api.read(pin,session.HANDOFF),install.render(handoff))
+        # Exercise the self-use path against disposable Git. The product
+        # object is the new source identity; no real installation is written.
+        root = Path(__file__).resolve().parents[1]
+        package = {**NEW_FILES, **{name:(root/name).read_text(encoding="utf-8")
+                   for name in ("tools/install.py","tools/session.py","tools/lifecycle.py")}}
+        with patch.object(install,"SOURCE",REPO):
+            pin = self.change("vib-install.json",install.render({**api.manifest,"source_repository":REPO}))
+            source = api.product
+            request = api.request
+            def scoped(method,path,body=None):
+                if method == "GET" and path == PREFIX+"/compare/"+source+"..."+source:
+                    return {"status":"identical","merge_base_commit":{"sha":source}}
+                return request(method,path,body)
+            with patch.object(api,"request",side_effect=scoped), patch.object(install,"source_files",
+                    side_effect=lambda _,sha:dict({OLD:OLD_FILES,source:package}[sha])):
+                plan = lifecycle.upgrade(api,REPO,pin,source,preserve_deferred=True)
+                binding = plan["deferred_package_binding"]
+                approval = {**policy,"binding":binding}
+                for invalid in (None,{**approval,"reasons":[]}):
+                    with self.assertRaises(ValueError):
+                        lifecycle.upgrade(api,REPO,pin,source,preserve_deferred=True,
+                                          deferred_policy=invalid,apply=True,owner_approved=True)
+                self.assertEqual(api.writes,[])
+                result = lifecycle.upgrade(api,REPO,pin,source,preserve_deferred=True,
+                                deferred_policy=approval,apply=True,owner_approved=True)
+                upgraded = result["installed_sha"]
+                self.assertFalse(result["deferred_integration_verified"])
+                for path in (session.LEDGER,session.HANDOFF,"notes/custom.md"):
+                    self.assertEqual(api.read(upgraded,path),api.read(pin,path))
+                observed = session.load(api,REPO,upgraded)
+                self.assertEqual(observed["ledger"]["issues"][0]["state"],"deferred")
+                self.assertEqual(api.ref("main"),source)
+
     def test_upgrade_refuses_terminal_integrated_distinct_historical_fix(self):
         api = self.api
         handoff = json.loads(api.handoff)
