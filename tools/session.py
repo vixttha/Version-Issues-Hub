@@ -2556,8 +2556,9 @@ def save(api, state, ledger, handoff, apply=False, *, issue=None, operation_id=N
                         raise ValueError("Historical integration archive occurrence changed")
                     archived = history[index]
                     if ("replacement" in policy or
-                            (archived["disposition"] == "staged" and archived["handoff"]["pull_request"] !=
-                             record["handoff"]["pull_request"])):
+                            (archived["disposition"] == "staged" and (
+                             archived["handoff"]["pull_request"] != policy["review"]["pull_request"]
+                             or archived["handoff"]["pull_request"] != record["handoff"]["pull_request"]))):
                         if reconcile(api, state, row["issue"], receipt["owner_decision"], policy=policy) != (ledger, handoff):
                             raise ValueError("Staged replacement publication differs from reviewed intent")
                 else:
@@ -3133,7 +3134,9 @@ def main():
             from pathlib import Path
             policy = (checkpoint.parse_json(Path(args.policy).read_text(encoding="utf-8"))
                       if args.command in ("finish", "reconcile", "finish-engineering") and args.policy else None)
-            if args.command == "claim" and args.recovery_policy:
+            if args.command == "claim" and args.recovery_policy is not None:
+                if not args.recovery_policy.strip():
+                    raise ValueError("Recovery-only claim policy path must not be empty")
                 policy = checkpoint.parse_json(Path(args.recovery_policy).read_text(encoding="utf-8"))
                 if not isinstance(policy, dict):
                     raise ValueError("Recovery-only claim policy must be a JSON object")

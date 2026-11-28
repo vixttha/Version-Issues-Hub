@@ -280,6 +280,12 @@ class LifecycleTests(unittest.TestCase):
                   "reasons":[{"archive_index":0,"reason":"Held pending owner review"}],
                   "approved_at":now,"expires_at":now+3600}
         lifecycle.check_deferred_package_policy(policy,binding)
+        mixed = copy.deepcopy(state)
+        staged = copy.deepcopy(mixed["handoff"]["history"][0])
+        staged["disposition"] = "staged"
+        mixed["handoff"]["history"].insert(0,staged)
+        with self.assertRaisesRegex(ValueError,"retained staged debt"):
+            lifecycle.deferred_package_binding(mixed,NEW,tree,OLD_FILES,NEW_FILES)
         for changed in ({**policy,"reasons":[]},{**policy,"expires_at":now},
                         {**policy,"binding":{**binding,"new_source":"0"*40}}):
             with self.assertRaises(ValueError):
