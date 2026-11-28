@@ -954,9 +954,15 @@ class IntegrationIntegrityTests(unittest.TestCase):
                                       policy=policy)["status"],"planned")
         wrong = copy.deepcopy(policy)
         wrong["replacement"]["policy_sha256"] = "0"*64
+        stripped = {key:value for key,value in policy.items() if key != "replacement"}
+        forged = copy.deepcopy(handoff)
+        forged["history"][-1]["decision"] = session.HISTORICAL_INTEGRATION_DECISION + json.dumps(
+            {"owner_decision":decision,"policy":stripped},sort_keys=True,separators=(",",":"))
         for apply in (False, True):
             with self.assertRaises(ValueError):
                 session.save(self.api,self.state,ledger,handoff,apply,issue=247,policy=wrong)
+            with self.assertRaisesRegex(ValueError,"replacement PR approval"):
+                session.save(self.api,self.state,ledger,forged,apply,issue=247,policy=stripped)
         self.assertEqual(self.api.writes,[])
 
     def test_historical_batch_requires_every_distinct_fix(self):

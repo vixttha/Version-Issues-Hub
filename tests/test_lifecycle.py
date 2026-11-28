@@ -315,6 +315,7 @@ class LifecycleTests(unittest.TestCase):
                                 deferred_policy=approval,apply=True,owner_approved=True)
                 upgraded = result["installed_sha"]
                 self.assertFalse(result["deferred_integration_verified"])
+                self.assertEqual(result["deferred_policy_sha256"],session.closure_digest(approval))
                 for path in (session.LEDGER,session.HANDOFF,"notes/custom.md"):
                     self.assertEqual(api.read(upgraded,path),api.read(pin,path))
                 observed = session.load(api,REPO,upgraded)
@@ -555,6 +556,69 @@ class LifecycleTests(unittest.TestCase):
                 self.assertEqual(api.writes, [])
                 self.assertEqual(api.ref(install.BRANCH), pin)
                 self.assertEqual(api.ref("main"), api.product)
+
+    def test_exact_043_incident_snapshot_refuses_unqualified_transition(self):
+        # Read the actual immutable incident snapshot; never simulate owner
+        # approval or manufacture product integration receipts for its rows.
+        root = Path(__file__).resolve().parents[1]
+        pin = "77b8d09d2471b20fe517bea35c6efc0bd047ddeb"
+        env = {**os.environ, "GIT_NO_REPLACE_OBJECTS":"1"}
+        def git(*args,**kwargs):
+            return subprocess.check_output(["git","-C",str(root),*args],env=env,**kwargs)
+        available = subprocess.run(["git","-C",str(root),"cat-file","-e",pin+"^{commit}"],
+                                   env=env,capture_output=True).returncode == 0
+        if not available:
+            if (os.environ.get("GITHUB_ACTIONS") != "true"
+                    or os.environ.get("GITHUB_REPOSITORY") != install.SOURCE):
+                self.skipTest("Exact incident snapshot not present in checkout")
+            subprocess.run(["git","-C",str(root),"fetch","--depth=1","--no-tags","--no-write-fetch-head",
+                            "https://github.com/"+install.SOURCE+".git",pin],env=env,check=True,timeout=60)
+        def blob(path):
+            return git("show",pin+":"+path).decode("utf-8")
+        manifest = json.loads(blob("vib-install.json"))
+        ledger = json.loads(blob(session.LEDGER))
+        handoff = json.loads(blob(session.HANDOFF))
+        self.assertEqual(manifest["source_sha"],"c7a4995c99fed8d1e87970a744c4cde378ebed1e")
+        package = {path:blob(path) for path in manifest["package_files_sha256"]}
+        self.assertEqual(lifecycle.digest_files(package),manifest["package_files_sha256"])
+        self.assertEqual(len(ledger["issues"]),43)
+        self.assertEqual(len(handoff["history"]),65)
+        self.assertEqual(handoff["active"]["issue"],96)
+        self.assertEqual(handoff["active"]["phase"],"Worker")
+        self.assertIsNone(handoff["active"]["fix_sha"])
+        session.validate_handoff(handoff,ledger)
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            for path,content in package.items():
+                dest = folder/path
+                dest.parent.mkdir(parents=True,exist_ok=True)
+                dest.write_bytes(content.encode("utf-8"))
+            (folder/"tools"/"__init__.py").write_text("",encoding="utf-8")
+            code = ("import json,sys; from tools import session; "
+                    "assert session.__file__.startswith(sys.argv[1]); "
+                    "data=json.load(sys.stdin); session.validate_handoff(data['handoff'],data['ledger'])")
+            subprocess.run([sys.executable,"-B","-c",code,str(folder)],cwd=folder,
+                input=json.dumps({"ledger":ledger,"handoff":handoff}),text=True,
+                check=True,capture_output=True,timeout=60)
+        state = {"ref":pin,"manifest":manifest,"ledger":ledger,"handoff":handoff,
+                 "product_sha":"1b11865f79464ae7db9a648467e8c2c1cb898a02"}
+        debt = session.unresolved_integration_debt(state)
+        self.assertEqual(len(debt),42)
+        self.assertEqual(sum(row["state"]=="staged" for row in debt),32)
+        self.assertEqual(sum(row["state"]=="deferred" for row in debt),10)
+        records = session.outstanding_integration_records(state,proof_basis=True)
+        self.assertTrue({"6e428f222c7aa7a35a8d398bde2846ac0e3b9657",
+                         "f82633832749574920a73ddd25ec51ab0b57e023"}.issubset(
+            {r["handoff"]["fix_sha"] for r in records[40]}))
+        before = copy.deepcopy(state)
+        with patch.object(session,"load",return_value=state):
+            for preserve in (False, True):
+                with self.assertRaisesRegex(ValueError,"active work"):
+                    lifecycle.idle_state(self.api,manifest["target_repository"],pin,preserve_staged=preserve)
+        with self.assertRaisesRegex(ValueError,"idle singleton"):
+            lifecycle.deferred_package_binding(state,NEW,"0"*40,package,package)
+        self.assertEqual(state,before)
+        self.assertEqual(self.api.writes,[])
 
     def test_exact_041_package_reconciliation_then_idle_upgrade(self):
         # Disposable Git objects only; the real installed branch is never written.

@@ -257,11 +257,14 @@ def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approve
                 or not install.supports_designated_target(new_files)):
             raise ValueError("New package lacks reviewed deferred preservation capability")
         gate.check_ancestry(api,prefix,source_sha,state["product_sha"])
+        if install.source_files(api,state["product_sha"]) != new_files:
+            raise ValueError("Current product package differs from reviewed deferred preservation source")
         deferred_binding = deferred_package_binding(state,source_sha,base_tree,old_files,new_files)
         plan["deferred_package_binding"] = deferred_binding
         plan["deferred_integration_verified"] = False
         if deferred_policy is not None or apply:
             check_deferred_package_policy(deferred_policy,deferred_binding)
+            plan["deferred_policy_sha256"] = session.closure_digest(deferred_policy)
     if not apply:
         return plan
     if not owner_approved:
@@ -270,8 +273,11 @@ def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approve
     tree = install.require(install.SHA, api.request("POST", prefix + "/git/trees", {
         "base_tree":base_tree, "tree":[{"path":p,"type":"blob","mode":"100644","content":s}
                                    for p,s in sorted(changes.items())]})["sha"], "upgrade tree")
+    message = "Owner-approved pinned VIB package upgrade"
+    if deferred_binding is not None:
+        message += "\n\nVIB-Deferred-Package-Policy: " + plan["deferred_policy_sha256"]
     commit = install.require(install.SHA, api.request("POST", prefix + "/git/commits", {
-        "tree":tree,"parents":[expected_sha],"message":"Owner-approved pinned VIB package upgrade"
+        "tree":tree,"parents":[expected_sha],"message":message
     })["sha"], "upgrade commit")
     # Check every leaf before publishing the ref; unchanged state and adopter files must be byte-identical.
     proposed_tree, proposed = tree_entries(api, prefix, commit)
@@ -288,6 +294,8 @@ def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approve
         from tools import gate
         fresh = idle_state(api,target,expected_sha)
         gate.check_ancestry(api,prefix,source_sha,fresh["product_sha"])
+        if install.source_files(api,fresh["product_sha"]) != new_files:
+            raise ValueError("Current product package differs from reviewed deferred preservation source")
         check_deferred_package_policy(deferred_policy,deferred_package_binding(
             fresh,source_sha,base_tree,old_files,new_files))
         current(api,fresh)
