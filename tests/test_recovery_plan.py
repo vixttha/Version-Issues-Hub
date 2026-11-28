@@ -88,7 +88,20 @@ class RecoveryPlanTests(unittest.TestCase):
         self.api.pr.update(state="closed",merged=False)
         result = self.plan(247)
         self.assertEqual(result["recovery_status"],"closed_pr_rework_required")
-        self.assertIsNotNone(result["recovery_claim_binding"])
+        # A single debt is eligible for ordinary rework, not the special
+        # multi-debt recovery-only authorization.
+        self.assertIsNone(result["recovery_claim_binding"])
+        second_row = copy.deepcopy(self.state["ledger"]["issues"][0])
+        second_row.update(issue=248, version="v1.0.6.2")
+        second_archive = copy.deepcopy(self.state["handoff"]["history"][0])
+        second_archive["handoff"].update(issue=248, version="v1.0.6.2", fix_sha=FIX2)
+        self.state["ledger"]["issues"].append(second_row)
+        self.state["handoff"]["history"].append(second_archive)
+        self.state["product_sha"] = self.api.product
+        result = self.plan(247)
+        self.assertEqual(result["recovery_status"],"closed_pr_rework_required")
+        self.assertEqual(result["recovery_claim_binding"],
+                         session.recovery_claim_binding(self.state,247))
         self.api.pr["merged"] = True
         self.assertEqual(self.plan(247)["recovery_status"],"merged_reconciliation_required")
 
