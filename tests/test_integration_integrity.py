@@ -915,6 +915,50 @@ class IntegrationIntegrityTests(unittest.TestCase):
             session.reconcile(self.api,self.state,247,"Owner integrates",policy=policy())
         self.assertEqual(self.api.writes,[])
 
+    def test_staged_replacement_pr_requires_exact_retained_content_approval(self):
+        from test_session import BASE, PROPOSED, TREE, post_policy
+        import time
+        self.reach_head()
+        self.state["ledger"], self.state["handoff"] = session.finish(
+            self.api, self.state, "staged", "Original PR")
+        original = copy.deepcopy(self.state["handoff"]["history"])
+        self.api.pr.update(number=9, state="closed", merged=True, merge_commit_sha=NEXT)
+        self.api.product = NEXT
+        self.api.pre_run.update(id=125, head_sha=PROPOSED, pull_requests=[
+            {"number":9,"head":{"sha":CANDIDATE},"base":{"sha":BASE}}])
+        review = post_policy(self.state)
+        review["pull_request"] = 9
+        fresh = RUN.replace("/123/", "/125/")
+        policy = {"schema_version":1,"outcome":"historical_product_integration",
+                  "archive_index":0,"archive_digest":session.closure_digest(original[0]),
+                  "premerge":{"merge_sha":PROPOSED,"evidence":[fresh]},"review":review}
+        decision = "Fixture owner approves replacement only"
+        with self.assertRaisesRegex(ValueError, "replacement PR approval"):
+            session.reconcile(self.api, self.state, 247, decision, policy=policy)
+        now = int(time.time())
+        approval = {"policy_sha256":session.closure_digest(policy), "preview_tree_sha":TREE,
+                    "owner_decision":decision, "content_review":"Fixture reviewed original fix and criteria; no exclusions.",
+                    "approved_at":now, "expires_at":now+3600}
+        policy["replacement"] = approval
+        for key,value in (("policy_sha256","0"*64),("preview_tree_sha","0"*40),
+                          ("expires_at",now),("content_review","")):
+            wrong = copy.deepcopy(policy)
+            wrong["replacement"][key] = value
+            with self.assertRaises(ValueError):
+                session.reconcile(self.api,self.state,247,decision,policy=wrong)
+        ledger,handoff = session.reconcile(self.api,self.state,247,decision,policy=policy)
+        self.assertEqual(handoff["history"][:-1],original)
+        self.assertEqual(handoff["history"][-1]["handoff"]["pull_request"],9)
+        self.assertEqual(ledger["issues"][0]["state"],"integrated")
+        self.assertEqual(session.save(self.api,self.state,ledger,handoff,issue=247,
+                                      policy=policy)["status"],"planned")
+        wrong = copy.deepcopy(policy)
+        wrong["replacement"]["policy_sha256"] = "0"*64
+        for apply in (False, True):
+            with self.assertRaises(ValueError):
+                session.save(self.api,self.state,ledger,handoff,apply,issue=247,policy=wrong)
+        self.assertEqual(self.api.writes,[])
+
     def test_historical_batch_requires_every_distinct_fix(self):
         from test_session import FIX2, PROPOSED, post_policy
         self.reach_head()

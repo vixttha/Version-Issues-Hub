@@ -1763,11 +1763,40 @@ def integration_decision(decision, policy):
 HISTORICAL_INTEGRATION_DECISION = "VIB-HISTORICAL-INTEGRATION-1: "
 
 
+def check_replacement_approval(policy, prior, decision, *, preview_tree=None):
+    """Exact cooperative approval for replacing a staged archive's PR, not its history."""
+    replacement = policy.get("replacement")
+    changed = prior["disposition"] == "staged" and (
+        policy["review"]["pull_request"] != prior["handoff"]["pull_request"])
+    if not changed:
+        if "replacement" in policy:
+            raise ValueError("Replacement approval applies only to a different staged product PR")
+        return
+    if (not isinstance(replacement, dict)
+            or set(replacement) != {"policy_sha256", "preview_tree_sha", "owner_decision",
+                                    "content_review", "approved_at", "expires_at"}):
+        raise ValueError("Explicit staged replacement PR approval required")
+    basis = {key: value for key, value in policy.items() if key != "replacement"}
+    if (replacement["policy_sha256"] != closure_digest(basis)
+            or replacement["owner_decision"] != decision):
+        raise ValueError("Staged replacement approval differs from exact reviewed proof")
+    text(replacement["owner_decision"], "replacement owner decision")
+    text(replacement["content_review"], "replacement retained-content review and exclusions")
+    tree = install.require(install.SHA, replacement["preview_tree_sha"], "replacement preview tree")
+    if preview_tree is not None and tree != preview_tree:
+        raise ValueError("Staged replacement preview tree differs from approval")
+    approved, expires = replacement["approved_at"], replacement["expires_at"]
+    if (type(approved) is not int or type(expires) is not int
+            or not 0 < expires - approved <= 24 * 60 * 60
+            or not approved <= time.time() < expires):
+        raise ValueError("Staged replacement approval expired or invalid")
+
+
 def reconcile_historical_integration(api, state, number, decision, policy, *, allow_older=False):
     """Append one exact product integration without rewriting earlier evidence."""
     from tools import standard
     if (not isinstance(policy, dict)
-            or set(policy) != {"schema_version", "outcome", "archive_index",
+            or set(policy) - {"replacement"} != {"schema_version", "outcome", "archive_index",
                               "archive_digest", "premerge", "review"}
             or type(policy["schema_version"]) is not int or policy["schema_version"] != 1
             or policy["outcome"] != "historical_product_integration"):
@@ -1878,7 +1907,9 @@ def reconcile_historical_integration(api, state, number, decision, policy, *, al
                 if not install.response_rows(item.get("pull_requests", []), "historical PR associations"):
                     raise ValueError("Historical preview run lacks exact PR association")
         return tree
+    check_replacement_approval(policy, prior, decision)
     preview_tree = check_preview()
+    check_replacement_approval(policy, prior, decision, preview_tree=preview_tree)
     def read_pr():
         pr = get_pr(api, state, candidate)
         if not install.same_id((pr["head"].get("repo") or {}).get("id"),
@@ -1909,6 +1940,7 @@ def reconcile_historical_integration(api, state, number, decision, policy, *, al
     if (install.read_ref(api, prefix, branch) != current
             or install.read_ref(api, prefix, install.BRANCH) != state["ref"]):
         raise ValueError("Historical integration target or installed state changed")
+    check_replacement_approval(policy, prior, decision, preview_tree=preview_tree)
     candidate["evidence"] = list(dict.fromkeys(candidate["evidence"] + links))
     ledger, handoff = copy.deepcopy(state["ledger"]), copy.deepcopy(state["handoff"])
     next(r for r in ledger["issues"] if r["issue"] == number)["state"] = "integrated"
@@ -2518,6 +2550,9 @@ def save(api, state, ledger, handoff, apply=False, *, issue=None, operation_id=N
                             or receipt["policy"] != policy or not isinstance(policy, dict)
                             or policy.get("outcome") != "historical_product_integration"):
                         raise ValueError("Historical integration requires exact reconciliation proof")
+                    if "replacement" in policy and reconcile(
+                            api, state, row["issue"], receipt["owner_decision"], policy=policy) != (ledger, handoff):
+                        raise ValueError("Staged replacement publication differs from reviewed intent")
                 else:
                     prior = next((a for a in active_rows(state["handoff"])
                                   if a["issue"] == row["issue"]), None)
@@ -2692,6 +2727,12 @@ def save(api, state, ledger, handoff, apply=False, *, issue=None, operation_id=N
         # This checks both refs at the end, but cannot make remote evidence
         # reads and the subsequent PATCH a shared transaction.
         recheck_historical_batch_runs(api, state, policy["proofs"])
+    # The final lease and batch run observations may outlast a replacement approval.
+    historical = policy.get("proofs", []) if batch else [policy]
+    for proof in historical:
+        if isinstance(proof, dict) and "replacement" in proof:
+            record = state["handoff"]["history"][proof["archive_index"]]
+            check_replacement_approval(proof, record, proof["replacement"]["owner_decision"])
     now = time.time()
     for deferral in policies:
         if not deferral["approved_at"] <= now < deferral["expires_at"]:
