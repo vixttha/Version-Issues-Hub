@@ -295,7 +295,7 @@
         "Test strict parse/persistence and valid numeric round trips on Ubuntu and Windows; no unrelated changes."
       ],
       "issue": 60,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.30"
     },
     {
