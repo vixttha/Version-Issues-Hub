@@ -167,7 +167,7 @@ class ScopeControlTests(unittest.TestCase):
                 json.dumps(ledger if args[1].endswith("issue-versions.json") else record)), \
              patch.object(scope, "approval_change", return_value=pin), \
              patch.object(scope, "ancestor"):
-            with self.assertRaisesRegex(ValueError, "independent recovery"):
+            with self.assertRaisesRegex(ValueError, "Malformed canonical scope requires owner recovery approval"):
                 scope.verify_scope(pin, 96, "v0.0.0.43", "d"*40, pin)
 
     def test_malformed_043_recovery_preserves_scope_and_exact_claim(self):
