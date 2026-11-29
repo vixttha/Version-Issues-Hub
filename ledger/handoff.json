@@ -2,8 +2,8 @@
   "active": {
     "issue": 96,
     "version": "v0.0.0.43",
-    "phase": "Worker",
-    "next_action": "Freeze unrelated work; audit 173 commits, 67 branch refs and 42 historical dispositions; implement and qualify the integration-integrity law only under #96. Stop for separate owner approval of exact architecture and product merge. Preserve holds and history; no .44/.45 claim.",
+    "phase": "Head",
+    "next_action": "Owner-directed forward reconciliation: PR #103 is already merged at 836db80328d52b154d71c9daa8582f80076a6486 and all six actual main checks passed; GitHub #96 is already closed. Original Worker never recorded premerge pins. Return to Head for owner reconciliation without fabricating a Validate/Auditor transition or integration receipt. Preserve all 65 archives, 42 prior mappings, owner holds and frozen source. Resolve exact pinless postmerge handoff, historical replacement policies and idle package-upgrade guard before final acceptance. No .44 claim.",
     "fix_sha": null,
     "candidate_sha": null,
     "pull_request": null,
