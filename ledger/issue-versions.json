@@ -345,7 +345,7 @@
         "Test incomplete verification and valid dispositions; verify public Ubuntu/Windows, Graphify, CodeRabbit and exact engineering merge."
       ],
       "issue": 71,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.35"
     },
     {
