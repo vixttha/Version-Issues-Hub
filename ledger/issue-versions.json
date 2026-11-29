@@ -335,7 +335,7 @@
         "Document immutable criteria and validate exact revisions with public Ubuntu/Windows, Graphify and CodeRabbit."
       ],
       "issue": 70,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.34"
     },
     {
