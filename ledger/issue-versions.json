@@ -257,7 +257,7 @@
         "All eight negative probes reject without writes; positive controls and existing suites pass on public Ubuntu and Windows; exact SHA evidence and owner review."
       ],
       "issue": 56,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.26"
     },
     {
