@@ -78,6 +78,33 @@ class RecoveryPlanTests(unittest.TestCase):
         self.assertEqual(result["recovery_status"], "merged_reconciliation_required")
         self.assertEqual(result["evidence_reuse"]["links"], [])
 
+    def test_staged_closed_pr_with_changed_head_offers_recovery_binding(self):
+        self.audited()
+        self.advance()
+        self.state["ledger"],self.state["handoff"] = session.finish(
+            self.api,self.state,"staged","Stage original")
+        self.api.pr["head"]["sha"] = "9"*40
+        self.assertEqual(self.plan(247)["recovery_status"],"stale_candidate")
+        self.api.pr.update(state="closed",merged=False)
+        result = self.plan(247)
+        self.assertEqual(result["recovery_status"],"closed_pr_rework_required")
+        # A single debt is eligible for ordinary rework, not the special
+        # multi-debt recovery-only authorization.
+        self.assertIsNone(result["recovery_claim_binding"])
+        second_row = copy.deepcopy(self.state["ledger"]["issues"][0])
+        second_row.update(issue=248, version="v1.0.6.2")
+        second_archive = copy.deepcopy(self.state["handoff"]["history"][0])
+        second_archive["handoff"].update(issue=248, version="v1.0.6.2", fix_sha=FIX2)
+        self.state["ledger"]["issues"].append(second_row)
+        self.state["handoff"]["history"].append(second_archive)
+        self.state["product_sha"] = self.api.product
+        result = self.plan(247)
+        self.assertEqual(result["recovery_status"],"closed_pr_rework_required")
+        self.assertEqual(result["recovery_claim_binding"],
+                         session.recovery_claim_binding(self.state,247))
+        self.api.pr["merged"] = True
+        self.assertEqual(self.plan(247)["recovery_status"],"merged_reconciliation_required")
+
     def test_pending_closure_overrides_explicit_issue_guidance(self):
         self.audited()
         with patch.object(session, "pending_closure", return_value={"status": "executing"}):
@@ -130,3 +157,20 @@ class RecoveryPlanTests(unittest.TestCase):
             result = self.plan()
         self.assertEqual(result["recovery_status"], "merged_reconciliation_required")
         self.assertEqual(result["evidence_reuse"]["links"], [])
+
+    def test_closed_deferred_issue_requires_disposition_reconciliation(self):
+        self.audited()
+        self.advance()
+        self.state["ledger"], self.state["handoff"] = session.finish(
+            self.api,self.state,"deferred","Review later")
+        self.assertIn("scoped recovery",self.plan(247)["recommended_next_action"])
+        original = self.api.request
+        def request(method,path,body=None):
+            result = original(method,path,body)
+            if method == "GET" and path.endswith("/issues/247"):
+                return {**result,"state":"closed","state_reason":"completed"}
+            return result
+        with patch.object(self.api,"request",side_effect=request):
+            self.assertEqual(self.plan(247)["recovery_status"],"issue_reconciliation_required")
+            with self.assertRaisesRegex(ValueError,"open GitHub issue"):
+                session.claim(self.api,self.state,247,["test"],"Recover")
