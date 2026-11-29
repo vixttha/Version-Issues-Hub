@@ -325,7 +325,7 @@
         "Correct stale recovery freeze guidance; preserve existing mappings and receipt pins; public Ubuntu, Windows, Graphify and CodeRabbit review."
       ],
       "issue": 68,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.33"
     },
     {
