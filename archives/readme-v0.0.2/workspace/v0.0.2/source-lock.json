@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "repository": "vixttha/Version-Issues-Hub",
+  "refs": {
+    "main": "836db80328d52b154d71c9daa8582f80076a6486",
+    "Version-Issues-Hub": "12963de3490f9f1310244066d22666355440436d",
+    "Brand-Identity": "8ada6942a36ba1e830890dcc3f6cf2e557d94b45"
+  },
+  "historical_example": "a131df86537e60daeb2a77c366f4377f66010a7f",
+  "technique_catalog": "88feb6971d2f49c530535f09d0defb1e9e1808bf",
+  "selection_baseline": "ac2c37335ad6ea712ea12852774191cd2586e453",
+  "observation": {
+    "issue": 96,
+    "github_issue_state": "closed",
+    "pull_request": 103,
+    "merged": true,
+    "merge_sha": "836db80328d52b154d71c9daa8582f80076a6486",
+    "public_releases_observed": 0
+  },
+  "claims": [
+    {
+      "id": "issue-checkpoints",
+      "claim": "Issue-linked version allocation and a durable record of acceptance criteria, fix identity and handoff.",
+      "sources": [
+        "tools/checkpoint.py",
+        "tools/session.py",
+        "install/branch/WORKFLOW.md"
+      ],
+      "tests": [
+        "tests/test_checkpoint.py",
+        "tests/test_session.py"
+      ],
+      "boundary": "Source and test locations, not a new test verdict."
+    },
+    {
+      "id": "solo-workflow",
+      "claim": "These are five sequential responsibilities of the **same agent**, not five agents.",
+      "sources": [
+        "AGENTS.md",
+        "install/branch/WORKFLOW.md",
+        "install/branch/STANDARD.md"
+      ],
+      "tests": [
+        "tests/test_session.py"
+      ],
+      "boundary": "Owner law; no independent-host qualification."
+    },
+    {
+      "id": "lifecycle",
+      "claim": "Read-only inspection, revision-bound evidence evaluation and owner-controlled installation and lifecycle operations.",
+      "sources": [
+        "tools/session.py",
+        "tools/standard.py",
+        "tools/install.py",
+        "tools/lifecycle.py"
+      ],
+      "tests": [
+        "tests/test_session.py",
+        "tests/test_standard.py",
+        "tests/test_install.py",
+        "tests/test_lifecycle.py"
+      ],
+      "boundary": "Source references, not universal compatibility."
+    },
+    {
+      "id": "integration",
+      "claim": "An explicit separation between engineering completion, product integration, issue closure and release.",
+      "sources": [
+        "install/branch/STANDARD.md",
+        "install/branch/WORKFLOW.md",
+        "AGENTS.md"
+      ],
+      "tests": [
+        "tests/test_session.py",
+        "tests/test_standard.py"
+      ],
+      "boundary": "No integration or closure inferred."
+    },
+    {
+      "id": "isolation",
+      "claim": "Never merge the dedicated VIB installation branch into product source.",
+      "sources": [
+        "install/branch/README.md",
+        "install/branch/WORKFLOW.md",
+        "tools/install.py"
+      ],
+      "tests": [
+        "tests/test_install.py"
+      ],
+      "boundary": "Policy and design, not arbitrary write enforcement."
+    },
+    {
+      "id": "standalone",
+      "claim": "Standard VIB works without another ecosystem tool, mandatory AI provider, GitHub App, branch protection, external database or paid execution service.",
+      "sources": [
+        "ENGINEERING-LAWS.md",
+        "install/branch/STANDARD.md"
+      ],
+      "tests": [],
+      "boundary": "Standard design; optional enforcement separate."
+    },
+    {
+      "id": "license",
+      "claim": "PolyForm Strict 1.0.0 applies to the specified original licensable package portions",
+      "sources": [
+        "LICENSE",
+        "VIB-NOTICE.md"
+      ],
+      "tests": [],
+      "boundary": "License and notice govern."
+    }
+  ],
+  "source_blobs": {
+    "AGENTS.md": "f8cbfb4620f0d7a5d735ff62a5b7bfdad0165023",
+    "ENGINEERING-LAWS.md": "f0b7582cedb8e903b2549a737d40056b713c6d07",
+    "LICENSE": "90abd0e6c64a135f42451762337a397bf27f4862",
+    "VIB-NOTICE.md": "70dd8710828a38118965be3ca8be32457d106789",
+    "install/branch/README.md": "b94553fae7bd487c7a843aadcaf339ea2ecf46e6",
+    "install/branch/STANDARD.md": "e08031e41d0557692ce6e2961c6c1cf9f38d753b",
+    "install/branch/WORKFLOW.md": "970ec6da9a707e72e2ee459d54c0729edf08ffe9",
+    "tests/test_checkpoint.py": "242b3f37fc0769ad930d2369aa8599a0b9fef885",
+    "tests/test_install.py": "968d08c4cbf3f3094f64a7def7f959df08d92d82",
+    "tests/test_lifecycle.py": "b15fc8945790c6e049341300cf06be680a7618f4",
+    "tests/test_session.py": "d7cc965217aa8b44b834fb657d89480d5119562d",
+    "tests/test_standard.py": "8ec3d78217373003d36a44b2af27a21338df8d03",
+    "tools/checkpoint.py": "23f289cdf802a23789e39aeeffa626a704e035dd",
+    "tools/install.py": "1f44dedecf23afb28a120f4d79ec0b66c1a3ee84",
+    "tools/lifecycle.py": "74d160ffd14fd781407df47d332c570ae73bda31",
+    "tools/session.py": "81249e739ff2c2c46b267f450d492e3f55d400ec",
+    "tools/standard.py": "c18fd88a5655a2e635bccd4f682920f09a6c17fe"
+  },
+  "publication": "draft_only"
+}

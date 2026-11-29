@@ -1,0 +1,736 @@
+{
+  "schema": 1,
+  "source_run": 46279540922,
+  "attempt": 1,
+  "source_commit": "c5ccebbdb5d011a969e7b01201b98985658841fd",
+  "source_tree": "a21026b7766e9d6149fff5d734e14961a5bebc84",
+  "receipt_kind": "Selected exact runner log excerpts and structured browser results; not full raw logs or screenshot bytes.",
+  "jobs": [
+    {
+      "id": 141398347327,
+      "name": "Verify locked branding and replay README quickstart",
+      "head_sha": "c5ccebbdb5d011a969e7b01201b98985658841fd",
+      "runner_labels": [
+        "ubuntu-latest"
+      ],
+      "runner_name": "GitHub Actions 1000017308",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check exact brand and product source",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify v0.0.2 catalog, brand and pinned reader route",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check documentation durability and ordinary regressions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Report live source freshness (advisory for frozen draft)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "selected_log_lines": [
+        "2026-11-29T15:38:33.4819366Z 4/4 approved SVG bytes and Git blobs match the current brand lock",
+        "2026-11-29T15:38:33.4820775Z 144/144 catalog records and 104 selected active technique records checked structurally",
+        "2026-11-29T15:38:33.4821606Z 171 exact pinned source paths resolve",
+        "2026-11-29T15:38:33.4822175Z Exact documented read-only reader path passed; no remote mutation",
+        "2026-11-29T15:38:34.9042974Z 7 high-impact claim records and 17 exact source/test blobs verified; semantic review still required",
+        "2026-11-29T15:38:34.9045090Z Simulated homepage root links, anchors and theme assets resolve; actual destination still requires review",
+        "2026-11-29T15:38:34.9046358Z Generated status, plan-only CLI flags and unchanged 144-row selection passed",
+        "2026-11-29T15:38:35.1410335Z test_cli_removed_flag_and_apply_refused (test_readme_durability.Durability.test_cli_removed_flag_and_apply_refused) ... ok",
+        "2026-11-29T15:38:35.1411442Z test_freshness_ref_change_missing_and_invalid (test_readme_durability.Durability.test_freshness_ref_change_missing_and_invalid) ... ok",
+        "2026-11-29T15:38:35.1424496Z test_live_freshness_strict_and_advisory (test_readme_durability.Durability.test_live_freshness_strict_and_advisory) ... ok",
+        "2026-11-29T15:38:35.1426661Z test_orphan_or_wrong_version_refused (test_readme_durability.Durability.test_orphan_or_wrong_version_refused) ... ok",
+        "2026-11-29T15:38:35.1525831Z test_root_missing_asset_or_link_refused (test_readme_durability.Durability.test_root_missing_asset_or_link_refused) ... ok",
+        "2026-11-29T15:38:35.1527564Z test_schema_target_and_duplicate_refused (test_readme_durability.Durability.test_schema_target_and_duplicate_refused) ... ok",
+        "2026-11-29T15:38:35.1547858Z test_selection_swap_refused (test_readme_durability.Durability.test_selection_swap_refused) ... ok",
+        "2026-11-29T15:38:35.1558609Z {\"differences\": {\"main\": {\"observed\": \"ffffffffffffffffffffffffffffffffffffffff\", \"reviewed\": \"836db80328d52b154d71c9daa8582f80076a6486\"}}, \"freshness\": \"STALE\"}",
+        "2026-11-29T15:38:35.1561952Z {\"differences\": {\"main\": {\"observed\": \"ffffffffffffffffffffffffffffffffffffffff\", \"reviewed\": \"836db80328d52b154d71c9daa8582f80076a6486\"}}, \"freshness\": \"STALE\"}",
+        "2026-11-29T15:38:35.1565806Z {\"differences\": {\"metadata\": {\"observed\": {\"github_issue_state\": \"open\", \"issue\": 96, \"merge_sha\": \"836db80328d52b154d71c9daa8582f80076a6486\", \"merged\": true, \"public_releases_observed\": 0, \"pull_request\": 103}, \"reviewed\": {\"github_issue_state\": \"closed\", \"issue\": 96, \"merge_sha\": \"836db80328d52b154d71c9daa8582f80076a6486\", \"merged\": true, \"public_releases_observed\": 0, \"pull_request\": 103}}}, \"freshness\": \"STALE\"}",
+        "2026-11-29T15:38:35.1569833Z test_status_deterministic_and_not_acceptance (test_readme_durability.Durability.test_status_deterministic_and_not_acceptance) ... ok",
+        "2026-11-29T15:38:35.1571162Z test_status_tamper_and_duplicate_refused (test_readme_durability.Durability.test_status_tamper_and_duplicate_refused) ... ok",
+        "2026-11-29T15:38:35.1572351Z test_unavailable_fails_strict_only (test_readme_durability.Durability.test_unavailable_fails_strict_only) ... ok",
+        "2026-11-29T15:38:35.1573457Z test_valid_idle_and_changed_phase (test_readme_durability.Durability.test_valid_idle_and_changed_phase) ... ok",
+        "2026-11-29T15:38:35.1574828Z Ran 11 tests in 0.016s",
+        "2026-11-29T15:38:36.9907783Z {\"differences\": {\"Version-Issues-Hub\": {\"observed\": \"95ec99b2b46608d7a52d4f6a41a4f7a2d6dbffec\", \"reviewed\": \"12963de3490f9f1310244066d22666355440436d\"}}, \"freshness\": \"STALE\"}"
+      ],
+      "visual_results": []
+    },
+    {
+      "id": 141398347610,
+      "name": "Actual GitHub README desktop and mobile audit",
+      "head_sha": "c5ccebbdb5d011a969e7b01201b98985658841fd",
+      "runner_labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_name": "GitHub Actions 1000017309",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check browser audit syntax",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install exact browser test version",
+          "conclusion": "success"
+        },
+        {
+          "name": "Inspect actual GitHub-rendered Markdown",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preserve visual audit evidence",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "selected_log_lines": [],
+      "visual_results": [
+        {
+          "revision": "15e4a7da95a352f50b56c2404885dce31ddc9cbb",
+          "label": "before",
+          "viewport": {
+            "name": "desktop",
+            "width": 1440,
+            "height": 1000
+          },
+          "theme": "light",
+          "headingCount": 1,
+          "logo": {
+            "x": 375,
+            "y": 67,
+            "width": 300,
+            "height": 131,
+            "src": "https://github.com/vixttha/Version-Issues-Hub/raw/15e4a7da95a352f50b56c2404885dce31ddc9cbb/workspace/v0.0.1/assets/vib-logo-light.svg",
+            "alt": "VIB — angular lettermark joined by a three-checkpoint circuit",
+            "naturalWidth": 300
+          },
+          "overflow": [],
+          "codeBlocks": [
+            {
+              "scroll": 579,
+              "client": 579,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 497,
+              "client": 497,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 375,
+              "client": 375,
+              "overflowX": "auto"
+            }
+          ],
+          "status": "pass"
+        },
+        {
+          "revision": "15e4a7da95a352f50b56c2404885dce31ddc9cbb",
+          "label": "before",
+          "viewport": {
+            "name": "desktop",
+            "width": 1440,
+            "height": 1000
+          },
+          "theme": "dark",
+          "headingCount": 1,
+          "logo": {
+            "x": 375,
+            "y": 67,
+            "width": 300,
+            "height": 131,
+            "src": "https://github.com/vixttha/Version-Issues-Hub/raw/15e4a7da95a352f50b56c2404885dce31ddc9cbb/workspace/v0.0.1/assets/vib-logo.svg",
+            "alt": "VIB — angular lettermark joined by a three-checkpoint circuit",
+            "naturalWidth": 300
+          },
+          "overflow": [],
+          "codeBlocks": [
+            {
+              "scroll": 579,
+              "client": 579,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 497,
+              "client": 497,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 375,
+              "client": 375,
+              "overflowX": "auto"
+            }
+          ],
+          "status": "pass"
+        },
+        {
+          "revision": "15e4a7da95a352f50b56c2404885dce31ddc9cbb",
+          "label": "before",
+          "viewport": {
+            "name": "mobile",
+            "width": 390,
+            "height": 844
+          },
+          "theme": "light",
+          "headingCount": 1,
+          "logo": {
+            "x": 33,
+            "y": 107,
+            "width": 300,
+            "height": 131,
+            "src": "https://github.com/vixttha/Version-Issues-Hub/raw/15e4a7da95a352f50b56c2404885dce31ddc9cbb/workspace/v0.0.1/assets/vib-logo-light.svg",
+            "alt": "VIB — angular lettermark joined by a three-checkpoint circuit",
+            "naturalWidth": 300
+          },
+          "overflow": [],
+          "codeBlocks": [
+            {
+              "scroll": 579,
+              "client": 280,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 497,
+              "client": 280,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 375,
+              "client": 280,
+              "overflowX": "auto"
+            }
+          ],
+          "status": "pass"
+        },
+        {
+          "revision": "15e4a7da95a352f50b56c2404885dce31ddc9cbb",
+          "label": "before",
+          "viewport": {
+            "name": "mobile",
+            "width": 390,
+            "height": 844
+          },
+          "theme": "dark",
+          "headingCount": 1,
+          "logo": {
+            "x": 33,
+            "y": 107,
+            "width": 300,
+            "height": 131,
+            "src": "https://github.com/vixttha/Version-Issues-Hub/raw/15e4a7da95a352f50b56c2404885dce31ddc9cbb/workspace/v0.0.1/assets/vib-logo.svg",
+            "alt": "VIB — angular lettermark joined by a three-checkpoint circuit",
+            "naturalWidth": 300
+          },
+          "overflow": [],
+          "codeBlocks": [
+            {
+              "scroll": 579,
+              "client": 280,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 497,
+              "client": 280,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 375,
+              "client": 280,
+              "overflowX": "auto"
+            }
+          ],
+          "status": "pass"
+        },
+        {
+          "revision": "15e4a7da95a352f50b56c2404885dce31ddc9cbb",
+          "label": "before",
+          "viewport": {
+            "name": "small-mobile",
+            "width": 320,
+            "height": 800
+          },
+          "theme": "light",
+          "headingCount": 1,
+          "logo": {
+            "x": 33,
+            "y": 147,
+            "width": 254,
+            "height": 111,
+            "src": "https://github.com/vixttha/Version-Issues-Hub/raw/15e4a7da95a352f50b56c2404885dce31ddc9cbb/workspace/v0.0.1/assets/vib-logo-light.svg",
+            "alt": "VIB — angular lettermark joined by a three-checkpoint circuit",
+            "naturalWidth": 300
+          },
+          "overflow": [],
+          "codeBlocks": [
+            {
+              "scroll": 579,
+              "client": 210,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 497,
+              "client": 210,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 375,
+              "client": 210,
+              "overflowX": "auto"
+            }
+          ],
+          "status": "pass"
+        },
+        {
+          "revision": "15e4a7da95a352f50b56c2404885dce31ddc9cbb",
+          "label": "before",
+          "viewport": {
+            "name": "small-mobile",
+            "width": 320,
+            "height": 800
+          },
+          "theme": "dark",
+          "headingCount": 1,
+          "logo": {
+            "x": 33,
+            "y": 147,
+            "width": 254,
+            "height": 111,
+            "src": "https://github.com/vixttha/Version-Issues-Hub/raw/15e4a7da95a352f50b56c2404885dce31ddc9cbb/workspace/v0.0.1/assets/vib-logo.svg",
+            "alt": "VIB — angular lettermark joined by a three-checkpoint circuit",
+            "naturalWidth": 300
+          },
+          "overflow": [],
+          "codeBlocks": [
+            {
+              "scroll": 579,
+              "client": 210,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 497,
+              "client": 210,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 375,
+              "client": 210,
+              "overflowX": "auto"
+            }
+          ],
+          "status": "pass"
+        },
+        {
+          "revision": "c5ccebbdb5d011a969e7b01201b98985658841fd",
+          "label": "after",
+          "viewport": {
+            "name": "desktop",
+            "width": 1440,
+            "height": 1000
+          },
+          "theme": "light",
+          "headingCount": 1,
+          "logo": {
+            "x": 375,
+            "y": 67,
+            "width": 300,
+            "height": 131,
+            "src": "https://github.com/vixttha/Version-Issues-Hub/raw/c5ccebbdb5d011a969e7b01201b98985658841fd/workspace/v0.0.2/assets/vib-logo-light.svg",
+            "alt": "VIB — angular lettermark joined by a three-checkpoint circuit",
+            "naturalWidth": 300
+          },
+          "overflow": [],
+          "codeBlocks": [
+            {
+              "scroll": 0,
+              "client": 0,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 1223,
+              "client": 968,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 0,
+              "client": 0,
+              "overflowX": "auto"
+            }
+          ],
+          "status": "pass"
+        },
+        {
+          "revision": "c5ccebbdb5d011a969e7b01201b98985658841fd",
+          "label": "after",
+          "viewport": {
+            "name": "desktop",
+            "width": 1440,
+            "height": 1000
+          },
+          "theme": "dark",
+          "headingCount": 1,
+          "logo": {
+            "x": 375,
+            "y": 67,
+            "width": 300,
+            "height": 131,
+            "src": "https://github.com/vixttha/Version-Issues-Hub/raw/c5ccebbdb5d011a969e7b01201b98985658841fd/workspace/v0.0.2/assets/vib-logo.svg",
+            "alt": "VIB — angular lettermark joined by a three-checkpoint circuit",
+            "naturalWidth": 300
+          },
+          "overflow": [],
+          "codeBlocks": [
+            {
+              "scroll": 0,
+              "client": 0,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 1223,
+              "client": 968,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 0,
+              "client": 0,
+              "overflowX": "auto"
+            }
+          ],
+          "status": "pass"
+        },
+        {
+          "revision": "c5ccebbdb5d011a969e7b01201b98985658841fd",
+          "label": "after",
+          "viewport": {
+            "name": "mobile",
+            "width": 390,
+            "height": 844
+          },
+          "theme": "light",
+          "headingCount": 1,
+          "logo": {
+            "x": 33,
+            "y": 107,
+            "width": 300,
+            "height": 131,
+            "src": "https://github.com/vixttha/Version-Issues-Hub/raw/c5ccebbdb5d011a969e7b01201b98985658841fd/workspace/v0.0.2/assets/vib-logo-light.svg",
+            "alt": "VIB — angular lettermark joined by a three-checkpoint circuit",
+            "naturalWidth": 300
+          },
+          "overflow": [],
+          "codeBlocks": [
+            {
+              "scroll": 0,
+              "client": 0,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 1223,
+              "client": 280,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 0,
+              "client": 0,
+              "overflowX": "auto"
+            }
+          ],
+          "status": "pass"
+        },
+        {
+          "revision": "c5ccebbdb5d011a969e7b01201b98985658841fd",
+          "label": "after",
+          "viewport": {
+            "name": "mobile",
+            "width": 390,
+            "height": 844
+          },
+          "theme": "dark",
+          "headingCount": 1,
+          "logo": {
+            "x": 33,
+            "y": 107,
+            "width": 300,
+            "height": 131,
+            "src": "https://github.com/vixttha/Version-Issues-Hub/raw/c5ccebbdb5d011a969e7b01201b98985658841fd/workspace/v0.0.2/assets/vib-logo.svg",
+            "alt": "VIB — angular lettermark joined by a three-checkpoint circuit",
+            "naturalWidth": 300
+          },
+          "overflow": [],
+          "codeBlocks": [
+            {
+              "scroll": 0,
+              "client": 0,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 1223,
+              "client": 280,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 0,
+              "client": 0,
+              "overflowX": "auto"
+            }
+          ],
+          "status": "pass"
+        },
+        {
+          "revision": "c5ccebbdb5d011a969e7b01201b98985658841fd",
+          "label": "after",
+          "viewport": {
+            "name": "small-mobile",
+            "width": 320,
+            "height": 800
+          },
+          "theme": "light",
+          "headingCount": 1,
+          "logo": {
+            "x": 33,
+            "y": 147,
+            "width": 254,
+            "height": 111,
+            "src": "https://github.com/vixttha/Version-Issues-Hub/raw/c5ccebbdb5d011a969e7b01201b98985658841fd/workspace/v0.0.2/assets/vib-logo-light.svg",
+            "alt": "VIB — angular lettermark joined by a three-checkpoint circuit",
+            "naturalWidth": 300
+          },
+          "overflow": [],
+          "codeBlocks": [
+            {
+              "scroll": 0,
+              "client": 0,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 1223,
+              "client": 210,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 0,
+              "client": 0,
+              "overflowX": "auto"
+            }
+          ],
+          "status": "pass"
+        },
+        {
+          "revision": "c5ccebbdb5d011a969e7b01201b98985658841fd",
+          "label": "after",
+          "viewport": {
+            "name": "small-mobile",
+            "width": 320,
+            "height": 800
+          },
+          "theme": "dark",
+          "headingCount": 1,
+          "logo": {
+            "x": 33,
+            "y": 147,
+            "width": 254,
+            "height": 111,
+            "src": "https://github.com/vixttha/Version-Issues-Hub/raw/c5ccebbdb5d011a969e7b01201b98985658841fd/workspace/v0.0.2/assets/vib-logo.svg",
+            "alt": "VIB — angular lettermark joined by a three-checkpoint circuit",
+            "naturalWidth": 300
+          },
+          "overflow": [],
+          "codeBlocks": [
+            {
+              "scroll": 0,
+              "client": 0,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 1223,
+              "client": 210,
+              "overflowX": "auto"
+            },
+            {
+              "scroll": 0,
+              "client": 0,
+              "overflowX": "auto"
+            }
+          ],
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "id": 141398347652,
+      "name": "validate",
+      "head_sha": "c5ccebbdb5d011a969e7b01201b98985658841fd",
+      "runner_labels": [
+        "ubuntu-latest"
+      ],
+      "runner_name": "GitHub Actions 1000017311",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python3 tools/check_readme_hq.py",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python3 -m unittest discover -s tests -p 'test_workspace_navigation.py' -v",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "selected_log_lines": [
+        "2026-11-29T15:38:34.2347424Z Validated 2 standalone version(s), 17 techniques, 153 local links, and 159 imported files.",
+        "2026-11-29T15:38:34.3233174Z test_workspace_link_and_anchor_fail_closed (test_workspace_navigation.WorkspaceNavigation.test_workspace_link_and_anchor_fail_closed) ... ok"
+      ],
+      "visual_results": []
+    },
+    {
+      "id": 141398347660,
+      "name": "Rebuild and query the README HQ Graphify maps",
+      "head_sha": "c5ccebbdb5d011a969e7b01201b98985658841fd",
+      "runner_labels": [
+        "ubuntu-latest"
+      ],
+      "runner_name": "GitHub Actions 1000017310",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install the pinned Graphify template dependencies",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify the template and version maps",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "selected_log_lines": [
+        "2026-11-29T15:38:43.7528112Z test_anchor_resolves_to_one_exact_line (test_evidence_map.ManifestTests.test_anchor_resolves_to_one_exact_line) ... ok",
+        "2026-11-29T15:38:43.7529693Z test_existing_manifest_needs_no_inventory_or_implementation_links (test_evidence_map.ManifestTests.test_existing_manifest_needs_no_inventory_or_implementation_links) ... ok",
+        "2026-11-29T15:38:43.7531015Z test_feature_links_are_optional (test_evidence_map.ManifestTests.test_feature_links_are_optional) ... ok",
+        "2026-11-29T15:38:43.7839098Z test_implementation_anchor_connects_feature_to_inventory_file (test_evidence_map.ManifestTests.test_implementation_anchor_connects_feature_to_inventory_file) ... ok",
+        "2026-11-29T15:38:43.7840785Z test_inventory_and_implementation_links_are_accepted (test_evidence_map.ManifestTests.test_inventory_and_implementation_links_are_accepted) ... ok",
+        "2026-11-29T15:38:43.7842125Z test_inventory_rejects_invalid_paths_and_duplicates (test_evidence_map.ManifestTests.test_inventory_rejects_invalid_paths_and_duplicates) ... ok",
+        "2026-11-29T15:38:43.7844427Z test_source_path_must_stay_inside_commit (test_evidence_map.ManifestTests.test_source_path_must_stay_inside_commit) ... ok",
+        "2026-11-29T15:38:43.7845984Z test_historical_commit_requires_github_membership (test_evidence_map.ProvenanceTests.test_historical_commit_requires_github_membership) ... ok",
+        "2026-11-29T15:38:43.7847233Z test_merge_sha_is_distinct_from_source_sha (test_evidence_map.ProvenanceTests.test_merge_sha_is_distinct_from_source_sha) ... ok",
+        "2026-11-29T15:38:43.7848416Z test_superseded_and_later_commit_approvals_are_excluded (test_evidence_map.ProvenanceTests.test_superseded_and_later_commit_approvals_are_excluded) ... ok",
+        "2026-11-29T15:38:43.7849666Z test_unrelated_repository_or_branch_is_rejected (test_evidence_map.ProvenanceTests.test_unrelated_repository_or_branch_is_rejected) ... ok",
+        "2026-11-29T15:38:43.7851303Z Ran 11 tests in 0.032s",
+        "2026-11-29T15:38:53.8900858Z Graphify verified 6 maps covering 17 version records."
+      ],
+      "visual_results": []
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15317741316,
+      "name": "vib-readme-visual-46279540922-1",
+      "digest": "sha256:2301164adaa088344070a8f5569230c24d4275b8f13bc34814ba4c05a4d7d954",
+      "expires_at": "2026-12-06T15:39:39Z",
+      "archive_bytes_preserved": false
+    }
+  ],
+  "prior_runs": [
+    {
+      "id": 46218290683,
+      "disposition": "Historical quickstart failed due to package drift; preserved."
+    },
+    {
+      "id": 46219090187,
+      "attempt": 2,
+      "disposition": "Original v0.0.2 candidate passed."
+    },
+    {
+      "id": 46279482747,
+      "disposition": "Initial durability negative test fixture failed; corrected without changing selection."
+    }
+  ]
+}
