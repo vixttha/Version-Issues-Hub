@@ -67,7 +67,7 @@
         "Run the regression on public GitHub-hosted runners."
       ],
       "issue": 13,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.7"
     },
     {
