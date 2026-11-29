@@ -1,8 +1,8 @@
 # VIB README v0.0.2 — .43 preparation
 
-Status: proposed independent README workspace v0.0.2, draft only. Product checkpoint v0.0.0.43 is distinct from the README version and README HQ v0.0.6. No product acceptance, release, rollout or publication claimed.
+Status: owner-approved creation of independent README v0.0.2 and 104-technique direction; exact draft acceptance and homepage publication remain pending. Product checkpoint v0.0.0.43 is distinct from the README version and README HQ v0.0.6. No product acceptance, release, rollout or publication claimed.
 
-[Full 144-technique comparison](TECHNIQUES.md) · [Draft outline](DRAFT.md)
+[Full 144-technique comparison](TECHNIQUES.md) · [README draft](DRAFT.md) · [Reader guide](GUIDE.md) · [Claim and evidence record](EVIDENCE.md) · [Asset lock](asset-lock.json)
 
 ## Source pins
 
@@ -14,7 +14,7 @@ Status: proposed independent README workspace v0.0.2, draft only. Product checkp
 
 ## Brand authority
 
-[Brand lock VIB-BRAND-LOCK-001](https://github.com/vixttha/Version-Issues-Hub/blob/8ada6942a36ba1e830890dcc3f6cf2e557d94b45/brand-identity/08-review/BRAND-LOCK.md) at exact current Brand-Identity revision. Product name Version-Issues-Hub-Branch, VIB, Circuit Industrial v2. Cobalt Precision: Midnight #111827, Cobalt #315BCD, Steel Blue #879BC4, Ice White #F3F6FC. Primary: Every issue. A checkpoint. Secondary: Build. Verify. Advance. Use system sans and monospace; flat colors, no gradients, glow or decorative circuitry. Approved static dark/light variants only; preserve exact bytes. V1 motion experimental only; V1.1 not accepted. Main rollout, commercial clearance and reduced-motion/GitHub playback remain separate. No asset copied or changed in this preparation.
+[Brand lock VIB-BRAND-LOCK-001](https://github.com/vixttha/Version-Issues-Hub/blob/8ada6942a36ba1e830890dcc3f6cf2e557d94b45/brand-identity/08-review/BRAND-LOCK.md) at exact current Brand-Identity revision. Product name Version-Issues-Hub-Branch, VIB, Circuit Industrial v2. Cobalt Precision: Midnight #111827, Cobalt #315BCD, Steel Blue #879BC4, Ice White #F3F6FC. Primary: Every issue. A checkpoint. Secondary: Build. Verify. Advance. Use system sans and monospace; flat colors, no gradients, glow or decorative circuitry. Approved static dark/light variants only; preserve exact bytes. V1 motion experimental only; V1.1 not accepted. Main rollout, commercial clearance and reduced-motion/GitHub playback remain separate. Four approved static SVGs are reused by exact Git blob, without modifying the Brand-Identity branch.
 
 | Locked asset | Git blob | SHA-256 |
 | --- | --- | --- |
@@ -31,12 +31,12 @@ Status: proposed independent README workspace v0.0.2, draft only. Product checkp
 
 67 homepage practices, 37 supporting practices, 26 conditional, 14 excluded. Compact front door with progressive disclosure: brand/status, role routes, single-agent loop, safe read-only first action, state map, installation/upgrade, evidence, compatibility, recovery, authority and terms. No mandatory additional tools, agents, providers or paid runners. No unsupported capabilities, invented outputs or universal harness compatibility.
 
-## Ordinary acceptance checklist (pending)
+## Ordinary acceptance checklist (results recorded by exact-head CI)
 
 - Reconcile actual .43 product and installed-runtime status, owner decisions and holds.
-- Read selected technique learning records and adapt them without broadening product scope.
+- Check selected technique learning-record metadata and review placement against source; individual semantic acceptance remains a review task.
 - Confirm locked asset bytes, accessible light/dark presentation and approval scope.
 - Verify actual commands, prerequisites, expected results, license and exact links.
-- Review existing public Ubuntu/Windows receipts and mark skipped or unverified claims honestly; replay ordinary documented reader path only as authorized.
+- Review existing public Ubuntu/Windows job metadata and mark unchecked claims honestly; replay only the current documented read-only snapshot route.
 - Check homepage precedence, destination-relative links, narrow/desktop rendering and keyboard navigation. No advanced qualification without owner approval.
 - Freeze the exact README and assets for owner acceptance; publish only via separately authorized change. Never merge this branch wholesale into product.

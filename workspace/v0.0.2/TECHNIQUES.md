@@ -1,12 +1,12 @@
 # VIB .43 — technique comparison
 
-Working proposal only. The comparison is based on the full pinned manifest and technique map summaries, not individual learning-record verification or proof that the techniques are implemented. Every one of the 144 stable IDs is classified once. Additional research candidates are outside the denominator.
+Owner-approved selection; application in draft and supporting guides, verification pending. The comparison is based on the full pinned manifest and technique map summaries, not individual learning-record verification or proof that the techniques are implemented. Every one of the 144 stable IDs is classified once. Additional research candidates are outside the denominator.
 
 [Manifest](https://github.com/vixttha/README-HQ/blob/88feb6971d2f49c530535f09d0defb1e9e1808bf/versions/v0.0.1.json) · [Technique map](https://github.com/vixttha/README-HQ/blob/88feb6971d2f49c530535f09d0defb1e9e1808bf/TECHNIQUE-MAP.md)
 
 ## Selection rules
 
-Homepage: 67 techniques to combine as shared practices, not 67 headings. Supporting: 37 techniques for linked guides and ordinary verification. Conditional: 26 techniques require demonstrated applicability or authorization. Exclude: 14 techniques do not fit the present scope. All implementation and reader checks remain pending.
+Homepage: 67 techniques to combine as shared practices, not 67 headings. Supporting: 37 techniques for linked guides and ordinary verification. Conditional: 26 techniques require demonstrated applicability or authorization. Exclude: 14 techniques do not fit the present scope. The selected practices are design intent; implementation-level and publication checks are not inferred from classification. See the placement matrix and current reader evidence.
 
 | Placement | Design area | Count | Rationale and tradeoff |
 | --- | --- | ---: | --- |
@@ -24,6 +24,17 @@ Homepage: 67 techniques to combine as shared practices, not 67 headings. Support
 | Conditional | Optional adoption routes | 9 | Only if a supported fixture, isolated/offline environment, configured workspace, component upgrade or activation route is demonstrated. |
 | Conditional | Additional governance and accessibility | 6 | Require actual translations, supported security route, deprecation/successor or event delivery contract; do not invent them. |
 | Exclude | Wrong product or unauthorized scope | 14 | Notebook/game/hardware/assets/service/API/dataset/research/package-registry practices do not match this product; benchmark campaigns and personal contributor credits are out of scope. |
+
+## Placement in the v0.0.2 draft
+
+| Design area | Implementation location |
+| --- | --- |
+| Product identity and visual system | [Header, status, workflow and branch architecture](DRAFT.md) |
+| Adoption and recovery | [Quickstart and lifecycle](DRAFT.md#quickstart), [reader guide](GUIDE.md) |
+| Navigation and accessibility | [Reader routes and jump links](DRAFT.md#start-here), live draft render |
+| Evidence and authority | [Verification](DRAFT.md#verification), [claim map](EVIDENCE.md), [terms](DRAFT.md#authority-and-terms) |
+| Lifecycle, information architecture | [Guide](GUIDE.md), authoritative product references and workspace archive |
+| Documentation verification | Existing README HQ workflow, exact asset/roster/reader checks, draft rendering; publication path remains pending |
 
 ## Complete roster
 

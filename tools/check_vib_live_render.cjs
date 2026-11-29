@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const repo='vixttha/Version-Issues-Hub';
-const old='712b08364984563e8d74aef32e41b3118c254215';
+const old='15e4a7da95a352f50b56c2404885dce31ddc9cbb';
 const head=process.env.GITHUB_SHA;
 const output=process.env.RUNNER_TEMP+'/vib-readme-visual';
 const layouts=[{name:'desktop',width:1440,height:1000},{name:'mobile',width:390,height:844},{name:'small-mobile',width:320,height:800}];
@@ -19,7 +19,7 @@ fs.mkdirSync(output,{recursive:true});
      const context=await browser.newContext({viewport:{width:layout.width,height:layout.height},colorScheme:theme,deviceScaleFactor:1,isMobile:layout.name!=='desktop',hasTouch:layout.name!=='desktop'});
      const page=await context.newPage();
      const key=revision.label+'-'+layout.name+'-'+theme;
-     const url='https://github.com/'+repo+'/blob/'+revision.sha+'/workspace/v0.0.1/DRAFT.md';
+     const url='https://github.com/'+repo+'/blob/'+revision.sha+'/workspace/'+(revision.label==='before'?'v0.0.1':'v0.0.2')+'/DRAFT.md';
      let result={revision:revision.sha,label:revision.label,viewport:layout,theme,url};
      try {
       const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});

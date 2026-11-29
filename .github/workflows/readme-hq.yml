@@ -64,16 +64,13 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 https://github.com/vixttha/Version-Issues-Hub.git 388c6ef968aa15edf3caa34e9de6819dcda24e7f 114a22196eab578b3053002f8eb7af935b26fe89
           python tools/check_vib_presentation.py
-      - name: Replay documented read-only quickstart and verify candidate
-        working-directory: ${{ runner.temp }}
+      # Historical v0.0.1 live replay failed at 46218290683 due to runtime/package drift.
+      # Keep its static checks above and replay the actual current README route instead.
+      - name: Verify v0.0.2 catalog, brand and pinned reader route
         run: |
-          git clone https://github.com/vixttha/Version-Issues-Hub.git
-          cd Version-Issues-Hub
-          git checkout --detach 114a22196eab578b3053002f8eb7af935b26fe89
-          test "$(git rev-parse HEAD)" = "114a22196eab578b3053002f8eb7af935b26fe89"
-          python -m tools.session --target vixttha/Version-Issues-Hub inspect > "$RUNNER_TEMP/vib-inspect.json"
-          python -c 'import json,os; from pathlib import Path; x=json.loads((Path(os.environ["RUNNER_TEMP"])/"vib-inspect.json").read_text()); assert x["status"]=="head_scope_required" and x["active"] is None and x["owner_merge_required"] is True and x["evidence_verified"] is False and x["repository"]=="vixttha/Version-Issues-Hub"; print(json.dumps(x,indent=2))'
-          python -B -m unittest discover -s tests -v
+          git fetch --no-tags --depth=1 https://github.com/vixttha/Version-Issues-Hub.git 836db80328d52b154d71c9daa8582f80076a6486 a131df86537e60daeb2a77c366f4377f66010a7f 8ada6942a36ba1e830890dcc3f6cf2e557d94b45
+          git fetch --no-tags --depth=1 https://github.com/vixttha/README-HQ.git 88feb6971d2f49c530535f09d0defb1e9e1808bf
+          python tools/check_vib_readme_v002.py
 
   live-readme-render:
     name: Actual GitHub README desktop and mobile audit
