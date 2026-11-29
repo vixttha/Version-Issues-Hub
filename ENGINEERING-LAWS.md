@@ -1,5 +1,11 @@
 # Six architectural laws
 
+## Owner law — VIB-LAW-SINGLE-AGENT-001
+
+**One agent. One thread. One lane. Five sequential phases.**
+
+Standard VIB must support the complete workflow in one conversation: the same agent acts as Head when planning, Worker when implementing, Validate when testing, Internal Auditor when reviewing, and Head again when assessing completion. These are sequential responsibilities, not separate identities. No standard phase, recovery, installation, upgrade, review or acceptance gate may require another agent, thread, conversation or harness. Critically review actual revision-bound evidence rather than trusting implementation claims; the same agent performs this review. Owner-reserved scope, integration, release and upgrade decisions must originate from the owner; the agent may verify, record and execute them, never invent them. Optional multi-agent capabilities cannot gate solo operation. Conflicting historical instructions, including the .41 separate-reviewer language and .43 E02 separate-Head context, are superseded; preserve historical evidence. No mandatory cross-agent requirement without a new explicit owner law. This does not alter the six ecosystem laws, activate experiments or authorize additional work. Owner decision: https://github.com/vixttha/Version-Issues-Hub/issues/96#issuecomment-7248804064.
+
 **Decision ID: ENGINEERING-ECOSYSTEM-LAWS-001 — owner approved 2026-11-24.**
 
 Mission: Build a toolkit that gives compatible LLM agents a structured engineering environment, rather than building another AI model.
