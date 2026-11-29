@@ -286,7 +286,7 @@
         "Do not retry ambiguous writes; redact errors; exact SHA Ubuntu/Windows receipts."
       ],
       "issue": 61,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.29"
     },
     {
