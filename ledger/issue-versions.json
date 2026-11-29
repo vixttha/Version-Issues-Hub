@@ -237,7 +237,7 @@
         "Preserve historical fix and recovery evidence; pass bounded public-runner regression and Graphify mapping without claiming release or live adopter writes."
       ],
       "issue": 39,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.24"
     },
     {
