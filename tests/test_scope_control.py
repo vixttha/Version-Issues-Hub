@@ -24,6 +24,20 @@ class ScopeControlTests(unittest.TestCase):
             "qualification": "ordinary", "disposition": "engineering_only",
             "owner_decision": "Approve bounded repair"}
 
+    def test_single_agent_law_is_present_in_active_instructions(self):
+        root = Path(__file__).resolve().parents[1]
+        for relative in ("AGENTS.md", "ENGINEERING-LAWS.md",
+                         "install/branch/AGENTS.md", "install/branch/WORKFLOW.md",
+                         "install/branch/STANDARD.md", "docs/v0.0.0.43.md"):
+            with self.subTest(path=relative):
+                body = (root / relative).read_text(encoding="utf-8")
+                self.assertIn("VIB-LAW-SINGLE-AGENT-001", body)
+                self.assertIn("One agent. One thread. One lane. Five sequential phases.", body)
+                self.assertIn("not separate identities", body)
+                self.assertIn("must originate from the owner", body)
+                self.assertNotIn("Only a separately trusted Head adapter", body)
+                self.assertNotIn("The Head uses an execution context whose trust was established outside the Worker", body)
+
     def test_scope_walk_refuses_shallow_history_before_diff(self):
         with patch.object(scope.subprocess, "check_output", return_value="true"), \
                 patch.object(scope, "changed_paths") as changed:
@@ -297,10 +311,10 @@ class ScopeControlTests(unittest.TestCase):
                                        require_recovery_authorization=True)
                 with self.assertRaisesRegex(ValueError, "Stale scope approval"):
                     scope.verify_scope(recovered, 96, "v0.0.0.43", engineering_head, current)
-                # Synthetic independent-Head source: a fixed decision is
+                # Same-agent Head phase: a synthetic owner decision is
                 # constructed before validation, never inferred from a request.
                 specification = b"synthetic reviewed recovery specification"
-                gate_a = b"synthetic independently reviewed Gate A receipt"
+                gate_a = b"synthetic evidence reviewed by the same agent"
                 binding = {"repository": record["repository"], "issue": 96,
                     "version": "v0.0.0.43", "incident_parent_sha": parent,
                     "incident_sha": genesis, "recovery_successor_sha": recovered,
@@ -311,10 +325,12 @@ class ScopeControlTests(unittest.TestCase):
                     "gate_a_sha256": hashlib.sha256(gate_a).hexdigest(),
                     "operations": ["qualify_forward_recovery"]}
                 approved = {"schema_version": 1, "status": "approved",
-                            "decision_id": "synthetic-independent-head-decision",
+                            "decision_id": "synthetic-owner-decision",
                             "binding": binding, "approved_at": 100, "expires_at": 200}
-                class SyntheticHead:
+                class SameAgentOwnerDecisionReader:
+                    # Same operating agent's reader, not a second agent.
                     def __init__(self, decision):
+                        self.completed_phases = ("Head", "Worker", "Validate", "Internal Auditor", "Head")
                         self.decision = copy.deepcopy(decision)
                     def resolve_verified_forward_decision(self, requested):
                         return copy.deepcopy(self.decision)
@@ -323,9 +339,12 @@ class ScopeControlTests(unittest.TestCase):
                         require_recovery_authorization=True, recovery_authority_source=source,
                         reviewed_specification=spec, gate_a_evidence=evidence)
                 with patch.object(scope.time, "time", return_value=150):
-                    self.assertEqual(strict(SyntheticHead(approved)), continuation)
-                    for forged in (True, "approved", approved, None, SyntheticHead(True),
-                                   SyntheticHead(None), SyntheticHead({"status": "approved"})):
+                    operator = SameAgentOwnerDecisionReader(approved)
+                    self.assertEqual(operator.completed_phases,
+                                     ("Head", *session.PHASES))
+                    self.assertEqual(strict(operator), continuation)
+                    for forged in (True, "approved", approved, None, SameAgentOwnerDecisionReader(True),
+                                   SameAgentOwnerDecisionReader(None), SameAgentOwnerDecisionReader({"status": "approved"})):
                         with self.subTest(forged=type(forged).__name__), self.assertRaises(ValueError):
                             strict(forged)
                     for key in binding:
@@ -333,22 +352,23 @@ class ScopeControlTests(unittest.TestCase):
                         invalid["binding"][key] = ("integrate_product" if key != "operations"
                                                    else ["qualify_forward_recovery", "integrate_product"])
                         with self.subTest(binding=key), self.assertRaises(ValueError):
-                            strict(SyntheticHead(invalid))
+                            strict(SameAgentOwnerDecisionReader(invalid))
                     for key, value in (("status", "revoked"), ("status", "ambiguous"),
                                        ("expires_at", 150), ("approved_at", 151),
+                                       ("expires_at", 100 + 86401),
                                        ("schema_version", True), ("decision_id", "")):
                         with self.subTest(receipt=key, value=value), self.assertRaises(ValueError):
-                            strict(SyntheticHead({**approved, key: value}))
+                            strict(SameAgentOwnerDecisionReader({**approved, key: value}))
                     with self.assertRaises(ValueError):
-                        strict(SyntheticHead(approved), spec=b"unreviewed specification")
+                        strict(SameAgentOwnerDecisionReader(approved), spec=b"unreviewed specification")
                     with self.assertRaises(ValueError):
-                        strict(SyntheticHead(approved), evidence=b"changed Gate A")
+                        strict(SameAgentOwnerDecisionReader(approved), evidence=b"changed Gate A")
                 with patch.object(scope.time, "time", side_effect=[150, 200]), \
                      patch("builtins.print") as output:
                     with self.assertRaisesRegex(ValueError, "authorization expired during final review"):
                         scope.verify_scope(current, 96, "v0.0.0.43", engineering_head, current,
                             require_recovery_authorization=True,
-                            recovery_authority_source=SyntheticHead(approved),
+                            recovery_authority_source=SameAgentOwnerDecisionReader(approved),
                             reviewed_specification=specification, gate_a_evidence=gate_a,
                             confirm_snapshot=lambda: None)
                     output.assert_not_called()

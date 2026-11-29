@@ -204,13 +204,14 @@ def verify_043_scope_genesis(revision, path, approval, successor, successor_revi
 
 def verify_forward_recovery_authority(source, specification, gate_a_evidence, *,
                                       pin, head, current, approval, successor_revision):
-    """Check exact receipt binding supplied by an independently operated Head.
+    """Check an actual owner decision, irrespective of the agent's prior phase.
 
-    Source trust is established outside the Worker and outside this candidate.
-    This is cooperative evidence validation, not authentication of arbitrary
-    Python callers. No CLI flag, policy file or Worker-generated record can
-    configure a trusted source. A trusted Head must independently resolve the
-    actual decision, including revocation/ambiguity, and Gate A evidence.
+    VIB-LAW-SINGLE-AGENT-001: the same agent that acted as Worker may now
+    act as Head and provide a reader of the actual owner decision. Source
+    trust concerns the decision's provenance, not a separate agent identity.
+    The reader must resolve the actual decision, including revocation or
+    ambiguity, rather than generate approval from the requested binding.
+    Cooperative validation cannot authenticate arbitrary Python callers.
     """
     resolve = getattr(source, "resolve_verified_forward_decision", None)
     if (not callable(resolve) or not isinstance(specification, bytes) or not specification
@@ -239,8 +240,9 @@ def verify_forward_recovery_authority(source, specification, gate_a_evidence, *,
             or not isinstance(receipt["binding"], dict)
             or session.closure_digest(receipt["binding"]) != session.closure_digest(binding)
             or type(receipt["approved_at"]) is not int or type(receipt["expires_at"]) is not int
+            or not 0 < receipt["expires_at"] - receipt["approved_at"] <= 24 * 60 * 60
             or not receipt["approved_at"] <= time.time() < receipt["expires_at"]):
-        raise ValueError("Independent forward recovery authorization is missing, stale or invalid")
+        raise ValueError("Owner forward recovery authorization is missing, stale or invalid")
     return receipt
 
 
@@ -267,7 +269,7 @@ def verify_scope(pin, issue, version, head, current, pr_base=None, *,
         prior = child["previous_approval_sha"]
         if cursor == MALFORMED_043_SCOPE:
             if successor is None or pin == cursor:
-                raise ValueError("Malformed canonical scope requires independent recovery approval")
+                raise ValueError("Malformed canonical scope requires owner recovery approval")
             verify_043_scope_genesis(cursor, path, child, successor[1], successor[0])
             recovered = True
             break
@@ -298,9 +300,9 @@ def verify_scope(pin, issue, version, head, current, pr_base=None, *,
             if confirm_snapshot is not None:
                 confirm_snapshot()
             if not receipt["approved_at"] <= time.time() < receipt["expires_at"]:
-                raise ValueError("Independent forward recovery authorization expired during final review")
+                raise ValueError("Owner forward recovery authorization expired during final review")
             if confirm_snapshot is not None:
-                print(f"VIB independently supplied forward recovery disposition matched: #{issue} {version} at {pin}; read-only qualification only")
+                print(f"VIB owner forward recovery disposition matched: #{issue} {version} at {pin}; read-only qualification only")
             else:
                 print(f"VIB authority receipt matches supplied pins: #{issue} {version} at {pin}; LIVE SNAPSHOT UNCONFIRMED")
         else:

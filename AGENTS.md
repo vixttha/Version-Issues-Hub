@@ -1,5 +1,11 @@
 # VIB product repository — self-use entry point
 
+## Owner law — VIB-LAW-SINGLE-AGENT-001
+
+**One agent. One thread. One lane. Five sequential phases.**
+
+Standard VIB must support the complete workflow in one conversation: the same agent acts as Head when planning, Worker when implementing, Validate when testing, Internal Auditor when reviewing, and Head again when assessing completion. These are sequential responsibilities, not separate identities. No standard phase, recovery, installation, upgrade, review or acceptance gate may require another agent, thread, conversation or harness. Critically review actual revision-bound evidence rather than trusting implementation claims; the same agent performs this review. Owner-reserved scope, integration, release and upgrade decisions must originate from the owner; the agent may verify, record and execute them, never invent them. Optional multi-agent capabilities cannot gate solo operation. Conflicting historical instructions, including the .41 separate-reviewer language and .43 E02 separate-Head context, are superseded; preserve historical evidence. No mandatory cross-agent requirement without a new explicit owner law. This does not alter the six ecosystem laws, activate experiments or authorize additional work. Owner decision: https://github.com/vixttha/Version-Issues-Hub/issues/96#issuecomment-7248804064.
+
 This is product engineering, not the installed workflow branch. Read [ENGINEERING-LAWS.md](ENGINEERING-LAWS.md) and the live `Version-Issues-Hub` branch at its exact current SHA before changing any product file. Its installed manifest and handoff are canonical; the engineering ledger is only a projection of that state. No independent version allocation from a product, experiment or archive branch.
 
 1. Head checks the owner-authorized issue, current installed ref, repository identity, installed package pin, ledger, handoff, and actual target PR. Use the installed WORKFLOW.md/session commands or their documented atomic connector equivalent. Claim exactly one issue with its own checkpoint before implementation. A batch is multiple individual lifecycles, not an umbrella claim.
