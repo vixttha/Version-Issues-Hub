@@ -3,11 +3,13 @@
     "issue": 96,
     "version": "v0.0.0.43",
     "phase": "Head",
-    "next_action": "Owner-directed forward reconciliation: PR #103 is already merged at 836db80328d52b154d71c9daa8582f80076a6486 and all six actual main checks passed; GitHub #96 is already closed. Original Worker never recorded premerge pins. Return to Head for owner reconciliation without fabricating a Validate/Auditor transition or integration receipt. Preserve all 65 archives, 42 prior mappings, owner holds and frozen source. Resolve exact pinless postmerge handoff, historical replacement policies and idle package-upgrade guard before final acceptance. No .44 claim.",
-    "fix_sha": null,
-    "candidate_sha": null,
-    "pull_request": null,
-    "evidence": []
+    "next_action": "POST-MERGE RECOVERY ONLY (owner-directed reconstruction, not a historical phase transition). Original pinless Head preserved at 047c937f5f7f7bd6a9bdc53f792d7dbc6170e96b. Original fix from production ledger/receipt-scope.json; PR #103 candidate/base/preview verified against freeze receipt https://github.com/vixttha/Version-Issues-Hub/issues/96#issuecomment-7248860832 and merge 836db80328d52b154d71c9daa8582f80076a6486; preview and actual tree 070d04d120562730ad340ae56cf64921c5fc913e, identical ordered parents. Successful premerge attempt-1 runs: https://github.com/vixttha/Version-Issues-Hub/actions/runs/46211706531/attempts/1 https://github.com/vixttha/Version-Issues-Hub/actions/runs/46211706535/attempts/1 https://github.com/vixttha/Version-Issues-Hub/actions/runs/46211706536/attempts/1. Actual main attempt-1 runs: https://github.com/vixttha/Version-Issues-Hub/actions/runs/46212702323/attempts/1 https://github.com/vixttha/Version-Issues-Hub/actions/runs/46212702348/attempts/1 https://github.com/vixttha/Version-Issues-Hub/actions/runs/46212702253/attempts/1. All twelve jobs in these six runs successful; the PR run metadata reports candidate SHA with empty pull_requests associations, so the structured qualifying evidence list remains empty pending explicit reconciliation. Prior review and E02 receipts retained, not relabeled as a fresh live authorization. Do not infer acceptance, stage, finish, reopen, upgrade, lift holds or claim .44. Historical per-criterion reconciliation, idle lifecycle and closure remain outstanding.",
+    "fix_sha": "f442a1c21386c6ac1734e8eb15ad48513284fcfd",
+    "candidate_sha": "6ef6b4a10a5968133d10842404f2583f79da4f99",
+    "pull_request": 103,
+    "evidence": [],
+    "integration_base_sha": "1b11865f79464ae7db9a648467e8c2c1cb898a02",
+    "integration_merge_sha": "f43237cae6c8aeec68344b59b3e604db30ba96da"
   },
   "history": [
     {
