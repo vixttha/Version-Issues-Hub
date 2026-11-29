@@ -217,7 +217,7 @@
         "Public runner regression and revision-bound Graphify evidence."
       ],
       "issue": 43,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.22"
     },
     {
