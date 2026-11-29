@@ -72,6 +72,20 @@ class Durability(unittest.TestCase):
             self.assertEqual(d.freshness(self.lock), 2)
             self.assertEqual(d.freshness(self.lock, advisory=True), 0)
 
+    def test_live_freshness_strict_and_advisory(self):
+        obs = self.lock["observation"]
+        metadata = [{"number": obs["issue"], "state": obs["github_issue_state"]},
+                    {"number": obs["pull_request"], "merged": obs["merged"], "merge_commit_sha": obs["merge_sha"]}, []]
+        def remote(refs):
+            return "".join(f"{sha}\trefs/heads/{name}\n" for name, sha in refs.items()).encode()
+        expected = self.lock["refs"]
+        changed = dict(expected, main="f"*40)
+        for refs, result, advisory in ((expected, 0, False), (changed, 1, False), (changed, 0, True)):
+            with patch.object(d, "git", return_value=remote(refs)), patch.object(d, "api", side_effect=metadata):
+                self.assertEqual(d.freshness(self.lock, advisory=advisory), result)
+        with patch.object(d, "git", return_value=remote(expected)), patch.object(d, "api", side_effect=[dict(metadata[0], state="open"), *metadata[1:]]):
+            self.assertEqual(d.freshness(self.lock), 1)
+
     def test_cli_removed_flag_and_apply_refused(self):
         guide = (d.W / "GUIDE.md").read_text(encoding="utf-8")
         installer = "p.add_argument('--target'); p.add_argument('--source-sha'); p.add_argument('--baseline')"
@@ -86,7 +100,7 @@ class Durability(unittest.TestCase):
         original = (d.W / "TECHNIQUES.md").read_text(encoding="utf-8")
         d.check_selection(original, original)
         with self.assertRaises(ValueError):
-            d.check_selection(original, original.replace("| Homepage | Product identity |", "| Supporting | Product identity |", 1))
+            d.check_selection(original, original.replace("techniques/project-purpose-statement.md) | Homepage |", "techniques/project-purpose-statement.md) | Supporting |", 1))
 
     def test_root_missing_asset_or_link_refused(self):
         draft = (d.W / "DRAFT.md").read_text(encoding="utf-8")
