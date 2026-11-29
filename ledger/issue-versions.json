@@ -277,7 +277,7 @@
         "Record exact candidate and run/attempt receipts; no live writes."
       ],
       "issue": 54,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.28"
     },
     {
