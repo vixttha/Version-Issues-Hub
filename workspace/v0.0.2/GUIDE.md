@@ -2,7 +2,7 @@
 
 [Return to README](DRAFT.md) · [Evidence](EVIDENCE.md) · [Technique selection](TECHNIQUES.md)
 
-This is supporting reader documentation for the .43 product snapshot, not a replacement for the authoritative agent instructions or installed workflow.
+This is supporting reader documentation for the reviewed product snapshot, not a replacement for the authoritative agent instructions or installed workflow.
 
 ## Installation and upgrade
 
@@ -36,6 +36,8 @@ Run from a reviewed compatible checkout, substitute real exact pins, inspect the
 ChatGPT web/app may use GitHub read tools where available; Codex CLI, Cursor and Antigravity may use their authorized shell or connector capabilities. These are intended routes, not a verified per-host support matrix. Read [agent instructions](https://github.com/vixttha/Version-Issues-Hub/blob/836db80328d52b154d71c9daa8582f80076a6486/install/branch/AGENTS.md) and [connector-only guidance](https://github.com/vixttha/Version-Issues-Hub/blob/836db80328d52b154d71c9daa8582f80076a6486/install/branch/WORKFLOW.md). Never require a second conversation or another agent. No advanced host trial is authorized by this README.
 
 ## State and recovery
+
+The pinned state links below illustrate the immutable historical reader fixture; use the [live branch](https://github.com/vixttha/Version-Issues-Hub/tree/Version-Issues-Hub) and resolve it once for current decisions. See [durability and freshness](DURABILITY.md) before publication.
 
 | Record | Purpose |
 | --- | --- |

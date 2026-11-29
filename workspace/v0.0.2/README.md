@@ -2,7 +2,7 @@
 
 Status: owner-approved creation of independent README v0.0.2 and 104-technique direction; exact draft acceptance and homepage publication remain pending. Product checkpoint v0.0.0.43 is distinct from the README version and README HQ v0.0.6. No product acceptance, release, rollout or publication claimed.
 
-[Full 144-technique comparison](TECHNIQUES.md) · [README draft](DRAFT.md) · [Reader guide](GUIDE.md) · [Claim and evidence record](EVIDENCE.md) · [Asset lock](asset-lock.json)
+[Full 144-technique comparison](TECHNIQUES.md) · [README draft](DRAFT.md) · [Reader guide](GUIDE.md) · [Claim and evidence record](EVIDENCE.md) · [Asset lock](asset-lock.json) · [Source lock](source-lock.json) · [Durability procedure](DURABILITY.md)
 
 ## Source pins
 
@@ -30,6 +30,10 @@ Status: owner-approved creation of independent README v0.0.2 and 104-technique d
 ## Combination architecture
 
 67 homepage practices, 37 supporting practices, 26 conditional, 14 excluded. Compact front door with progressive disclosure: brand/status, role routes, single-agent loop, safe read-only first action, state map, installation/upgrade, evidence, compatibility, recovery, authority and terms. No mandatory additional tools, agents, providers or paid runners. No unsupported capabilities, invented outputs or universal harness compatibility.
+
+## Bounded durability pass
+
+The approved design and 144-row selection remain unchanged. The generated status has a separate reviewed canonical pin; the original quickstart remains an explicitly historical fixture. Source and claim checks, conservative live-ref freshness reporting, CLI flag checks and simulated homepage root layout are added to existing documentation CI. See [DURABILITY.md](DURABILITY.md). No upstream README HQ changes or new VIB workflow authority.
 
 ## Ordinary acceptance checklist (results recorded by exact-head CI)
 

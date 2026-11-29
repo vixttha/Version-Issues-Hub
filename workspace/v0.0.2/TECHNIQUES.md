@@ -1,6 +1,6 @@
 # VIB .43 — technique comparison
 
-Owner-approved selection; application in draft and supporting guides, verification pending. The comparison is based on the full pinned manifest and technique map summaries, not individual learning-record verification or proof that the techniques are implemented. Every one of the 144 stable IDs is classified once. Additional research candidates are outside the denominator.
+Owner-approved selection; application in draft and supporting guides, structural verification passed for the original candidate; individual semantic acceptance remains open. The comparison is based on the full pinned manifest and technique map summaries, not individual learning-record verification or proof that the techniques are implemented. Every one of the 144 stable IDs is classified once. Additional research candidates are outside the denominator.
 
 [Manifest](https://github.com/vixttha/README-HQ/blob/88feb6971d2f49c530535f09d0defb1e9e1808bf/versions/v0.0.1.json) · [Technique map](https://github.com/vixttha/README-HQ/blob/88feb6971d2f49c530535f09d0defb1e9e1808bf/TECHNIQUE-MAP.md)
 
@@ -34,7 +34,7 @@ Homepage: 67 techniques to combine as shared practices, not 67 headings. Support
 | Navigation and accessibility | [Reader routes and jump links](DRAFT.md#start-here), live draft render |
 | Evidence and authority | [Verification](DRAFT.md#verification), [claim map](EVIDENCE.md), [terms](DRAFT.md#authority-and-terms) |
 | Lifecycle, information architecture | [Guide](GUIDE.md), authoritative product references and workspace archive |
-| Documentation verification | Existing README HQ workflow, exact asset/roster/reader checks, draft rendering; publication path remains pending |
+| Documentation verification | Existing README HQ workflow, exact asset/roster/reader checks, draft rendering and [durability checks](DURABILITY.md); actual publication path remains pending |
 
 ## Complete roster
 

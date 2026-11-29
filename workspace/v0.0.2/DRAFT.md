@@ -12,7 +12,11 @@ Issue-linked checkpoints, reproducible verification, and durable agent handoffs 
 
 VIB gives humans and compatible coding agents a structured engineering workflow: connect each accepted issue to a numbered checkpoint, recover its state after a conversation ends, verify the exact change, and return integration decisions to the owner. It is a branch-native toolkit, not an AI model or an autonomous merge service.
 
-**Development status · v0.0.0.43** — [PR #103](https://github.com/vixttha/Version-Issues-Hub/pull/103) merged into the product branch; post-merge public checks succeeded. The [canonical handoff](https://github.com/vixttha/Version-Issues-Hub/blob/a131df86537e60daeb2a77c366f4377f66010a7f/ledger/handoff.json) still records recovery at Head, and the [installed manifest](https://github.com/vixttha/Version-Issues-Hub/blob/a131df86537e60daeb2a77c366f4377f66010a7f/vib-install.json) still names the earlier package. GitHub issue #96 is closed; canonical acceptance, historical reconciliation and runtime upgrade are not established. Stable v0.0.1 is not released. [Evidence and status](EVIDENCE.md).
+<!-- vib-status:start -->
+**Reviewed snapshot · v0.0.0.43** — [Canonical issue #96](https://github.com/vixttha/Version-Issues-Hub/blob/12963de3490f9f1310244066d22666355440436d/ledger/issue-versions.json): `in_progress`; [handoff](https://github.com/vixttha/Version-Issues-Hub/blob/12963de3490f9f1310244066d22666355440436d/ledger/handoff.json): `Head`. [Installed manifest](https://github.com/vixttha/Version-Issues-Hub/blob/12963de3490f9f1310244066d22666355440436d/vib-install.json): source `c7a4995c99fed8d1e87970a744c4cde378ebed1e`, target `v0.0.1`, enforcement `disabled`. Canonical ledger: 9 integrated, 23 staged, 10 deferred, 1 in progress.
+
+At this review, [PR #103](https://github.com/vixttha/Version-Issues-Hub/pull/103) was merged into [product revision](https://github.com/vixttha/Version-Issues-Hub/commit/836db80328d52b154d71c9daa8582f80076a6486); GitHub issue #96 was closed. No public releases were observed. These observations do not establish canonical acceptance, historical reconciliation or a runtime upgrade. Stable v0.0.1 is not released at the reviewed snapshot. [Evidence and status](EVIDENCE.md) · [Live installation branch](https://github.com/vixttha/Version-Issues-Hub/tree/Version-Issues-Hub) · [Releases](https://github.com/vixttha/Version-Issues-Hub/releases). Snapshot facts can age; review live state before acting.
+<!-- vib-status:end -->
 
 [Start here](#start-here) · [Workflow](#one-agent-one-thread-one-lane) · [Quickstart](#quickstart) · [Installation](#installation-and-upgrade) · [Verification](#verification) · [Terms](#authority-and-terms)
 
@@ -50,7 +54,7 @@ These are five sequential responsibilities of the **same agent**, not five agent
 
 ## Quickstart
 
-Inspect an immutable real VIB state snapshot. Requirements: Git, Python 3 and network access to this public repository; no GitHub write credentials. Run in a directory where creating the new `vib-inspect` folder is acceptable. Use `python3` or `py -3` instead of `python` where your platform requires it.
+Inspect an immutable **historical** VIB state snapshot (the original reader fixture, not the latest installed state). Requirements: Git, Python 3 and network access to this public repository; no GitHub write credentials. Run in a directory where creating the new `vib-inspect` folder is acceptable. Use `python3` or `py -3` instead of `python` where your platform requires it.
 
 ```sh
 git init vib-inspect
@@ -79,7 +83,7 @@ flowchart TD
 
 The dedicated branch keeps the adopter's installation manifest, issue-version ledger and handoffs. Product code stays on authorized product branches. The owner-designated integration branch holds delivered product code. **Never merge the dedicated VIB installation branch into product source.**
 
-Read the [manifest](https://github.com/vixttha/Version-Issues-Hub/blob/a131df86537e60daeb2a77c366f4377f66010a7f/vib-install.json), [issue-version ledger](https://github.com/vixttha/Version-Issues-Hub/blob/a131df86537e60daeb2a77c366f4377f66010a7f/ledger/issue-versions.json) and [handoff](https://github.com/vixttha/Version-Issues-Hub/blob/a131df86537e60daeb2a77c366f4377f66010a7f/ledger/handoff.json) together at one state revision. They survive an agent session ending; they do not prove a successful test or confer authority.
+For the historical example, read the [manifest](https://github.com/vixttha/Version-Issues-Hub/blob/a131df86537e60daeb2a77c366f4377f66010a7f/vib-install.json), [issue-version ledger](https://github.com/vixttha/Version-Issues-Hub/blob/a131df86537e60daeb2a77c366f4377f66010a7f/ledger/issue-versions.json) and [handoff](https://github.com/vixttha/Version-Issues-Hub/blob/a131df86537e60daeb2a77c366f4377f66010a7f/ledger/handoff.json) together at one state revision. They survive an agent session ending; they do not prove a successful test or confer authority.
 
 ## Versions and persistent state
 
@@ -97,11 +101,11 @@ The [installation contract](https://github.com/vixttha/Version-Issues-Hub/blob/8
 
 VIB is provider-neutral by design, not universally qualified. A GitHub-capable agent can inspect exact refs and canonical documents. Mutation requires the appropriate owner authorization and GitHub capability; a read-only host cannot advance a handoff.
 
-ChatGPT web/app, Codex CLI, Cursor and Antigravity are intended integration environments; no blanket exact-.43 compatibility result is claimed for any host. [Capability requirements and evidence limits](GUIDE.md#agent-capability-and-host-compatibility).
+ChatGPT web/app, Codex CLI, Cursor and Antigravity are intended integration environments; no blanket compatibility result is claimed for any host. [Capability requirements and evidence limits](GUIDE.md#agent-capability-and-host-compatibility).
 
 ## Verification
 
-At the product merge `836db80`, [checkpoint verification](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46212702348/attempts/1), [read-only adoption checks](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46212702253/attempts/1) and [engineering-law checks](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46212702323/attempts/1) reported successful jobs on GitHub-hosted Ubuntu and Windows runners. These are observed product checks, not proof of canonical acceptance or a verified runtime upgrade.
+At the reviewed product merge `836db80`, [checkpoint verification](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46212702348/attempts/1), [read-only adoption checks](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46212702253/attempts/1) and [engineering-law checks](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46212702323/attempts/1) reported successful jobs on GitHub-hosted Ubuntu and Windows runners. These are observed product checks, not proof of canonical acceptance or a verified runtime upgrade.
 
 Standard VIB links evidence to exact revisions, PRs, run attempts, jobs and acceptance criteria. The Internal Auditor phase reviews actual checkout and commands as well as metadata. [Evidence guide and reproduction boundaries](EVIDENCE.md) · [Standard validation](https://github.com/vixttha/Version-Issues-Hub/blob/836db80328d52b154d71c9daa8582f80076a6486/install/branch/STANDARD.md).
 

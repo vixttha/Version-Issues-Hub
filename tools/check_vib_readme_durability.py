@@ -1,0 +1,221 @@
+"""Read-only VIB README durability checks; no remote mutations."""
+import argparse
+import ast
+import collections
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+import shutil
+import urllib.request
+
+ROOT = Path(__file__).resolve().parents[1]
+W = ROOT / "workspace/v0.0.2"
+GH = "https://github.com/vixttha/Version-Issues-Hub"
+SHA = re.compile(r"[0-9a-f]{40}")
+VERSION = re.compile(r"v[0-9]+(?:\.[0-9]+){2,}")
+STATES = ("integrated", "staged", "deferred", "in_progress", "blocked")
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT, timeout=90)
+
+def read(ref, path):
+    require(SHA.fullmatch(ref), "full SHA required")
+    return git("show", ref + ":" + path).decode("utf-8")
+
+def load_lock():
+    lock = json.loads((W / "source-lock.json").read_text(encoding="utf-8"))
+    require(lock["schema"] == 1 and lock["repository"] == "vixttha/Version-Issues-Hub", "unsupported source lock")
+    require(set(lock["refs"]) == {"main", "Version-Issues-Hub", "Brand-Identity"}, "unexpected source ref set")
+    require(all(SHA.fullmatch(x) for x in [*lock["refs"].values(), lock["historical_example"], lock["technique_catalog"], lock["selection_baseline"]]), "invalid source pin")
+    require(lock["publication"] == "draft_only", "publication authority not granted")
+    return lock
+
+def project_state(manifest, ledger, handoff, repository):
+    require(manifest["schema_version"] == ledger["schema_version"] == handoff["schema_version"] == 1, "unsupported canonical schema; review adapter")
+    require(manifest["target_repository"] == manifest["source_repository"] == ledger["repository"] == repository, "repository mismatch")
+    require(manifest["install_branch"] == "Version-Issues-Hub" and manifest["product_branch"] == "main", "branch designation changed")
+    require(SHA.fullmatch(manifest["source_sha"]) and VERSION.fullmatch(manifest["target_version"]), "invalid manifest pin/version")
+    require(manifest["enforcement"] in ("disabled", "enabled"), "unknown enforcement state")
+    rows = ledger["issues"]
+    require(isinstance(rows, list) and all(type(r["issue"]) is int and r["issue"] > 0 and VERSION.fullmatch(r["version"]) and r["state"] in STATES for r in rows), "invalid ledger row")
+    require(len({r["issue"] for r in rows}) == len(rows) == len({r["version"] for r in rows}), "duplicate issue/version")
+    active = handoff["active"]
+    pending = [r for r in rows if r["state"] == "in_progress"]
+    if active is None:
+        require(not pending, "orphaned active ledger row")
+    else:
+        require(active["phase"] in ("Head", "Worker", "Validate", "Internal Auditor"), "unknown phase")
+        require(len(pending) == 1 and (active["issue"], active["version"]) == (pending[0]["issue"], pending[0]["version"]), "handoff/ledger mismatch")
+    return collections.Counter(r["state"] for r in rows), active
+
+def render_status(lock, manifest, ledger, handoff):
+    counts, active = project_state(manifest, ledger, handoff, lock["repository"])
+    ref = lock["refs"]["Version-Issues-Hub"]
+    obs = lock["observation"]
+    require(type(obs["issue"]) is int and obs["issue"] > 0 and type(obs["pull_request"]) is int and obs["pull_request"] > 0, "invalid observation identity")
+    require(obs["github_issue_state"] in ("open", "closed") and type(obs["merged"]) is bool and type(obs["public_releases_observed"]) is int and obs["public_releases_observed"] >= 0, "invalid metadata observation")
+    row = next((r for r in ledger["issues"] if r["issue"] == obs["issue"]), None)
+    require(row is not None, "reviewed issue absent")
+    phase = active["phase"] if active and active["issue"] == row["issue"] else "not active"
+    require(not obs["merged"] or obs["merge_sha"] == lock["refs"]["main"], "reviewed merge/product mismatch; review observation")
+    parts = [f"{counts[k]} {k.replace('_', ' ')}" for k in STATES if counts[k]]
+    first = (f"**Reviewed snapshot · {row['version']}** — [Canonical issue #{row['issue']}]({GH}/blob/{ref}/ledger/issue-versions.json): "
+             f"\x60{row['state']}\x60; [handoff]({GH}/blob/{ref}/ledger/handoff.json): \x60{phase}\x60. "
+             f"[Installed manifest]({GH}/blob/{ref}/vib-install.json): source \x60{manifest['source_sha']}\x60, "
+             f"target \x60{manifest['target_version']}\x60, enforcement \x60{manifest['enforcement']}\x60. Canonical ledger: {', '.join(parts)}.")
+    merge = (f"was merged into [product revision]({GH}/commit/{obs['merge_sha']})" if obs["merged"] else "was not observed merged")
+    release = "No public releases were observed." if not obs["public_releases_observed"] else f"{obs['public_releases_observed']} public release record(s) were observed."
+    stable = " Stable v0.0.1 is not released at the reviewed snapshot." if not obs["public_releases_observed"] else ""
+    second = (f"At this review, [PR #{obs['pull_request']}]({GH}/pull/{obs['pull_request']}) {merge}; GitHub issue #{obs['issue']} was {obs['github_issue_state']}. "
+              f"{release} These observations do not establish canonical acceptance, historical reconciliation or a runtime upgrade.{stable} "
+              f"[Evidence and status](EVIDENCE.md) · [Live installation branch]({GH}/tree/Version-Issues-Hub) · [Releases]({GH}/releases). Snapshot facts can age; review live state before acting.")
+    return "<!-- vib-status:start -->\n" + first + "\n\n" + second + "\n<!-- vib-status:end -->"
+
+def check_generated(draft, expected):
+    blocks = re.findall(r"<!-- vib-status:start -->.*?<!-- vib-status:end -->", draft, re.S)
+    require(len(blocks) == 1 and blocks[0] == expected, "generated status missing, duplicated or stale")
+
+def check_claims(lock, draft):
+    claims = lock["claims"]
+    require(len(claims) == len({c["id"] for c in claims}) == 7, "claim registry changed")
+    paths = set()
+    for c in claims:
+        require(c["claim"] in draft and c["boundary"] and c["sources"], "claim text/boundary missing: " + c["id"])
+        paths.update(c["sources"] + c["tests"])
+    require(paths == set(lock["source_blobs"]), "claim source mapping incomplete")
+    for path, blob in lock["source_blobs"].items():
+        require(SHA.fullmatch(blob) and git("rev-parse", lock["refs"]["main"] + ":" + path).decode().strip() == blob, "claim source drift: " + path)
+    print("7 high-impact claim records and 17 exact source/test blobs verified; semantic review still required")
+
+def flags(source):
+    return {arg.value for call in ast.walk(ast.parse(source)) if isinstance(call, ast.Call)
+            and isinstance(call.func, ast.Attribute) and call.func.attr in ("add_argument", "add_parser")
+            for arg in call.args if isinstance(arg, ast.Constant) and isinstance(arg.value, str)}
+
+def check_commands(guide, installer, lifecycle):
+    commands = re.findall(r"\x60\x60\x60sh\n(.*?)\n\x60\x60\x60", guide, re.S)
+    expected = [
+        "python tools/install.py --target OWNER/REPO --source-sha REVIEWED_SOURCE_SHA --baseline v0.0.0",
+        "python -m tools.lifecycle --target OWNER/REPO --expected-sha STATE_SHA upgrade --source-sha NEW_SOURCE_SHA",
+    ]
+    require(commands == expected, "review changed plan-only example")
+    for command, source in zip(commands, (installer, lifecycle)):
+        argv = shlex.split(command)
+        require({x for x in argv if x.startswith("--")} <= flags(source), "documented CLI flag drift")
+    require("upgrade" in flags(lifecycle), "upgrade subcommand drift")
+
+def selection_rows(text):
+    return re.findall(r"^\| \d+ \| \[[^\n]+?\]\(https://github.com/vixttha/README-HQ/blob/[0-9a-f]{40}/techniques/([a-z0-9-]+)\.md\) \| (Homepage|Supporting|Conditional|Exclude) \| ([^|\n]+) \|$", text, re.M)
+
+def check_selection(old, new):
+    rows = selection_rows(old)
+    require(len(rows) == 144 and rows == selection_rows(new), "approved technique selection drift")
+
+def check_root_layout(draft):
+    from check_readme_hq import MARKDOWN_LINK, markdown_lines, headings
+    from urllib.parse import urlsplit, unquote
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        page = root / "README.md"
+        page.write_text(draft, encoding="utf-8")
+        for name in ("GUIDE.md", "EVIDENCE.md", "DURABILITY.md", "TECHNIQUES.md", "source-lock.json", "asset-lock.json"):
+            shutil.copyfile(W / name, root / name)
+        shutil.copytree(W / "assets", root / "assets")
+        for line in markdown_lines(page):
+            for raw in MARKDOWN_LINK.findall(line):
+                url = urlsplit(raw.strip("<>"))
+                if url.scheme or url.netloc:
+                    continue
+                target = (root / unquote(url.path)).resolve() if url.path else page
+                require(target.is_relative_to(root) and target.exists(), "publication root link missing: " + raw)
+                if url.fragment and target.suffix == ".md":
+                    require(unquote(url.fragment) in headings(target), "publication anchor missing: " + raw)
+        for attr in re.findall(r'(?:src|srcset)="([^"]+)"', draft):
+            target = (root / attr).resolve()
+            require(target.is_relative_to(root) and target.is_file(), "publication asset missing")
+    print("Simulated homepage root links, anchors and theme assets resolve; actual destination still requires review")
+
+def compare_refs(expected, actual):
+    require(set(actual) == set(expected), "missing or unexpected remote ref")
+    require(all(SHA.fullmatch(x) for x in actual.values()), "invalid remote ref")
+    return {k: {"reviewed": expected[k], "observed": actual[k]} for k in expected if expected[k] != actual[k]}
+
+def api(path):
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "VIB-README-durability"}
+    if os.environ.get("GH_TOKEN"):
+        headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
+    with urllib.request.urlopen(urllib.request.Request("https://api.github.com/repos/vixttha/Version-Issues-Hub/" + path, headers=headers), timeout=20) as response:
+        return json.load(response)
+
+def freshness(lock, advisory=False):
+    try:
+        expected = lock["refs"]
+        def refs():
+            data = git("ls-remote", "--refs", GH + ".git", *("refs/heads/" + x for x in expected)).decode().splitlines()
+            actual = {}
+            for line in data:
+                sha, ref = line.split("\t")
+                require(ref.startswith("refs/heads/") and ref[11:] not in actual, "unexpected ref response")
+                actual[ref[11:]] = sha
+            return actual
+        first = refs()
+        drift = compare_refs(expected, first)
+        obs = lock["observation"]
+        issue = api("issues/" + str(obs["issue"]))
+        pr = api("pulls/" + str(obs["pull_request"]))
+        releases = api("releases?per_page=100")
+        require(isinstance(releases, list) and len(releases) < 100, "release listing incomplete")
+        observed = {"issue": issue["number"], "github_issue_state": issue["state"], "pull_request": pr["number"],
+                    "merged": pr["merged"], "merge_sha": pr["merge_commit_sha"], "public_releases_observed": sum(not r["draft"] for r in releases)}
+        if observed != obs:
+            drift["metadata"] = {"reviewed": obs, "observed": observed}
+        second = refs()
+        compare_refs(expected, second)
+        if second != first:
+            drift["concurrent_ref_change"] = {"first": first, "second": second}
+        print(json.dumps({"freshness": "STALE" if drift else "FRESH", "differences": drift}, sort_keys=True))
+        return 0 if advisory or not drift else 1
+    except Exception as exc:
+        print(json.dumps({"freshness": "UNAVAILABLE", "reason": type(exc).__name__ + ": " + str(exc)}))
+        return 0 if advisory else 2
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    for flag in ("--fetch-reviewed", "--render-status", "--check", "--freshness", "--freshness-advisory"):
+        mode.add_argument(flag, action="store_true")
+    args = parser.parse_args()
+    lock = load_lock()
+    if args.freshness or args.freshness_advisory:
+        return freshness(lock, args.freshness_advisory)
+    if args.fetch_reviewed:
+        git("fetch", "--no-tags", "--depth=1", GH + ".git", *sorted(set([*lock["refs"].values(), lock["historical_example"], lock["selection_baseline"]])))
+        git("fetch", "--no-tags", "--depth=1", "https://github.com/vixttha/README-HQ.git", lock["technique_catalog"])
+        return 0
+    state = lock["refs"]["Version-Issues-Hub"]
+    manifest, ledger, handoff = (json.loads(read(state, p)) for p in ("vib-install.json", "ledger/issue-versions.json", "ledger/handoff.json"))
+    expected = render_status(lock, manifest, ledger, handoff)
+    if args.render_status:
+        print(expected)
+        return 0
+    draft = (W / "DRAFT.md").read_text(encoding="utf-8")
+    check_generated(draft, expected)
+    check_claims(lock, draft)
+    product = lock["refs"]["main"]
+    check_commands((W / "GUIDE.md").read_text(encoding="utf-8"), read(product, "tools/install.py"), read(product, "tools/lifecycle.py"))
+    check_selection(read(lock["selection_baseline"], "workspace/v0.0.2/TECHNIQUES.md"), (W / "TECHNIQUES.md").read_text(encoding="utf-8"))
+    check_root_layout(draft)
+    print("Generated status, plan-only CLI flags and unchanged 144-row selection passed")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -71,6 +71,13 @@ jobs:
           git fetch --no-tags --depth=1 https://github.com/vixttha/Version-Issues-Hub.git 836db80328d52b154d71c9daa8582f80076a6486 a131df86537e60daeb2a77c366f4377f66010a7f 8ada6942a36ba1e830890dcc3f6cf2e557d94b45
           git fetch --no-tags --depth=1 https://github.com/vixttha/README-HQ.git 88feb6971d2f49c530535f09d0defb1e9e1808bf
           python tools/check_vib_readme_v002.py
+      - name: Check documentation durability and ordinary regressions
+        run: |
+          python tools/check_vib_readme_durability.py --fetch-reviewed
+          python tools/check_vib_readme_durability.py --check
+          python -m unittest discover -s tests -p 'test_readme_durability.py' -v
+      - name: Report live source freshness (advisory for frozen draft)
+        run: python tools/check_vib_readme_durability.py --freshness-advisory
 
   live-readme-render:
     name: Actual GitHub README desktop and mobile audit

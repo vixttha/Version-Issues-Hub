@@ -1,0 +1,98 @@
+"""Focused documentation regressions; no network."""
+import copy
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import check_vib_readme_durability as d
+
+class Durability(unittest.TestCase):
+    def setUp(self):
+        self.lock = d.load_lock()
+        self.manifest = {"schema_version": 1, "target_repository": self.lock["repository"],
+                         "source_repository": self.lock["repository"], "install_branch": "Version-Issues-Hub",
+                         "product_branch": "main", "source_sha": "a"*40, "target_version": "v0.0.1", "enforcement": "disabled"}
+        self.ledger = {"schema_version": 1, "repository": self.lock["repository"],
+                       "issues": [{"issue": 96, "version": "v0.0.0.43", "state": "in_progress"}]}
+        self.handoff = {"schema_version": 1, "active": {"issue": 96, "version": "v0.0.0.43", "phase": "Head"}}
+
+    def render(self):
+        return d.render_status(self.lock, self.manifest, self.ledger, self.handoff)
+
+    def test_status_deterministic_and_not_acceptance(self):
+        a = self.render()
+        self.assertEqual(a, self.render())
+        self.assertIn("in_progress", a)
+        self.assertIn("do not establish canonical acceptance", a)
+
+    def test_valid_idle_and_changed_phase(self):
+        self.handoff["active"]["phase"] = "Worker"
+        self.assertIn("Worker", self.render())
+        self.handoff["active"] = None
+        self.ledger["issues"][0]["state"] = "integrated"
+        self.assertIn("not active", self.render())
+
+    def test_orphan_or_wrong_version_refused(self):
+        self.handoff["active"] = None
+        with self.assertRaises(ValueError):
+            self.render()
+        self.handoff["active"] = {"issue": 96, "version": "v0.0.0.44", "phase": "Head"}
+        with self.assertRaises(ValueError):
+            self.render()
+
+    def test_schema_target_and_duplicate_refused(self):
+        for key, value in (("schema_version", 2), ("target_repository", "other/repo"), ("product_branch", "other")):
+            original = self.manifest[key]
+            self.manifest[key] = value
+            with self.assertRaises(ValueError):
+                self.render()
+            self.manifest[key] = original
+        self.ledger["issues"].append(copy.deepcopy(self.ledger["issues"][0]))
+        with self.assertRaises(ValueError):
+            self.render()
+
+    def test_status_tamper_and_duplicate_refused(self):
+        expected = self.render()
+        d.check_generated(expected, expected)
+        for text in (expected.replace("in_progress", "integrated"), expected + expected, ""):
+            with self.assertRaises(ValueError):
+                d.check_generated(text, expected)
+
+    def test_freshness_ref_change_missing_and_invalid(self):
+        expected = self.lock["refs"]
+        self.assertEqual(d.compare_refs(expected, expected), {})
+        self.assertIn("main", d.compare_refs(expected, dict(expected, main="f"*40)))
+        for actual in ({}, dict(expected, main="wrong")):
+            with self.assertRaises(ValueError):
+                d.compare_refs(expected, actual)
+
+    def test_unavailable_fails_strict_only(self):
+        with patch.object(d, "git", side_effect=OSError("offline")):
+            self.assertEqual(d.freshness(self.lock), 2)
+            self.assertEqual(d.freshness(self.lock, advisory=True), 0)
+
+    def test_cli_removed_flag_and_apply_refused(self):
+        guide = (d.W / "GUIDE.md").read_text(encoding="utf-8")
+        installer = "p.add_argument('--target'); p.add_argument('--source-sha'); p.add_argument('--baseline')"
+        lifecycle = "p.add_argument('--target'); p.add_argument('--source-sha'); p.add_argument('--expected-sha'); p.add_parser('upgrade')"
+        d.check_commands(guide, installer, lifecycle)
+        with self.assertRaises(ValueError):
+            d.check_commands(guide, installer.replace("--baseline", "--other"), lifecycle)
+        with self.assertRaises(ValueError):
+            d.check_commands(guide.replace("--baseline v0.0.0", "--baseline v0.0.0 --apply"), installer, lifecycle)
+
+    def test_selection_swap_refused(self):
+        original = (d.W / "TECHNIQUES.md").read_text(encoding="utf-8")
+        d.check_selection(original, original)
+        with self.assertRaises(ValueError):
+            d.check_selection(original, original.replace("| Homepage | Product identity |", "| Supporting | Product identity |", 1))
+
+    def test_root_missing_asset_or_link_refused(self):
+        draft = (d.W / "DRAFT.md").read_text(encoding="utf-8")
+        for altered in (draft.replace("assets/vib-logo.svg", "assets/missing.svg"), draft.replace("(GUIDE.md)", "(missing.md)")):
+            with self.assertRaises(ValueError):
+                d.check_root_layout(altered)
+
+if __name__ == "__main__":
+    unittest.main()
