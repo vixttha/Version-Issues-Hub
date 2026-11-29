@@ -355,7 +355,7 @@
         "Test negative and positive cases; pass public Ubuntu/Windows, Graphify, CodeRabbit and exact engineering merge verification."
       ],
       "issue": 72,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.36"
     },
     {
