@@ -473,6 +473,59 @@ class SessionTests(unittest.TestCase):
         ledger, _ = session.reconcile(self.api, self.state, 247, "Owner", policy=post_policy(self.state))
         self.assertEqual(ledger["issues"][0]["state"], "integrated")
 
+    def test_hcr_foreign_evidence_never_authorizes_active_or_new_archive(self):
+        self.claim()
+        self.advance(fix=FIX, candidate=CANDIDATE, pr=8)
+        active = copy.deepcopy(self.state["handoff"]["active"])
+        active["phase"] = "Head"
+        active["evidence"] = [RUN, RUN.replace(REPO, "other/pilot")]
+        ledger = copy.deepcopy(self.state["ledger"])
+        with self.assertRaisesRegex(ValueError, "exact repository"):
+            session.validate_active(active, ledger)
+        record = {"handoff": active, "disposition": "integrated",
+                  "decision": "unapproved external evidence", "merged_sha": NEXT}
+        ledger["issues"][0]["state"] = "integrated"
+        handoff = {"schema_version": 1, "active": None, "history": [record]}
+        with self.assertRaisesRegex(ValueError, "exact repository"):
+            session.validate_handoff(handoff, ledger)
+        with self.assertRaisesRegex(ValueError, "exact repository"):
+            session._archive_run_ids(REPO, 0, record)
+
+    def test_hcr_projection_preserves_stale_local_runs_and_exact_binding(self):
+        self.claim()
+        self.advance(fix=FIX, candidate=CANDIDATE, pr=8)
+        repo = install.SOURCE
+        local = RUN.replace(REPO, repo)
+        foreign = RUN.replace(REPO, "other/pilot").replace("/123/", "/987/")
+        active = copy.deepcopy(self.state["handoff"]["active"])
+        active.update(phase="Head", evidence=[local, foreign])
+        record = {"handoff": active, "disposition": "integrated",
+                  "decision": "historical fixture", "merged_sha": NEXT}
+        original = copy.deepcopy(record)
+        # Synthetic binding tests mechanics; lifecycle tests use actual pinned
+        # repository records and the unmocked production digest table.
+        with patch.object(session, "_HISTORICAL_ARCHIVE_DIGESTS", {0: session.closure_digest(record)}):
+            projected = session._archive_operational_handoff(repo, 0, record)
+            self.assertEqual(projected["evidence"], [local])
+            self.assertEqual(session._archive_run_ids(repo, 0, record), {123})
+            state = {"ledger": {"repository": repo}, "handoff": {"history": [record]}}
+            changed = {**active, "candidate_sha": NEXT}
+            self.assertEqual(session.invalidated_archive_runs(state, changed), {123})
+            self.assertEqual(record, original)
+            for target, index, row in (
+                (repo, 1, record),
+                ("other/project", 0, record),
+                (repo, 0, {**record, "decision": "changed"}),
+            ):
+                with self.subTest(target=target, index=index):
+                    with self.assertRaisesRegex(ValueError, "exact repository"):
+                        session._archive_run_ids(target, index, row)
+            # The active parser remains strict even with the matching archive.
+            with self.assertRaisesRegex(ValueError, "exact repository"):
+                session.evidence_links(repo, active["evidence"])
+            with self.assertRaisesRegex(ValueError, "Duplicate"):
+                session.evidence_links(repo, [local, local.upper()])
+
     def test_archived_success_requires_candidate_and_evidence(self):
         self.claim()
         self.advance(fix=FIX, candidate=CANDIDATE, pr=8)

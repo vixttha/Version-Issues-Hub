@@ -625,6 +625,100 @@ class LifecycleTests(unittest.TestCase):
                 self.assertEqual(api.ref(install.BRANCH), pin)
                 self.assertEqual(api.ref("main"), api.product)
 
+    def test_hcr_exact_canonical_and_projected_archive_snapshots(self):
+        # Read immutable, owner-reviewed snapshots; no API mutations or new
+        # qualification workflow. The ordinary public runner fetches only
+        # these exact commits if they are missing from its checkout.
+        root = Path(__file__).resolve().parents[1]
+        pins = ("ed19a4257d66464af4ef64f7a7fb8fa3bdbc3fc7",
+                "fe26398b367566b98dc49f9d2ee03a7a1e91abe5")
+        env = {**os.environ, "GIT_NO_REPLACE_OBJECTS": "1"}
+        def git(*args, **kwargs):
+            return subprocess.check_output(["git", "-C", str(root), *args], env=env, **kwargs)
+        for pin in pins:
+            available = subprocess.run(
+                ["git", "-C", str(root), "cat-file", "-e", pin+"^{commit}"],
+                env=env, capture_output=True).returncode == 0
+            if not available:
+                if (os.environ.get("GITHUB_ACTIONS") != "true"
+                        or os.environ.get("GITHUB_REPOSITORY") != install.SOURCE):
+                    self.skipTest("Exact historical compatibility snapshots not present in checkout")
+                subprocess.run(["git", "-C", str(root), "fetch", "--depth=1",
+                                "--no-tags", "--no-write-fetch-head",
+                                "https://github.com/"+install.SOURCE+".git", pin],
+                               env=env, check=True, timeout=60)
+        def blob(pin, path):
+            return git("show", pin+":"+path).decode("utf-8")
+        snapshots = [(json.loads(blob(pin, session.LEDGER)),
+                      json.loads(blob(pin, session.HANDOFF))) for pin in pins]
+        ledger, handoff = snapshots[0]
+        projected_ledger, projected = snapshots[1]
+        self.assertEqual((len(handoff["history"]), len(projected["history"])), (98, 99))
+        self.assertEqual(handoff["history"], projected["history"][:98])
+        self.assertEqual(len(ledger["issues"]), 43)
+        self.assertEqual(sum(len(row["acceptance"]) for row in ledger["issues"]), 144)
+        self.assertEqual([(row["issue"], row["version"], row["acceptance"]) for row in ledger["issues"]],
+                         [(row["issue"], row["version"], row["acceptance"]) for row in projected_ledger["issues"]])
+        self.assertEqual([row["issue"] for row in ledger["issues"] if row["state"] == "deferred"
+                          and row["issue"] != 96],
+                         [row["issue"] for row in projected_ledger["issues"] if row["state"] == "deferred"])
+        self.assertEqual(session.closure_digest(handoff["history"][97]),
+                         "39434c15a4d1919a68c5021f4ef81fc309d31a08d2fd39f95e09e49ee6c75c43")
+        self.assertEqual(session.closure_digest(projected["history"][98]),
+                         "ac88ff42522a5a631e39253409bc55b9466fa89e9dee8403dad3bd652bf67937")
+        repo = ledger["repository"]
+        foreign = []
+        for index, digest in session._HISTORICAL_ARCHIVE_DIGESTS.items():
+            record = handoff["history"][index]
+            self.assertEqual(session.closure_digest(record), digest)
+            local = session._archive_operational_handoff(repo, index, record)["evidence"]
+            foreign.extend(link for link in record["handoff"]["evidence"] if link not in local)
+            self.assertTrue(local)
+            self.assertEqual(session._archive_run_ids(repo, index, record),
+                             {session.evidence_run(repo, link)[0] for link in local})
+            with self.assertRaisesRegex(ValueError, "exact repository"):
+                session.validate_active(record["handoff"], ledger)
+            altered = copy.deepcopy(handoff)
+            altered["history"][index]["decision"] += " changed"
+            with self.assertRaisesRegex(ValueError, "exact repository"):
+                session.validate_handoff(altered, ledger)
+        self.assertEqual(len(foreign), 6)
+        self.assertEqual(len(set(foreign)), 4)
+        # A historical failed pilot stays a reference, not proof of success.
+        self.assertIn("https://github.com/vixttha/clouds/actions/runs/45339505842/attempts/1", foreign)
+        self.assertIn("failed", handoff["history"][78]["decision"].lower())
+        for snap_ledger, snap_handoff in snapshots:
+            before = install.render(snap_handoff)
+            session.validate_handoff(snap_handoff, snap_ledger)
+            self.assertEqual(install.render(snap_handoff), before)
+        manifest = json.loads(blob(pins[0], "vib-install.json"))
+        package = {path: blob(pins[0], path) for path in manifest["package_files_sha256"]}
+        self.assertEqual(lifecycle.digest_files(package), manifest["package_files_sha256"])
+        self.assertEqual(len(package), 14)
+        # Confirm the original reader rejects the exact snapshot, then run the
+        # corrected package in a fresh, isolated process against both snapshots.
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            for path, content in package.items():
+                dest = folder/path
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(content.encode("utf-8"))
+            (folder/"tools"/"__init__.py").write_text("", encoding="utf-8")
+            code = ("import json,sys; from tools import session; "
+                    "assert session.__file__.startswith(sys.argv[1]); "
+                    "data=json.load(sys.stdin); session.validate_handoff(data['handoff'],data['ledger'])")
+            def read_fresh(pair):
+                return subprocess.run([sys.executable, "-B", "-c", code, str(folder)],
+                                      cwd=folder, text=True, capture_output=True, timeout=60,
+                                      input=json.dumps({"ledger": pair[0], "handoff": pair[1]}))
+            old = read_fresh(snapshots[0])
+            self.assertNotEqual(old.returncode, 0)
+            self.assertIn("Use exact repository GitHub Actions run-attempt URLs", old.stderr)
+            (folder/"tools"/"session.py").write_bytes((root/"tools"/"session.py").read_bytes())
+            for pair in snapshots:
+                result = read_fresh(pair)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_exact_043_incident_snapshot_refuses_unqualified_transition(self):
         # Read the actual immutable incident snapshot; never simulate owner
         # approval or manufacture product integration receipts for its rows.
