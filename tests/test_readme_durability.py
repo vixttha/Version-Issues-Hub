@@ -69,7 +69,7 @@ class Durability(unittest.TestCase):
     def test_status_tamper_and_duplicate_refused(self):
         expected = self.render()
         d.check_generated(expected, expected)
-        for text in (expected.replace("33 integrated", "34 integrated"), expected + expected, ""):
+        for text in (expected.replace("1 integrated", "2 integrated"), expected + expected, ""):
             with self.assertRaises(ValueError):
                 d.check_generated(text, expected)
 
