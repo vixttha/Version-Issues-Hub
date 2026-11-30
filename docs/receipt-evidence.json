@@ -1619,15 +1619,11 @@
     },
     {
       "id": "v0-0-0-43",
-      "label": "Issue #96 · integration debt claim and publication guard (bounded Head acceptance recorded; strict historical validation BLOCKED)",
+      "label": "Issue #96 · integration debt publication guard (Head accepted; strict validation BLOCKED)",
       "documented_in": [
         {
           "path": "docs/v0.0.0.43.md",
           "anchor": "# v0.0.0.43 — Integration integrity corrective checkpoint (#96)"
-        },
-        {
-          "path": "docs/v0.0.0.43.md",
-          "anchor": "## Final bounded Head acceptance and closure reconciliation — 2026-11-30"
         }
       ],
       "changed_in": [
