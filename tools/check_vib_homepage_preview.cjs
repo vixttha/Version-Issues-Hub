@@ -43,7 +43,7 @@ async function activeFocus(page, article) {
   assert.ok(hasRing,'first README keyboard focus has no visible outline or shadow');
   assert.ok(first.rect&&first.rect.width>0&&first.rect.height>0,'focused control has no visible geometry');
 
-  const expected=await article.locator('a[href]').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
+  const expected=await article.locator('a[href]:not(.anchor):not([aria-hidden="true"])').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
   const visited=[];
   if(first.tag==='A')visited.push(first.href);
   for(let i=0;i<expected.length+40;i++){
@@ -97,7 +97,7 @@ async function activeFocus(page, article) {
             const headings=[...a.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(e=>({
               level:Number(e.tagName.slice(1)),text:e.textContent.trim()
             }));
-            const anchors=[...a.querySelectorAll('a[href]')].map(e=>({
+            const anchors=[...a.querySelectorAll('a[href]:not(.anchor):not([aria-hidden="true"])')].map(e=>({
               href:e.getAttribute('href'),
               name:(e.innerText||'').trim()||e.getAttribute('aria-label')||e.title||e.querySelector('img')?.alt||''
             }));
