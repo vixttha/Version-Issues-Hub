@@ -150,6 +150,45 @@ def put_active(handoff, number, active):
         handoff["active"] = sorted(rows, key=lambda a: a["issue"])
 
 
+# HCR-001: immutable self-use archive occurrences approved during .43 recovery.
+# These records retain pilot evidence for history only, not operational authority.
+_HISTORICAL_ARCHIVE_DIGESTS = {
+    76: "a67c676a27929bcc95359b5e3257adb37a20e3f66b3ece0e0844aed6709a0dc4",
+    77: "9908540f437a08d69815682eeef58aaa7b9dddc3a5ad8c2cfc0673467e736d73",
+    78: "131134e3f8577732cd5dd653f277463702cc8866be9bd7c275955eb54f863b2e",
+    80: "81576e11242eed6a108c55af6fec584e7c1bdbecd604aecb8d23c4620b4ec5fc",
+}
+
+
+def _archive_operational_handoff(repo, index, record):
+    """Project only exact historical occurrences onto repository-local evidence.
+
+    Never mutate the archive, recognize a new foreign run, or relax the active
+    handoff validator. A changed or relocated record follows the ordinary
+    strict path. Retain local evidence for all existing stale-run safeguards.
+    """
+    archived = record["handoff"]
+    digest = _HISTORICAL_ARCHIVE_DIGESTS.get(index)
+    if repo != install.SOURCE or digest is None or closure_digest(record) != digest:
+        return archived
+    local = []
+    for link in archived["evidence"]:
+        try:
+            evidence_run(repo, link)
+        except ValueError:
+            # Only the exact immutable record above can reach this path.
+            continue
+        local.append(link)
+    if not local:
+        raise ValueError("Historical archive requires repository-local evidence")
+    return {**archived, "evidence": local}
+
+
+def _archive_run_ids(repo, index, record):
+    links = _archive_operational_handoff(repo, index, record)["evidence"]
+    return {evidence_run(repo, link)[0] for link in evidence_links(repo, links)}
+
+
 def validate_handoff(handoff, ledger):
     if not isinstance(handoff, dict) or set(handoff) != {"schema_version", "active", "history"}:
         raise ValueError("Invalid handoff schema")
@@ -169,10 +208,10 @@ def validate_handoff(handoff, ledger):
         if handoff["schema_version"] == 1 and numbers:
             raise ValueError("Active issue must be the sole in-progress row; owner reconciliation required")
         raise ValueError("Orphan or unmatched in-progress issue without active handoff; owner reconciliation required")
-    for record in handoff["history"]:
+    for index, record in enumerate(handoff["history"]):
         if not isinstance(record, dict) or set(record) != {"handoff", "disposition", "decision", "merged_sha"}:
             raise ValueError("Invalid archived handoff")
-        validate_active(record["handoff"], ledger)
+        validate_active(_archive_operational_handoff(ledger["repository"], index, record), ledger)
         if record["disposition"] not in ("blocked", "deferred", "staged", "integrated", "rework") or (record["disposition"] != "rework" and record["handoff"]["phase"] != "Head"):
             raise ValueError("Invalid archived disposition")
         text(record["decision"], "owner decision")
@@ -980,8 +1019,7 @@ def invalidated_archive_runs(state, active, *, legacy_index=None):
                     and all(old[k] == active[k] for k in ("fix_sha", "candidate_sha", "pull_request"))
                     and all(old.get(k) in (None, active.get(k)) for k in PIN_KEYS)):
                 continue
-            invalidated.update(evidence_run(state["ledger"]["repository"], link)[0]
-                               for link in old["evidence"])
+            invalidated.update(_archive_run_ids(state["ledger"]["repository"], index, record))
     return invalidated
 
 def inspect(api, state, requested=None):
@@ -1177,11 +1215,10 @@ def recovery_plan(api, state, requested=None):
                     raise ValueError("Missing exact evidence pins")
                 # Only links recorded on this exact issue handoff are considered.
                 # A run once recorded against another fix on this issue is stale.
-                for record in state["handoff"]["history"]:
+                for index, record in enumerate(state["handoff"]["history"]):
                     previous = record["handoff"]
                     if previous["issue"] == number and previous["fix_sha"] != active["fix_sha"]:
-                        old_runs = {evidence_run(state["ledger"]["repository"], link)[0]
-                                    for link in previous["evidence"]}
+                        old_runs = _archive_run_ids(state["ledger"]["repository"], index, record)
                         if any(evidence_run(state["ledger"]["repository"], link)[0] in old_runs
                                for link in links):
                             raise ValueError("Archived run belongs to another fix")
