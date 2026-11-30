@@ -554,14 +554,33 @@ class SessionTests(unittest.TestCase):
             "decision": "FINAL HEAD ACCEPTANCE fixture", "merged_sha": "7aeff32a060e693af48fbbc385721b7b40065380",
         }
         original = copy.deepcopy(record)
+        historical_rows = []
+        historical_ledger = []
+        for issue in [*range(1, 96), *range(97, 101)]:
+            version = f"v1.0.0.{issue}"
+            historical_rows.append({
+                "handoff": {
+                    "issue": issue, "version": version, "phase": "Head",
+                    "next_action": "Historical blocked fixture",
+                    "fix_sha": None, "candidate_sha": None,
+                    "pull_request": None, "evidence": [],
+                },
+                "disposition": "blocked", "decision": "Historical blocked fixture",
+                "merged_sha": None,
+            })
+            historical_ledger.append({
+                "issue": issue, "version": version, "state": "blocked",
+                "acceptance": ["Historical fixture"],
+            })
         ledger = {
             "schema_version": 1, "repository": repo,
-            "issues": [{
+            "issues": historical_ledger + [{
                 "issue": 96, "version": "v0.0.0.43", "state": "integrated",
                 "acceptance": ["Bounded incident-only disposition"],
             }],
         }
-        handoff = {"schema_version": 1, "active": None, "history": [record]}
+        handoff = {"schema_version": 1, "active": None,
+                   "history": historical_rows + [record]}
         run_links = [evidence[i] for i in (3, 4, 5, 7)]
         with patch.object(session, "_FINAL_HEAD_ARCHIVE_DIGESTS",
                           {99: session.closure_digest(record)}):
