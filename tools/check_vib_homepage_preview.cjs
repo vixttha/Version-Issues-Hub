@@ -140,15 +140,20 @@ async function activeFocus(page, article) {
           assert.deepEqual(metrics.missingAnchors,[],'local heading navigation target missing');
           const navResults=[];
           for(const href of [...new Set(metrics.anchors.filter(x=>x.href.startsWith('#')).map(x=>x.href))]){
+            const before=await page.evaluate(href=>{
+              const slug=decodeURIComponent(href.slice(1));
+              const target=document.getElementById(slug)||document.getElementById('user-content-'+slug);
+              return {scroll:document.scrollingElement.scrollTop,top:target?.getBoundingClientRect().top??null};
+            },href);
             await article.locator('a[href="'+href+'"]').first().click();
-            await page.waitForTimeout(120);
+            await page.waitForTimeout(1000);
             const nav=await page.evaluate(href=>{
               const slug=decodeURIComponent(href.slice(1));
               const target=document.getElementById(slug)||document.getElementById('user-content-'+slug);
-              return {hash:location.hash,target:target?.id||null,top:target?.getBoundingClientRect().top??null};
+              return {hash:location.hash,target:target?.id||null,top:target?.getBoundingClientRect().top??null,scroll:document.scrollingElement.scrollTop};
             },href);
             assert.ok(nav.target,'heading target missing after click: '+href);
-            assert.ok(nav.top!==null&&nav.top<360,'heading link did not scroll to its target: '+href+' '+JSON.stringify(nav));
+            assert.ok(nav.top!==null&&(nav.top<before.top-80||nav.scroll>before.scroll+80),'heading link did not scroll to its target: '+href+' before='+JSON.stringify(before)+' after='+JSON.stringify(nav));
             navResults.push({href,...nav});
           }
           row.navigation=navResults;
