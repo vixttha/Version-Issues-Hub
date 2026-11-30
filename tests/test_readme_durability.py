@@ -47,6 +47,7 @@ class Durability(unittest.TestCase):
             acceptance[key] = original
 
     def test_orphan_or_wrong_version_refused(self):
+        self.ledger["issues"][0]["state"] = "in_progress"
         self.handoff["active"] = None
         with self.assertRaises(ValueError):
             self.render()

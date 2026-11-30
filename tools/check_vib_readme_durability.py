@@ -76,6 +76,9 @@ def render_status(lock, manifest, ledger, handoff):
     row = next((r for r in ledger["issues"] if r["issue"] == obs["issue"]), None)
     require(row is not None, "reviewed issue absent")
     acceptance = lock["head_acceptance"]
+    require(acceptance.get("status") == "accepted_bounded_incident_only" and acceptance.get("canonical_commit") == ref, "canonical Head acceptance mismatch")
+    require(acceptance.get("product_merge_sha") == lock["refs"]["main"] and acceptance.get("strict_validation") == "BLOCKED", "acceptance status/pin mismatch")
+    require(acceptance.get("closure_event_commit") != acceptance.get("product_merge_sha"), "closure event cannot be treated as product merge")
     require(acceptance["product_sync_pr"] == obs["pull_request"] and acceptance["product_merge_sha"] == obs["merge_sha"], "acceptance/product observation mismatch")
     require(acceptance["closure_state"] == obs["github_issue_state"], "acceptance/issue closure mismatch")
     require(row["state"] == "integrated" and active is None, "final Head acceptance requires an integrated idle canonical state")
