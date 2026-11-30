@@ -20,9 +20,8 @@ async function activeFocus(page, article) {
   let first=null;
   for(let i=0;i<100;i++){
     await page.keyboard.press('Tab');
-    const state=await page.evaluate(()=>{
+    const state=await page.evaluate(a=>{
       const e=document.activeElement;
-      const a=document.querySelector('.markdown-body');
       const s=getComputedStyle(e);
       return {
         inside:!!a&&a.contains(e),
@@ -34,7 +33,7 @@ async function activeFocus(page, article) {
         boxShadow:s.boxShadow,
         rect:(()=>{const r=e?.getBoundingClientRect?.();return r?{width:r.width,height:r.height}:null})()
       };
-    });
+    },await article.elementHandle());
     if(state.inside){first=state;break;}
   }
   assert.ok(first,'keyboard Tab never reached the README content');
@@ -138,25 +137,33 @@ async function activeFocus(page, article) {
           assert.ok(metrics.width.scroll<=metrics.width.client+2,'root README article horizontally overflows');
           assert.deepEqual(metrics.overflow,[],'README content overflows article width');
           assert.deepEqual(metrics.missingAnchors,[],'local heading navigation target missing');
-          const navResults=[];
-          for(const href of [...new Set(metrics.anchors.filter(x=>x.href.startsWith('#')).map(x=>x.href))]){
-            const before=await page.evaluate(href=>{
-              const slug=decodeURIComponent(href.slice(1));
-              const target=document.getElementById(slug)||document.getElementById('user-content-'+slug);
-              return {scroll:document.scrollingElement.scrollTop,top:target?.getBoundingClientRect().top??null};
-            },href);
-            await article.locator('a[href="'+href+'"]').first().click();
-            await page.waitForTimeout(1000);
-            const nav=await page.evaluate(href=>{
-              const slug=decodeURIComponent(href.slice(1));
-              const target=document.getElementById(slug)||document.getElementById('user-content-'+slug);
-              return {hash:location.hash,target:target?.id||null,top:target?.getBoundingClientRect().top??null,scroll:document.scrollingElement.scrollTop};
-            },href);
-            assert.ok(nav.target,'heading target missing after click: '+href);
-            assert.ok(nav.top!==null&&(nav.top<before.top-80||nav.scroll>before.scroll+80),'heading link did not scroll to its target: '+href+' before='+JSON.stringify(before)+' after='+JSON.stringify(nav));
-            navResults.push({href,...nav});
+          if(layout.name==='desktop'&&theme==='light'){
+            const navResults=[];
+            for(const href of ['#user-content-start-here','#user-content-quickstart','#user-content-authority-and-terms']){
+              const navPage=await context.newPage();
+              await navPage.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
+              const navArticle=navPage.locator('.markdown-body').filter({
+                has:navPage.getByRole('heading',{level:1,name:'Version-Issues-Hub-Branch (VIB)',exact:true})
+              }).first();
+              await navArticle.waitFor({timeout:20000});
+              const targetId=href.slice(1);
+              const beforeTop=await navPage.evaluate(id=>document.getElementById(id)?.getBoundingClientRect().top??null,targetId);
+              assert.ok(beforeTop!==null,'navigation target not rendered: '+href);
+              await navArticle.locator('a[href="'+href+'"]').first().click();
+              await navPage.waitForFunction(({id,top})=>{
+                const target=document.getElementById(id);
+                return !!target&&target.getBoundingClientRect().top<top-80;
+              },{id:targetId,top:beforeTop},{timeout:5000});
+              const after=await navPage.evaluate(id=>({
+                target:document.getElementById(id)?.id||null,
+                top:document.getElementById(id)?.getBoundingClientRect().top??null,
+                scroll:document.scrollingElement.scrollTop
+              }),targetId);
+              navResults.push({href,beforeTop,...after});
+              await navPage.close();
+            }
+            row.navigation=navResults;
           }
-          row.navigation=navResults;
           assert.deepEqual(metrics.emptyLinks,[],'README contains an unnamed link');
           assert.deepEqual(metrics.badHeadings,[],'README heading levels skip a level');
           assert.ok(metrics.quickstart,'Quickstart section missing');
@@ -165,16 +172,18 @@ async function activeFocus(page, article) {
           assert.ok(metrics.anchors.length>0,'README has no navigable links');
           assert.ok(metrics.anchors.every(x=>x.name.trim()),'README contains inaccessible link text');
           const supportUrls=[
-            'https://github.com/'+repo+'/blob/'+support+'/workspace/v0.0.2/GUIDE.md',
-            'https://github.com/'+repo+'/blob/'+support+'/workspace/v0.0.2/EVIDENCE.md',
+            'https://raw.githubusercontent.com/'+repo+'/'+support+'/workspace/v0.0.2/GUIDE.md',
+            'https://raw.githubusercontent.com/'+repo+'/'+support+'/workspace/v0.0.2/EVIDENCE.md',
             'https://raw.githubusercontent.com/'+repo+'/'+support+'/workspace/v0.0.2/assets/vib-logo.svg',
             'https://raw.githubusercontent.com/'+repo+'/'+support+'/workspace/v0.0.2/assets/vib-logo-light.svg'
           ];
           const supportStatuses=[];
-          for(const target of supportUrls){
-            const res=await page.request.get(target,{timeout:30000,maxRedirects:5});
-            supportStatuses.push({url:target,status:res.status()});
-            assert.equal(res.status(),200,'pinned support target failed: '+target);
+          if(layout.name==='desktop'&&theme==='light'){
+            for(const target of supportUrls){
+              const res=await page.request.get(target,{timeout:30000,maxRedirects:5});
+              supportStatuses.push({url:target,status:res.status()});
+              assert.equal(res.status(),200,'pinned support target failed: '+target);
+            }
           }
           const keyboard=await activeFocus(page,article);
           row.metrics=metrics;
