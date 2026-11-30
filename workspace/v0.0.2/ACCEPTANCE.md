@@ -4,7 +4,7 @@
 
 Owner decision: accept and archive v0.0.2, then stop development on it until .43 is ready.
 
-[Accepted README](../../../archives/readme-v0.0.2/workspace/v0.0.2/DRAFT.md) · [Accepted workspace](../../../archives/readme-v0.0.2/workspace/README.md) · [Machine-readable acceptance](acceptance.json) · [Durable verification receipt](verification-receipt.json) · [Exact reviewed commit](https://github.com/vixttha/Version-Issues-Hub/commit/c5ccebbdb5d011a969e7b01201b98985658841fd) · [Exact public runner](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46279540922/attempts/1).
+[Accepted README](../../archives/readme-v0.0.2/workspace/v0.0.2/DRAFT.md) · [Accepted workspace](../../archives/readme-v0.0.2/workspace/README.md) · [Machine-readable acceptance](acceptance.json) · [Durable verification receipt](verification-receipt.json) · [Exact reviewed commit](https://github.com/vixttha/Version-Issues-Hub/commit/c5ccebbdb5d011a969e7b01201b98985658841fd) · [Exact public runner](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46279540922/attempts/1).
 
 The exact reviewed commit is `c5ccebbdb5d011a969e7b01201b98985658841fd`, tree `a21026b7766e9d6149fff5d734e14961a5bebc84`. The archive retains the complete original workspace tree `6e7dd6edaf137052893346554bc9eb135e0b4d58` by Git tree identity, including the README, guides, evidence, source lock, all four locked SVGs, 144-technique selection and prior accepted history. Relative navigation retains the original workspace layout. The checker, tests and CI remain reachable at the exact reviewed commit; no implementation is changed. The archived draft is intentionally unchanged, including its historical draft labels.
 
