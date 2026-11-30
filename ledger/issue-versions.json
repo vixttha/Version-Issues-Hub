@@ -7,7 +7,7 @@
         "Publish a public CI receipt for issue #1 with the fix revision, tested checkout, and exact run attempt."
       ],
       "issue": 1,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.1"
     },
     {
@@ -17,7 +17,7 @@
         "A docs-only commit changes candidate and tested revisions while preserving both fix commits."
       ],
       "issue": 7,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.2"
     },
     {
@@ -27,7 +27,7 @@
         "Refuse occupied branches, conflicting identity, and empty repositories without silently modifying the target. Verify creation using public-runner tests."
       ],
       "issue": 9,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.3"
     },
     {
@@ -37,7 +37,7 @@
         "Serialize cooperative claims and handoff changes, reject competing claims and stale writes, retain owner merge authority; test on public runners."
       ],
       "issue": 10,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.4"
     },
     {
@@ -47,7 +47,7 @@
         "Prove the batched handoff and stale-candidate controls on public runners."
       ],
       "issue": 11,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.5"
     },
     {
@@ -67,7 +67,7 @@
         "Run the regression on public GitHub-hosted runners."
       ],
       "issue": 13,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.7"
     },
     {
@@ -87,7 +87,7 @@
         "Public-runner regression and Graphify pass; separate optional gate remains intact."
       ],
       "issue": 22,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.9"
     },
     {
@@ -97,7 +97,7 @@
         "Pass regression and live public read-only adoption checks plus Graphify."
       ],
       "issue": 23,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.10"
     },
     {
@@ -107,7 +107,7 @@
         "Public runner and Graphify evidence; no product changes, no enforcement or independent LLM claims."
       ],
       "issue": 24,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.11"
     },
     {
@@ -117,7 +117,7 @@
         "Prepare exact archive without deleting branches; verify real disposable Git objects on public runners."
       ],
       "issue": 25,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.12"
     },
     {
@@ -127,7 +127,7 @@
         "Run real public GitHub read-only CLI planning in README HQ, without installation or repair-plan changes; public-runner tests and Graphify."
       ],
       "issue": 26,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.13"
     },
     {
@@ -137,7 +137,7 @@
         "Preserve live installation and archive; no automatic deletion or live adopter mutation; record exact public-runner evidence."
       ],
       "issue": 29,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.14"
     },
     {
@@ -147,7 +147,7 @@
         "Resume exact existing pilot installation and prove actual upgrade/archive without recreating or deleting live refs."
       ],
       "issue": 30,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.15"
     },
     {
@@ -157,7 +157,7 @@
         "Repeat exact isolated pilot recovery once and capture live upgrade/archive outcome, retaining original failures."
       ],
       "issue": 31,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.16"
     },
     {
@@ -167,7 +167,7 @@
         "Public runner regression and exact receipt/Graphify evidence; retain unresolved live remote upgrade separately."
       ],
       "issue": 33,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.17"
     },
     {
@@ -177,7 +177,7 @@
         "Verify live archival and separate recovery ref, preserving original installation and history; record public-runner evidence."
       ],
       "issue": 35,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.18"
     },
     {
@@ -187,7 +187,7 @@
         "Repair historical Graphify navigation without modifying fix pins; public-runner evidence."
       ],
       "issue": 36,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.19"
     },
     {
@@ -197,7 +197,7 @@
         "Public runner regression and revision-bound Graphify evidence."
       ],
       "issue": 41,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.20"
     },
     {
@@ -207,7 +207,7 @@
         "Public runner regression and revision-bound Graphify evidence."
       ],
       "issue": 42,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.21"
     },
     {
@@ -217,7 +217,7 @@
         "Public runner regression and revision-bound Graphify evidence."
       ],
       "issue": 43,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.22"
     },
     {
@@ -237,7 +237,7 @@
         "Preserve historical fix and recovery evidence; pass bounded public-runner regression and Graphify mapping without claiming release or live adopter writes."
       ],
       "issue": 39,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.24"
     },
     {
@@ -247,7 +247,7 @@
         "Reconcile changed live job names, matrix counts, and artifact contracts in release preflight before release; pass exact-revision public GitHub runner and Graphify checks."
       ],
       "issue": 51,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.25"
     },
     {
@@ -257,7 +257,7 @@
         "All eight negative probes reject without writes; positive controls and existing suites pass on public Ubuntu and Windows; exact SHA evidence and owner review."
       ],
       "issue": 56,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.26"
     },
     {
@@ -267,7 +267,7 @@
         "No release or live check publication until separately accepted."
       ],
       "issue": 57,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.27"
     },
     {
@@ -277,7 +277,7 @@
         "Record exact candidate and run/attempt receipts; no live writes."
       ],
       "issue": 54,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.28"
     },
     {
@@ -286,7 +286,7 @@
         "Do not retry ambiguous writes; redact errors; exact SHA Ubuntu/Windows receipts."
       ],
       "issue": 61,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.29"
     },
     {
@@ -295,7 +295,7 @@
         "Test strict parse/persistence and valid numeric round trips on Ubuntu and Windows; no unrelated changes."
       ],
       "issue": 60,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.30"
     },
     {
@@ -305,7 +305,7 @@
         "Reconcile engineering projection against authoritative installed state; public Ubuntu/Windows, Graphify and CodeRabbit evidence; keep release and feature development frozen until correction accepted."
       ],
       "issue": 65,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.31"
     },
     {
@@ -325,7 +325,7 @@
         "Correct stale recovery freeze guidance; preserve existing mappings and receipt pins; public Ubuntu, Windows, Graphify and CodeRabbit review."
       ],
       "issue": 68,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.33"
     },
     {
@@ -335,7 +335,7 @@
         "Document immutable criteria and validate exact revisions with public Ubuntu/Windows, Graphify and CodeRabbit."
       ],
       "issue": 70,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.34"
     },
     {
@@ -345,7 +345,7 @@
         "Test incomplete verification and valid dispositions; verify public Ubuntu/Windows, Graphify, CodeRabbit and exact engineering merge."
       ],
       "issue": 71,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.35"
     },
     {
@@ -355,7 +355,7 @@
         "Test negative and positive cases; pass public Ubuntu/Windows, Graphify, CodeRabbit and exact engineering merge verification."
       ],
       "issue": 72,
-      "state": "staged",
+      "state": "integrated",
       "version": "v0.0.0.36"
     },
     {
@@ -429,7 +429,7 @@
     {
       "issue": 96,
       "version": "v0.0.0.43",
-      "state": "in_progress",
+      "state": "integrated",
       "acceptance": [
         "Freeze unrelated development; preserve current refs and evidence; inventory concurrent agents/schedules, without unauthorized cancellation.",
         "Inventory all branches with exact SHA, purpose, dependencies, open PRs, ownership evidence, keep/archive/retire proposal. No deletion or default-branch changes without exact approval.",
