@@ -11,6 +11,14 @@ Standalone branch installation candidate: [v0.0.0.3](docs/v0.0.0.3.md). VIB owns
 
 Agent package: [v0.0.0.4](docs/v0.0.0.4.md), including batched handoffs in [WORKFLOW.md](install/branch/WORKFLOW.md). Owner-enabled [merge gate candidate](install/branch/GATE.md) is not live enforcement; Standard VIB is the default; the disposable GitHub pilot gates only optional hard enforcement. See [standard validation](install/branch/STANDARD.md).
 
+## Product status and conditional synchronization — HCR-001 recovery
+
+The original PR #103 merge `836db80328d52b154d71c9daa8582f80076a6486` remains the historical integration proof. HCR-001 was separately merged by [PR #106](https://github.com/vixttha/Version-Issues-Hub/pull/106) at [`c8d14165a832ea21085338a15aa4950b16f850c9`](https://github.com/vixttha/Version-Issues-Hub/commit/c8d14165a832ea21085338a15aa4950b16f850c9); all six ordinary actual post-merge jobs passed. The corrected package is installed at [`f159ade0c40350e0db88fce1216c3eb2c66e554b`](https://github.com/vixttha/Version-Issues-Hub/commit/f159ade0c40350e0db88fce1216c3eb2c66e554b); all 14 package hashes match, and [46354659160/2](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46354659160/attempts/2) verified that exact installed revision and refused duplicate installation. HCR-001 is runtime compatibility evidence only, not a substitute for historical PR103 proof. Strict historical validation remains BLOCKED.
+
+At this observed canonical snapshot, 32 assignments are integrated, 11 deferred, none active or staged. The [rebound canonical candidate](https://github.com/vixttha/Version-Issues-Hub/commit/091ced289f90b9784cc087f24104d337cad987ff) projects 33 integrated, ten deferred, and 99 archives, preserving all 98 earlier records, 43 assignments and 144 criteria. The original prepared pair `fe26398b367566b98dc49f9d2ee03a7a1e91abe5` / `d3aa8b62663391c0704b5671aab64d3b50136a1b` remains historical, superseded preparation, not current authority. The product ledger is conditional until exact canonical publication and readback. GitHub #96 was already closed; final acceptance remains pending. Separate ordinary paired qualification, Internal Auditor review and exact owner publication approval are required, canonical first, then production synchronization, actual post-merge CI and existing closure readback. No new claim, hold lift, optional activation, release, .44/.45 or external writes.
+
+These are pinned observations, not a live status feed or release announcement. Read the [canonical installed branch](https://github.com/vixttha/Version-Issues-Hub/tree/Version-Issues-Hub), [corrective record](docs/v0.0.0.43.md) and [projected ledger](ledger/issue-versions.json) before acting.
+
 ## Engineering ecosystem
 
 [Owner-approved six architectural laws](ENGINEERING-LAWS.md) apply to this product. Standalone operation and owner authority remain unchanged. The product has no mandatory coordination-tool dependency.
