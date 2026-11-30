@@ -1619,7 +1619,7 @@
     },
     {
       "id": "v0-0-0-43",
-      "label": "Issue #96 · integration debt claim and publication guard (HCR runtime recovered; acceptance pending)",
+      "label": "Issue #96 · incident-only disposition published; production sync merged; final Head acceptance recorded; strict validation BLOCKED",
       "documented_in": [
         {
           "path": "docs/v0.0.0.43.md",
