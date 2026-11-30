@@ -429,7 +429,7 @@
     {
       "issue": 96,
       "version": "v0.0.0.43",
-      "state": "deferred",
+      "state": "integrated",
       "acceptance": [
         "Freeze unrelated development; preserve current refs and evidence; inventory concurrent agents/schedules, without unauthorized cancellation.",
         "Inventory all branches with exact SHA, purpose, dependencies, open PRs, ownership evidence, keep/archive/retire proposal. No deletion or default-branch changes without exact approval.",
