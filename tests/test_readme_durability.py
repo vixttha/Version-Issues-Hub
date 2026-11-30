@@ -27,6 +27,9 @@ class Durability(unittest.TestCase):
         self.assertIn("Final bounded canonical Head acceptance", a)
         self.assertIn("Strict historical validation remains BLOCKED", a)
         self.assertIn("not active", a)
+        self.assertEqual(self.lock["publication_target"], "main:README.md")
+        self.assertRegex(self.lock["publication_preview_sha"], r"^[0-9a-f]{40}$")
+        self.assertRegex(self.lock["publication_docs_sha"], r"^[0-9a-f]{40}$")
 
     def test_acceptance_requires_integrated_idle_state(self):
         self.handoff["active"] = {"issue": 96, "version": "v0.0.0.43", "phase": "Worker"}

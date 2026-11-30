@@ -46,6 +46,11 @@ def load_lock():
     require(type(acceptance.get("product_sync_pr")) is int and acceptance["product_sync_pr"] > 0, "invalid product synchronization PR")
     require(type(acceptance.get("runtime_verification_run")) is int and acceptance["runtime_verification_run"] > 0 and type(acceptance.get("runtime_verification_attempt")) is int and acceptance["runtime_verification_attempt"] > 0, "invalid runtime recovery evidence")
     require(type(acceptance.get("issue_comment_id")) is int and acceptance["issue_comment_id"] > 0, "final Head acceptance comment missing")
+    for key in ("publication_docs_sha", "readme_hq_workspace_sha", "publication_preview_sha"):
+        require(SHA.fullmatch(lock.get(key, "")), "invalid publication preview pin: " + key)
+    require(lock.get("publication_preview_branch") == "review/readme-v0.0.2-publication-preview", "publication preview branch mismatch")
+    require(type(lock.get("publication_preview_pr")) is int and lock["publication_preview_pr"] > 0, "publication preview PR missing")
+    require(lock.get("publication_target") == "main:README.md", "publication destination mismatch")
     require(lock["publication"] == "draft_only", "publication authority not granted")
     return lock
 
@@ -139,29 +144,72 @@ def check_selection(old, new):
     rows = selection_rows(old)
     require(len(rows) == 144 and rows == selection_rows(new), "approved technique selection drift")
 
-def check_root_layout(draft):
+def check_root_layout(draft, lock=None):
     from check_readme_hq import MARKDOWN_LINK, markdown_lines, headings
     from urllib.parse import urlsplit, unquote
+    lock = lock or load_lock()
+    repo = lock["repository"]
+    docs_sha = lock["publication_docs_sha"]
+    hq_sha = lock["readme_hq_workspace_sha"]
+
+    # Reproduce the exact root-destination adaptations used by the publication preview.
+    root_readme = draft.replace(
+        f"https://github.com/{repo}/blob/{lock['refs']['main']}/AGENTS.md",
+        f"https://github.com/{repo}/blob/{docs_sha}/AGENTS.md")
+    root_readme = root_readme.replace(
+        f"https://github.com/{repo}/blob/{lock['refs']['main']}/docs/v0.0.0.43.md",
+        f"https://github.com/{repo}/blob/{docs_sha}/docs/v0.0.0.43.md")
+    root_readme = root_readme.replace("Historical .43 corrective history", "Current .43 corrective history")
+
+    guide = (W / "GUIDE.md").read_text(encoding="utf-8").replace("DRAFT.md", "README.md")
+    guide = guide.replace("../v0.0.1/accepted/README.md",
+        f"https://github.com/{repo}/blob/{hq_sha}/workspace/v0.0.1/accepted/README.md")
+    guide = guide.replace("../README.md",
+        f"https://github.com/{repo}/blob/{hq_sha}/workspace/README.md")
+    guide = guide.replace(f"https://github.com/{repo}/blob/{lock['refs']['main']}/AGENTS.md",
+        f"https://github.com/{repo}/blob/{docs_sha}/AGENTS.md")
+    guide = guide.replace(f"https://github.com/{repo}/blob/{lock['refs']['main']}/docs/v0.0.0.43.md",
+        f"https://github.com/{repo}/blob/{docs_sha}/docs/v0.0.0.43.md")
+
+    evidence = (W / "EVIDENCE.md").read_text(encoding="utf-8")
+    evidence = evidence.replace("](DRAFT.md)", "](README.md)").replace("](DRAFT.md#", "](README.md#")
+    evidence = evidence.replace("[Brand and plan](README.md)",
+        f"[Brand and plan](https://github.com/{repo}/blob/{hq_sha}/workspace/v0.0.2/README.md)")
+    durability = (W / "DURABILITY.md").read_text(encoding="utf-8")
+    durability = durability.replace("](DRAFT.md)", "](README.md)").replace("](DRAFT.md#", "](README.md#")
+    techniques = (W / "TECHNIQUES.md").read_text(encoding="utf-8")
+    techniques = techniques.replace("](DRAFT.md)", "](README.md)").replace("](DRAFT.md#", "](README.md#")
+
+    root_files = {
+        "README.md": root_readme, "GUIDE.md": guide, "EVIDENCE.md": evidence,
+        "DURABILITY.md": durability, "TECHNIQUES.md": techniques
+    }
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
-        page = root / "README.md"
-        page.write_text(draft, encoding="utf-8")
-        for name in ("GUIDE.md", "EVIDENCE.md", "DURABILITY.md", "TECHNIQUES.md", "source-lock.json", "asset-lock.json"):
+        for name, content in root_files.items():
+            (root / name).write_text(content, encoding="utf-8")
+        for name in ("source-lock.json", "asset-lock.json"):
             shutil.copyfile(W / name, root / name)
         shutil.copytree(W / "assets", root / "assets")
-        for line in markdown_lines(page):
-            for raw in MARKDOWN_LINK.findall(line):
-                url = urlsplit(raw.strip("<>"))
-                if url.scheme or url.netloc:
-                    continue
-                target = (root / unquote(url.path)).resolve() if url.path else page
-                require(target.is_relative_to(root) and target.exists(), "publication root link missing: " + raw)
-                if url.fragment and target.suffix == ".md":
-                    require(unquote(url.fragment) in headings(target), "publication anchor missing: " + raw)
-        for attr in re.findall(r'(?:src|srcset)="([^"]+)"', draft):
-            target = (root / attr).resolve()
-            require(target.is_relative_to(root) and target.is_file(), "publication asset missing")
-    print("Simulated homepage root links, anchors and theme assets resolve; actual destination still requires review")
+        checked_links = 0
+        for name in root_files:
+            page = root / name
+            for line in markdown_lines(page):
+                for raw in MARKDOWN_LINK.findall(line):
+                    url = urlsplit(raw.strip("<>"))
+                    if url.scheme or url.netloc:
+                        continue
+                    target = (root / unquote(url.path)).resolve() if url.path else page
+                    require(target.is_relative_to(root) and target.exists(), "publication root link missing in " + name + ": " + raw)
+                    if url.fragment and target.suffix == ".md":
+                        require(unquote(url.fragment) in headings(target), "publication anchor missing in " + name + ": " + raw)
+                    checked_links += 1
+        for attr in re.findall(r'(?:src|srcset)="([^"]+)"', root_readme):
+            for candidate in attr.split(","):
+                asset = candidate.strip().split()[0]
+                target = (root / asset).resolve()
+                require(target.is_relative_to(root) and target.is_file(), "publication asset missing: " + asset)
+    print(f"Simulated publication root: {checked_links} Markdown links and all theme assets resolve across five documents; actual GitHub page is separately browser-checked")
 
 def compare_refs(expected, actual):
     require(set(actual) == set(expected), "missing or unexpected remote ref")
@@ -232,7 +280,7 @@ def main():
     product = lock["refs"]["main"]
     check_commands((W / "GUIDE.md").read_text(encoding="utf-8"), read(product, "tools/install.py"), read(product, "tools/lifecycle.py"))
     check_selection(read(lock["selection_baseline"], "workspace/v0.0.2/TECHNIQUES.md"), (W / "TECHNIQUES.md").read_text(encoding="utf-8"))
-    check_root_layout(draft)
+    check_root_layout(draft, lock)
     print("Generated status, plan-only CLI flags and unchanged 144-row selection passed")
     return 0
 
