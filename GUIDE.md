@@ -53,11 +53,11 @@ The source documents `python -m tools.session --target OWNER/REPO inspect` for a
 
 ## Version and maintenance navigation
 
-- [Historical .43 corrective record](https://github.com/vixttha/Version-Issues-Hub/blob/723ea657a6b3f279bdb04ad509a1a513ae905787/docs/v0.0.0.43.md) (its earlier status language is preserved).
+- [Historical .43 corrective record](https://github.com/vixttha/Version-Issues-Hub/blob/0970644a772ed063208d4f6642a05a44b714fcea/docs/v0.0.0.43.md) (its earlier status language is preserved).
 - [Final bounded Head acceptance receipt](https://github.com/vixttha/Version-Issues-Hub/commit/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2).
 - [Earlier checkpoints](https://github.com/vixttha/Version-Issues-Hub/tree/7aeff32a060e693af48fbbc385721b7b40065380/docs).
 - [Prior accepted README v0.0.1](https://github.com/vixttha/Version-Issues-Hub/blob/1d66db5b3e89a26ad5a90d038618d0d485ae14b3/workspace/v0.0.1/accepted/README.md) (historical, not current commands).
 - [README workspace index](https://github.com/vixttha/Version-Issues-Hub/blob/1d66db5b3e89a26ad5a90d038618d0d485ae14b3/workspace/README.md).
-- [Engineering laws](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/ENGINEERING-LAWS.md), [issues and proposals](https://github.com/vixttha/Version-Issues-Hub/issues), [product agent instructions](https://github.com/vixttha/Version-Issues-Hub/blob/723ea657a6b3f279bdb04ad509a1a513ae905787/AGENTS.md), [license notice](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/VIB-NOTICE.md).
+- [Engineering laws](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/ENGINEERING-LAWS.md), [issues and proposals](https://github.com/vixttha/Version-Issues-Hub/issues), [product agent instructions](https://github.com/vixttha/Version-Issues-Hub/blob/0970644a772ed063208d4f6642a05a44b714fcea/AGENTS.md), [license notice](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/VIB-NOTICE.md).
 
 Other ecosystem tools can provide independent documentation, research or evidence. None is required. No new public security disclosure channel, package registry, translation, event delivery or benchmark contract is asserted.

@@ -23,7 +23,7 @@ At this review, [PR #107](https://github.com/vixttha/Version-Issues-Hub/pull/107
 ## Start here
 
 - **Project owner:** [Review the workflow and owner decisions](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/install/branch/WORKFLOW.md).
-- **AI agent:** [Read the installed agent instructions](https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/AGENTS.md) and the [product instructions](https://github.com/vixttha/Version-Issues-Hub/blob/723ea657a6b3f279bdb04ad509a1a513ae905787/AGENTS.md).
+- **AI agent:** [Read the installed agent instructions](https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/AGENTS.md) and the [product instructions](https://github.com/vixttha/Version-Issues-Hub/blob/0970644a772ed063208d4f6642a05a44b714fcea/AGENTS.md).
 - **First-time user:** [Inspect a real snapshot without modifying GitHub](#quickstart).
 - **Maintainer:** [Installation and lifecycle reference](GUIDE.md).
 - **Developer or reviewer:** [Verify product evidence](EVIDENCE.md), inspect the [product source](https://github.com/vixttha/Version-Issues-Hub/tree/7aeff32a060e693af48fbbc385721b7b40065380), or [report an issue](https://github.com/vixttha/Version-Issues-Hub/issues).
@@ -123,7 +123,7 @@ VIB owns issue-version checkpoints and integration workflow. Provenistem, Veraph
 
 ## Authority and terms
 
-[Six engineering laws](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/ENGINEERING-LAWS.md) · [License](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/LICENSE) · [Notice and supplemental installation permission](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/VIB-NOTICE.md) · [Current .43 corrective history](https://github.com/vixttha/Version-Issues-Hub/blob/723ea657a6b3f279bdb04ad509a1a513ae905787/docs/v0.0.0.43.md). · [Final Head acceptance receipt](https://github.com/vixttha/Version-Issues-Hub/commit/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2)
+[Six engineering laws](ENGINEERING-LAWS.md) · [License](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/LICENSE) · [Notice and supplemental installation permission](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/VIB-NOTICE.md) · [Current .43 corrective history](https://github.com/vixttha/Version-Issues-Hub/blob/0970644a772ed063208d4f6642a05a44b714fcea/docs/v0.0.0.43.md). · [Final Head acceptance receipt](https://github.com/vixttha/Version-Issues-Hub/commit/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2)
 
 Read the license and notice together: PolyForm Strict 1.0.0 applies to the specified original licensable package portions, with separate unchanged dedicated-branch installation permission for authorized revisions. Prior MIT grants and third-party rights remain intact. Public visibility does not grant unrestricted commercial reuse, and brand rights are separate.
 
