@@ -186,7 +186,7 @@ def _final_head_evidence_kind(repo, link):
         return "run"
     except ValueError:
         pass
-    prefix = r"https://github\\.com/" + re.escape(repo)
+    prefix = r"https://github\.com/" + re.escape(repo)
     patterns = (
         ("commit", prefix + r"/commit/[0-9a-f]{40}"),
         ("pull", prefix + r"/pull/107"),
