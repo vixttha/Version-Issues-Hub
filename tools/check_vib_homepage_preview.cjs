@@ -103,7 +103,15 @@ async function activeFocus(page, article) {
             }));
             const articleIds=[...a.querySelectorAll('[id]')].map(e=>e.id);
             const globalIds=[...document.querySelectorAll('[id]')].map(e=>e.id);
-            const missingAnchors=anchors.filter(x=>x.href.startsWith('#')&&!document.getElementById(decodeURIComponent(x.href.slice(1)))).map(x=>x.href);
+            const missingAnchors=anchors.filter(x=>{
+              if(!x.href.startsWith('#'))return false;
+              const slug=decodeURIComponent(x.href.slice(1));
+              return !document.getElementById(slug)&&!document.getElementById('user-content-'+slug);
+            }).map(x=>x.href);
+            const anchorTargets=anchors.filter(x=>x.href.startsWith('#')).map(x=>{
+              const slug=decodeURIComponent(x.href.slice(1));
+              return {href:x.href,target:document.getElementById(slug)?.id||document.getElementById('user-content-'+slug)?.id||null};
+            });
             const emptyLinks=anchors.filter(x=>!x.name).map(x=>x.href);
             const badHeadings=[];
             for(let i=1;i<headings.length;i++)if(headings[i].level-headings[i-1].level>1)badHeadings.push(headings[i]);
@@ -117,7 +125,7 @@ async function activeFocus(page, article) {
               headingCount:a.querySelectorAll('h1').length,
               headings,
               width:{scroll:a.scrollWidth,client:a.clientWidth,viewport:innerWidth},
-              images:imgs,anchors,missingAnchors,articleIds,globalIds,emptyLinks,badHeadings,overflow,
+              images:imgs,anchors,missingAnchors,anchorTargets,articleIds,globalIds,emptyLinks,badHeadings,overflow,
               quickstart:!!quickstart,
               bodyBackground:getComputedStyle(document.body).backgroundColor
             };
@@ -130,6 +138,20 @@ async function activeFocus(page, article) {
           assert.ok(metrics.width.scroll<=metrics.width.client+2,'root README article horizontally overflows');
           assert.deepEqual(metrics.overflow,[],'README content overflows article width');
           assert.deepEqual(metrics.missingAnchors,[],'local heading navigation target missing');
+          const navResults=[];
+          for(const href of [...new Set(metrics.anchors.filter(x=>x.href.startsWith('#')).map(x=>x.href))]){
+            await article.locator('a[href="'+href+'"]').first().click();
+            await page.waitForTimeout(120);
+            const nav=await page.evaluate(href=>{
+              const slug=decodeURIComponent(href.slice(1));
+              const target=document.getElementById(slug)||document.getElementById('user-content-'+slug);
+              return {hash:location.hash,target:target?.id||null,top:target?.getBoundingClientRect().top??null};
+            },href);
+            assert.ok(nav.target,'heading target missing after click: '+href);
+            assert.ok(nav.top!==null&&nav.top<360,'heading link did not scroll to its target: '+href+' '+JSON.stringify(nav));
+            navResults.push({href,...nav});
+          }
+          row.navigation=navResults;
           assert.deepEqual(metrics.emptyLinks,[],'README contains an unnamed link');
           assert.deepEqual(metrics.badHeadings,[],'README heading levels skip a level');
           assert.ok(metrics.quickstart,'Quickstart section missing');
