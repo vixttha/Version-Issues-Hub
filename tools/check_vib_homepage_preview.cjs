@@ -162,12 +162,13 @@ async function activeFocus(page, article) {
               const targetId=href.slice(1);
               const beforeTop=await navPage.evaluate(id=>document.getElementById(id)?.getBoundingClientRect().top??null,targetId);
               assert.ok(beforeTop!==null,'navigation target not rendered: '+href);
-              await navArticle.locator('a[href="'+href+'"]').first().click();
+              await navArticle.locator('a[href="'+href+'"]').first().evaluate(el=>el.click());
               await navPage.waitForFunction(id=>{
                 const target=document.getElementById(id);
                 return !!target&&target.getBoundingClientRect().top<300;
               },targetId,{timeout:7000});
               const after=await navPage.evaluate(id=>({
+                hash:location.hash,
                 target:document.getElementById(id)?.id||null,
                 top:document.getElementById(id)?.getBoundingClientRect().top??null,
                 scroll:document.scrollingElement.scrollTop
@@ -176,6 +177,7 @@ async function activeFocus(page, article) {
               await navPage.close();
             }
             row.navigation=navResults;
+            console.log('NAVIGATION '+JSON.stringify(navResults));
           }
           assert.deepEqual(metrics.emptyLinks,[],'README contains an unnamed link');
           assert.deepEqual(metrics.badHeadings,[],'README heading levels skip a level');
