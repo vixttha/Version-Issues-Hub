@@ -148,5 +148,11 @@
     "tools/session.py": "bc0f6e023ce9a194f9f762c69502dc1a66113514",
     "tools/standard.py": "c18fd88a5655a2e635bccd4f682920f09a6c17fe"
   },
-  "publication": "draft_only"
+  "publication": "draft_only",
+  "publication_docs_sha": "723ea657a6b3f279bdb04ad509a1a513ae905787",
+  "readme_hq_workspace_sha": "1d66db5b3e89a26ad5a90d038618d0d485ae14b3",
+  "publication_preview_sha": "950d1c0d3f9494d85fb7760f3fda6dade3e93dcf",
+  "publication_preview_branch": "review/readme-v0.0.2-publication-preview",
+  "publication_preview_pr": 112,
+  "publication_target": "main:README.md"
 }
