@@ -36,6 +36,16 @@ def load_lock():
     require(lock["schema"] == 1 and lock["repository"] == "vixttha/Version-Issues-Hub", "unsupported source lock")
     require(set(lock["refs"]) == {"main", "Version-Issues-Hub", "Brand-Identity"}, "unexpected source ref set")
     require(all(SHA.fullmatch(x) for x in [*lock["refs"].values(), lock["historical_example"], lock["technique_catalog"], lock["selection_baseline"]]), "invalid source pin")
+    acceptance = lock.get("head_acceptance")
+    require(isinstance(acceptance, dict) and acceptance.get("status") == "accepted_bounded_incident_only", "bounded Head acceptance evidence missing")
+    require(SHA.fullmatch(acceptance.get("canonical_commit", "")) and acceptance["canonical_commit"] == lock["refs"]["Version-Issues-Hub"], "canonical acceptance pin mismatch")
+    require(SHA.fullmatch(acceptance.get("product_merge_sha", "")) and acceptance["product_merge_sha"] == lock["refs"]["main"], "product synchronization pin mismatch")
+    require(acceptance.get("strict_validation") == "BLOCKED", "strict historical validation must remain BLOCKED")
+    require(acceptance.get("closure_state") == "closed" and SHA.fullmatch(acceptance.get("closure_event_commit", "")) and acceptance["closure_event_commit"] != acceptance["product_merge_sha"], "closure reconciliation pins invalid")
+    require(type(acceptance.get("closure_event_id")) is int and acceptance["closure_event_id"] > 0, "invalid closure event")
+    require(type(acceptance.get("product_sync_pr")) is int and acceptance["product_sync_pr"] > 0, "invalid product synchronization PR")
+    require(type(acceptance.get("runtime_verification_run")) is int and acceptance["runtime_verification_run"] > 0 and type(acceptance.get("runtime_verification_attempt")) is int and acceptance["runtime_verification_attempt"] > 0, "invalid runtime recovery evidence")
+    require(type(acceptance.get("issue_comment_id")) is int and acceptance["issue_comment_id"] > 0, "final Head acceptance comment missing")
     require(lock["publication"] == "draft_only", "publication authority not granted")
     return lock
 
@@ -65,6 +75,13 @@ def render_status(lock, manifest, ledger, handoff):
     require(obs["github_issue_state"] in ("open", "closed") and type(obs["merged"]) is bool and type(obs["public_releases_observed"]) is int and obs["public_releases_observed"] >= 0, "invalid metadata observation")
     row = next((r for r in ledger["issues"] if r["issue"] == obs["issue"]), None)
     require(row is not None, "reviewed issue absent")
+    acceptance = lock["head_acceptance"]
+    require(acceptance.get("status") == "accepted_bounded_incident_only" and acceptance.get("canonical_commit") == ref, "canonical Head acceptance mismatch")
+    require(acceptance.get("product_merge_sha") == lock["refs"]["main"] and acceptance.get("strict_validation") == "BLOCKED", "acceptance status/pin mismatch")
+    require(acceptance.get("closure_event_commit") != acceptance.get("product_merge_sha"), "closure event cannot be treated as product merge")
+    require(acceptance["product_sync_pr"] == obs["pull_request"] and acceptance["product_merge_sha"] == obs["merge_sha"], "acceptance/product observation mismatch")
+    require(acceptance["closure_state"] == obs["github_issue_state"], "acceptance/issue closure mismatch")
+    require(row["state"] == "integrated" and active is None, "final Head acceptance requires an integrated idle canonical state")
     phase = active["phase"] if active and active["issue"] == row["issue"] else "not active"
     require(not obs["merged"] or obs["merge_sha"] == lock["refs"]["main"], "reviewed merge/product mismatch; review observation")
     parts = [f"{counts[k]} {k.replace('_', ' ')}" for k in STATES if counts[k]]
@@ -76,8 +93,10 @@ def render_status(lock, manifest, ledger, handoff):
     release = "No public releases were observed." if not obs["public_releases_observed"] else f"{obs['public_releases_observed']} public release record(s) were observed."
     stable = " Stable v0.0.1 is not released at the reviewed snapshot." if not obs["public_releases_observed"] else ""
     second = (f"At this review, [PR #{obs['pull_request']}]({GH}/pull/{obs['pull_request']}) {merge}; GitHub issue #{obs['issue']} was {obs['github_issue_state']}. "
-              f"{release} These observations do not establish canonical acceptance, historical reconciliation or a runtime upgrade.{stable} "
-              f"[Evidence and status](EVIDENCE.md) · [Live installation branch]({GH}/tree/Version-Issues-Hub) · [Releases]({GH}/releases). Snapshot facts can age; review live state before acting.")
+              f"{release} Final bounded canonical Head acceptance is recorded at [the acceptance receipt]({GH}/commit/{acceptance['canonical_commit']}); "
+              f"closure event {acceptance['closure_event_id']} (`{acceptance['closure_event_commit']}`) was reconciled by observation only, and issue #{obs['issue']} was not reopened or reclosed. "
+              f"Strict historical validation remains BLOCKED. HCR-001 runtime recovery was separately verified by [run {acceptance['runtime_verification_run']}/{acceptance['runtime_verification_attempt']}]({GH}/actions/runs/{acceptance['runtime_verification_run']}/attempts/{acceptance['runtime_verification_attempt']}); "
+              f"it does not substitute for strict historical validation.{stable} [Evidence and status](EVIDENCE.md) · [Live installation branch]({GH}/tree/Version-Issues-Hub) · [Releases]({GH}/releases). Snapshot facts can age; review live state before acting.")
     return "<!-- vib-status:start -->\n" + first + "\n\n" + second + "\n<!-- vib-status:end -->"
 
 def check_generated(draft, expected):
