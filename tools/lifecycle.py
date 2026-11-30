@@ -1,7 +1,10 @@
 """Owner-controlled Standard VIB package upgrades and non-destructive retirement preparation."""
 import argparse
+import copy
 import hashlib
 import os
+import time
+from pathlib import Path
 from tools import checkpoint, install, session
 
 def tree_entries(api, prefix, sha, *, commit=None):
@@ -52,7 +55,7 @@ def current(api, state):
     meta = api.request("GET", prefix)
     if (meta.get("id") != manifest["target_repository_id"]
             or meta.get("full_name") != manifest["target_repository"]
-            or meta.get("default_branch") != manifest["product_branch"]
+            or install.product_target(meta, manifest) != manifest["product_branch"]
             or meta.get("archived") or meta.get("disabled")):
         raise ValueError("Target identity or default branch changed")
     if (install.read_ref(api, prefix, install.BRANCH) != state["ref"]
@@ -105,8 +108,80 @@ def staged_upgrade_scope(api, state, source_sha):
     return {"repository":manifest["target_repository"], "installed_sha":state["ref"],
             "product_sha":state["product_sha"], "new_source":source_sha, "staged":scope}
 
+# Package maintenance only; it never authorizes a claim or resolves debt.
+PRESERVE_DEFERRED_PACKAGE_V1 = True
+
+
+def deferred_package_binding(state, source_sha, base_tree, old_files, new_files):
+    if state["handoff"]["schema_version"] != 1 or session.active_rows(state["handoff"]):
+        raise ValueError("Deferred package preservation requires idle singleton state")
+    debt = session.unresolved_integration_debt(state)
+    records = session.outstanding_integration_records(state, proof_basis=True)
+    if not debt or any(row["state"] != "deferred" or not records.get(row["issue"]) for row in debt):
+        raise ValueError("Package preservation requires exact deferred obligations; no staged or terminal debt")
+    obligations = []
+    for row in sorted(debt, key=lambda value: value["issue"]):
+        for index, record in enumerate(state["handoff"]["history"]):
+            if any(record is prior for prior in records[row["issue"]]):
+                if record["disposition"] != "deferred":
+                    # Exact parked #34 incident: its earlier staged timing fix
+                    # remains evidence for the identical later deferred fix.
+                    # This is not a general exemption for staged debt.
+                    fix = "d9994cfb699409d6d377e8edd72e8865c2cfa1e7"
+                    parked = (state["ledger"]["repository"] == install.SOURCE
+                              and row["issue"] == 34 and row["version"] == "v0.0.0.32"
+                              and index == 11
+                              and session.closure_digest(record) == "a80f6a3c94d43336975356760f52afcb47d3720a882cd8fecaaf778b41f5c0c4"
+                              and record["disposition"] == "staged"
+                              and record["handoff"]["fix_sha"] == fix
+                              and len(state["handoff"]["history"]) > 39
+                              and any(prior is state["handoff"]["history"][39]
+                                      and session.closure_digest(prior) == "be236e1e09faa6caa092c20f29a472546c43d9613aed30d53fff5f6b3a0c67be"
+                                      for prior in records[row["issue"]]))
+                    if not parked:
+                        raise ValueError("Package preservation refuses retained staged debt")
+                obligations.append({"issue":row["issue"], "version":row["version"],
+                    "archive_index":index, "archive_sha256":session.closure_digest(record),
+                    "fix_sha":session.integration_record_fix(state, record)})
+    manifest = state["manifest"]
+    return {"schema_version":1,"operation":"preserve_deferred_package_only",
+            "repository":manifest["target_repository"],"repository_id":manifest["target_repository_id"],
+            "installed_sha":state["ref"],"installed_tree":base_tree,
+            "product_branch":manifest["product_branch"],"product_sha":state["product_sha"],
+            "old_source":manifest["source_sha"],"new_source":source_sha,
+            "old_package":digest_files(old_files),"new_package":digest_files(new_files),
+            "ledger_sha256":session.closure_digest(state["ledger"]),
+            "handoff_sha256":session.closure_digest(state["handoff"]),
+            "manifest_sha256":session.closure_digest(manifest),"obligations":obligations}
+
+
+def check_deferred_package_policy(policy, binding):
+    if (not isinstance(policy, dict)
+            or set(policy) != {"binding","owner_decision","reasons","approved_at","expires_at"}
+            or session.closure_digest(policy["binding"]) != session.closure_digest(binding)):
+        raise ValueError("Exact deferred package preservation binding required")
+    session.text(policy["owner_decision"], "package preservation owner decision")
+    reasons = policy["reasons"]
+    if (not isinstance(reasons, list) or len(reasons) != len(binding["obligations"])):
+        raise ValueError("Every deferred archive needs its own preservation reason")
+    for reason, obligation in zip(reasons,binding["obligations"]):
+        if (not isinstance(reason,dict) or set(reason) != {"archive_index","reason"}
+                or type(reason["archive_index"]) is not int
+                or reason["archive_index"] != obligation["archive_index"]):
+            raise ValueError("Deferred package preservation reason differs from archive")
+        session.text(reason["reason"], "deferred archive preservation reason")
+    approved, expires = policy["approved_at"], policy["expires_at"]
+    if (type(approved) is not int or type(expires) is not int
+            or not 0 < expires - approved <= 24 * 60 * 60
+            or not approved <= time.time() < expires):
+        raise ValueError("Deferred package preservation approval expired or invalid")
+
+
 def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approved=False, prepare_only=False,
-            preserve_staged=False, staged_scope_sha256=None):
+            preserve_staged=False, staged_scope_sha256=None, preserve_deferred=False, deferred_policy=None):
+    deferred_policy = copy.deepcopy(deferred_policy)
+    if (preserve_deferred and preserve_staged) or (deferred_policy is not None and not preserve_deferred):
+        raise ValueError("Deferred package preservation is a separate explicit mode")
     if prepare_only and not apply:
         raise ValueError("Prepare-only requires explicitly approved object creation")
     install.require(install.SHA, source_sha, "new pinned source")
@@ -123,6 +198,8 @@ def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approve
     old_files = install.source_files(api, old_source)
     new_files = install.source_files(api, source_sha)
     session.require_closure_compatible_history(state["handoff"], session.supports_closure_execution(new_files))
+    if manifest.get("product_target_approval") is not None and not install.supports_designated_target(new_files):
+        raise ValueError("Upgrade target lacks designated product branch support")
     scope = None
     if preserve_staged:
         if not session.supports_closure_execution(new_files):
@@ -160,9 +237,51 @@ def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approve
     plan = {"status":"planned", "operation":"upgrade", "repository":manifest["target_repository"],
             "from_source":old_source,"to_source":source_sha,"expected_sha":expected_sha,
             "changed_paths":sorted(changes),"product_sha":state["product_sha"]}
+    debt = session.unresolved_integration_debt(state)
+    if debt:
+        plan["integration_debt"] = [{"issue": row["issue"], "version": row["version"], "state": row["state"]}
+                                    for row in debt]
+        plan["integration_debt_resolved"] = False
+        staged = {item["issue"]: item["archive_sha256"] for item in scope["staged"]} if scope else {}
+        archives = session.outstanding_integration_records(state, proof_basis=True)
+        unverified = []
+        for row in debt:
+            number = row["issue"]
+            records = archives.get(number, [])
+            if (number not in staged or not records
+                    or any(session.closure_digest(record) != staged[number] for record in records)):
+                unverified.append(number)
+        if unverified:
+            plan["integration_debt_upgrade_blockers"] = unverified
+            plan["integration_debt_archive_blockers"] = [
+                {"issue": number, "archive_sha256": session.closure_digest(record),
+                 "fix_sha": session.integration_record_fix(state, record)}
+                for number in unverified for record in archives.get(number, [])]
+            if apply and not preserve_deferred:
+                raise ValueError("Reconcile unverified integration debt before upgrading: "
+                                 + ", ".join(map(str, unverified)))
+    if install.supports_designated_target(old_files) and not install.supports_designated_target(new_files):
+        raise ValueError("Upgrade cannot remove reviewed integration integrity capability")
     if scope is not None:
         plan.update(staged_scope=scope, staged_scope_sha256=digest,
                     staged_integration_verified=False)
+    deferred_binding = None
+    if preserve_deferred:
+        from tools import gate
+        if manifest["target_repository"] != install.SOURCE:
+            raise ValueError("Deferred package preservation is restricted to VIB self-use")
+        if ("PRESERVE_DEFERRED_PACKAGE_V1 = True" not in new_files.get("tools/lifecycle.py","").splitlines()
+                or not install.supports_designated_target(new_files)):
+            raise ValueError("New package lacks reviewed deferred preservation capability")
+        gate.check_ancestry(api,prefix,source_sha,state["product_sha"])
+        if install.source_files(api,state["product_sha"]) != new_files:
+            raise ValueError("Current product package differs from reviewed deferred preservation source")
+        deferred_binding = deferred_package_binding(state,source_sha,base_tree,old_files,new_files)
+        plan["deferred_package_binding"] = deferred_binding
+        plan["deferred_integration_verified"] = False
+        if deferred_policy is not None or apply:
+            check_deferred_package_policy(deferred_policy,deferred_binding)
+            plan["deferred_policy_sha256"] = session.closure_digest(deferred_policy)
     if not apply:
         return plan
     if not owner_approved:
@@ -171,8 +290,11 @@ def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approve
     tree = install.require(install.SHA, api.request("POST", prefix + "/git/trees", {
         "base_tree":base_tree, "tree":[{"path":p,"type":"blob","mode":"100644","content":s}
                                    for p,s in sorted(changes.items())]})["sha"], "upgrade tree")
+    message = "Owner-approved pinned VIB package upgrade"
+    if deferred_binding is not None:
+        message += "\n\nVIB-Deferred-Package-Policy: " + plan["deferred_policy_sha256"]
     commit = install.require(install.SHA, api.request("POST", prefix + "/git/commits", {
-        "tree":tree,"parents":[expected_sha],"message":"Owner-approved pinned VIB package upgrade"
+        "tree":tree,"parents":[expected_sha],"message":message
     })["sha"], "upgrade commit")
     # Check every leaf before publishing the ref; unchanged state and adopter files must be byte-identical.
     proposed_tree, proposed = tree_entries(api, prefix, commit)
@@ -184,6 +306,17 @@ def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approve
     if scope is not None and staged_upgrade_scope(api, state, source_sha) != scope:
         raise ValueError("Staged scope advanced; inspect fresh plan before publishing")
     current(api,state)
+    if deferred_binding is not None:
+        # Check exact product inclusion and complete approved state again.
+        from tools import gate
+        fresh = idle_state(api,target,expected_sha)
+        gate.check_ancestry(api,prefix,source_sha,fresh["product_sha"])
+        if install.source_files(api,fresh["product_sha"]) != new_files:
+            raise ValueError("Current product package differs from reviewed deferred preservation source")
+        check_deferred_package_policy(deferred_policy,deferred_package_binding(
+            fresh,source_sha,base_tree,old_files,new_files))
+        current(api,fresh)
+        check_deferred_package_policy(deferred_policy,deferred_binding)
     if prepare_only:
         return {**plan,"status":"prepared","prepared_sha":commit,"tree_sha":tree,"ref_moved":False}
     api.request("PATCH",prefix+"/git/refs/heads/"+install.BRANCH,{"sha":commit,"force":False})
@@ -197,6 +330,8 @@ def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approve
 
 def prepare_retirement(api, target, expected_sha, *, apply=False, owner_approved=False):
     state = idle_state(api,target,expected_sha)
+    if session.unresolved_integration_debt(state):
+        raise ValueError("Reconcile outstanding integration debt before retirement")
     prefix = state["prefix"]
     archive = "archive/vib/" + expected_sha
     if archive == state["manifest"]["product_branch"]:
@@ -228,6 +363,8 @@ def main():
     u.add_argument("--prepare-only",action="store_true",help="Create verified objects, never move a ref")
     u.add_argument("--preserve-staged", action="store_true", help="Explicit closure-capability upgrade with staged archives unchanged")
     u.add_argument("--staged-scope-sha256", help="Exact digest from reviewed staged-preserving plan")
+    u.add_argument("--preserve-deferred",action="store_true",help="VIB self-use idle package-only deferred preservation")
+    u.add_argument("--deferred-policy",help="Exact owner-reviewed preservation policy JSON")
     r=sub.add_parser("prepare-retirement")
     for command in (u,r):
         command.add_argument("--apply",action="store_true")
@@ -239,8 +376,16 @@ def main():
     try:
         api=install.GitHub(token)
         opts={"apply":args.apply,"owner_approved":args.owner_approved}
+        deferred_policy = None
+        if args.command == "upgrade" and args.deferred_policy is not None:
+            if not args.deferred_policy.strip():
+                raise ValueError("Deferred package policy path must not be empty")
+            deferred_policy = checkpoint.parse_json(Path(args.deferred_policy).read_text(encoding="utf-8"))
+            if not isinstance(deferred_policy,dict):
+                raise ValueError("Deferred package policy must be a JSON object")
         result=(upgrade(api,args.target,args.expected_sha,args.source_sha,prepare_only=args.prepare_only, preserve_staged=args.preserve_staged,
-                       staged_scope_sha256=args.staged_scope_sha256, **opts) if args.command=="upgrade"
+                       staged_scope_sha256=args.staged_scope_sha256, preserve_deferred=args.preserve_deferred,
+                       deferred_policy=deferred_policy, **opts) if args.command=="upgrade"
                 else prepare_retirement(api,args.target,args.expected_sha,**opts))
         print(install.render(result),end="")
     except (ValueError, KeyError, TypeError, OSError, install.ApiError) as exc:
