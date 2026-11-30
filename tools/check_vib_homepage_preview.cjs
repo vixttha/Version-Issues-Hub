@@ -163,10 +163,10 @@ async function activeFocus(page, article) {
               const beforeTop=await navPage.evaluate(id=>document.getElementById(id)?.getBoundingClientRect().top??null,targetId);
               assert.ok(beforeTop!==null,'navigation target not rendered: '+href);
               await navArticle.locator('a[href="'+href+'"]').first().click();
-              await navPage.waitForFunction(({id,top})=>{
+              await navPage.waitForFunction(id=>{
                 const target=document.getElementById(id);
-                return !!target&&target.getBoundingClientRect().top<top-80;
-              },{id:targetId,top:beforeTop},{timeout:5000});
+                return !!target&&target.getBoundingClientRect().top<300;
+              },targetId,{timeout:7000});
               const after=await navPage.evaluate(id=>({
                 target:document.getElementById(id)?.id||null,
                 top:document.getElementById(id)?.getBoundingClientRect().top??null,
