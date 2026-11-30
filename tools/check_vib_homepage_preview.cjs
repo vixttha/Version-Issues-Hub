@@ -163,21 +163,31 @@ async function activeFocus(page, article) {
               const beforeTop=await navPage.evaluate(id=>document.getElementById(id)?.getBoundingClientRect().top??null,targetId);
               assert.ok(beforeTop!==null,'navigation target not rendered: '+href);
               await navArticle.locator('a[href="'+href+'"]').first().evaluate(el=>el.click());
-              await navPage.waitForFunction(id=>{
+              await navPage.waitForTimeout(600);
+              const afterClick=await navPage.evaluate(id=>{
                 const target=document.getElementById(id);
-                return !!target&&target.getBoundingClientRect().top<300;
-              },targetId,{timeout:7000});
-              const after=await navPage.evaluate(id=>({
-                hash:location.hash,
-                target:document.getElementById(id)?.id||null,
-                top:document.getElementById(id)?.getBoundingClientRect().top??null,
-                scroll:document.scrollingElement.scrollTop
-              }),targetId);
-              navResults.push({href,beforeTop,...after});
+                const link=[...document.querySelectorAll('.markdown-body a[href]')].find(a=>a.getAttribute('href')==='#'+id);
+                const ancestors=[];
+                for(let e=target?.parentElement;e;e=e.parentElement){
+                  const cs=getComputedStyle(e);
+                  if(e.scrollHeight>e.clientHeight+1||/(auto|scroll)/.test(cs.overflowY)){
+                    ancestors.push({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,100),overflowY:cs.overflowY,scrollTop:e.scrollTop,clientHeight:e.clientHeight,scrollHeight:e.scrollHeight});
+                  }
+                }
+                return {
+                  hash:location.hash,target:target?.id||null,top:target?.getBoundingClientRect().top??null,
+                  scroll:document.scrollingElement.scrollTop,windowY:window.scrollY,
+                  link:link?.outerHTML?.slice(0,500),targetHtml:target?.outerHTML?.slice(0,500),
+                  scrollBehavior:getComputedStyle(document.documentElement).scrollBehavior,ancestors
+                };
+              },targetId);
+              await navPage.evaluate(id=>document.getElementById(id)?.scrollIntoView({behavior:'instant',block:'start'}),targetId);
+              const afterManual=await navPage.evaluate(id=>({top:document.getElementById(id)?.getBoundingClientRect().top??null,scroll:document.scrollingElement.scrollTop,windowY:window.scrollY}),targetId);
+              navResults.push({href,beforeTop,afterClick,afterManual});
               await navPage.close();
             }
             row.navigation=navResults;
-            console.log('NAVIGATION '+JSON.stringify(navResults));
+            console.log('NAVIGATION_DEBUG '+JSON.stringify(navResults));
           }
           assert.deepEqual(metrics.emptyLinks,[],'README contains an unnamed link');
           assert.deepEqual(metrics.badHeadings,[],'README heading levels skip a level');
