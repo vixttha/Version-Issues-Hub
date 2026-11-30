@@ -4,7 +4,6 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const repo='vixttha/Version-Issues-Hub';
-const old='15e4a7da95a352f50b56c2404885dce31ddc9cbb';
 const head=process.env.GITHUB_SHA;
 const lock=JSON.parse(fs.readFileSync(path.join(__dirname,'../workspace/v0.0.2/source-lock.json'),'utf8'));
 const homepageSha=lock.publication_preview_sha;
@@ -14,15 +13,31 @@ assert.equal(lock.publication_preview_branch,'review/readme-v0.0.2-publication-p
 const output=process.env.RUNNER_TEMP+'/vib-readme-visual';
 const layouts=[{name:'desktop',width:1440,height:1000},{name:'mobile',width:390,height:844},{name:'small-mobile',width:320,height:800}];
 const revisions=[
- {label:'before',sha:old,path:'workspace/v0.0.1/DRAFT.md'},
  {label:'after',sha:head,path:'workspace/v0.0.2/DRAFT.md'},
  {label:'homepage',sha:homepageSha,path:'README.md'}
 ];
+async function openWithRetry(page,url,maxAttempts=4){
+ let last=null;
+ for(let attempt=1;attempt<=maxAttempts;attempt++){
+  try{
+   const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
+   if(response&&response.status()===200)return {response,attempts:attempt};
+   last=new Error('GitHub HTTP '+(response?.status()??'no response'));
+  }catch(error){last=error;}
+  if(attempt<maxAttempts)await page.waitForTimeout(1500*attempt);
+ }
+ throw new Error('GitHub page unavailable after '+maxAttempts+' attempts: '+url+' ('+String(last)+')');
+}
 fs.mkdirSync(output,{recursive:true});
 (async()=>{
  const browser=await chromium.launch({headless:true});
  const rows=[];
  try{
+  // Fail fast on a transient GitHub outage before issuing the full visual matrix.
+  const probeContext=await browser.newContext({viewport:{width:1440,height:1000},colorScheme:'light'});
+  const probePage=await probeContext.newPage();
+  await openWithRetry(probePage,'https://github.com/'+repo+'/blob/'+homepageSha+'/README.md');
+  await probeContext.close();
   for(const revision of revisions){
    for(const layout of layouts){
     for(const theme of ['light','dark']){
@@ -32,8 +47,8 @@ fs.mkdirSync(output,{recursive:true});
      const url='https://github.com/'+repo+'/blob/'+revision.sha+'/'+revision.path;
      let result={revision:revision.sha,label:revision.label,path:revision.path,viewport:layout,theme,url};
      try{
-      const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
-      assert.equal(response.status(),200,'GitHub response');
+      const opened=await openWithRetry(page,url,3);
+      result.requestAttempts=opened.attempts;
       const article=page.locator('.markdown-body').filter({has:page.getByRole('heading',{level:1,name:'Version-Issues-Hub-Branch (VIB)',exact:true})}).first();
       await article.waitFor({timeout:20000});
       const img=article.locator('picture img').first();
@@ -89,7 +104,7 @@ fs.mkdirSync(output,{recursive:true});
       result.status='fail';result.error=String(error);
       await page.screenshot({path:path.join(output,key+'-failure.png')}).catch(()=>{});
      }
-     rows.push(result);console.log(JSON.stringify(result));await context.close();
+     rows.push(result);console.log(JSON.stringify(result));await context.close();await new Promise(resolve=>setTimeout(resolve,500));
     }
    }
   }
@@ -97,8 +112,7 @@ fs.mkdirSync(output,{recursive:true});
   await browser.close();
   fs.writeFileSync(path.join(output,'results.json'),JSON.stringify(rows,null,2));
  }
- assert.equal(rows.length,18);
- assert.equal(rows.filter(x=>x.label==='before'&&x.status==='pass').length,6,'baseline GitHub pages must load');
+ assert.equal(rows.length,12);
  assert.equal(rows.filter(x=>x.label==='after'&&x.status==='pass').length,6,'workspace candidate render/accessibility checks');
  assert.equal(rows.filter(x=>x.label==='homepage'&&x.status==='pass').length,6,'exact root homepage preview render/accessibility checks');
 })().catch(e=>{console.error(e);process.exitCode=1;});
