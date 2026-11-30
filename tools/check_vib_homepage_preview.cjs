@@ -5,7 +5,8 @@ const assert=require('node:assert/strict');
 const repo='vixttha/Version-Issues-Hub';
 const head=process.env.GITHUB_SHA;
 const out=process.env.RUNNER_TEMP+'/vib-homepage-preview';
-const url='https://github.com/'+repo+'/blob/'+head+'/README.md';
+const branch=process.env.GITHUB_REF_NAME;
+const url='https://github.com/'+repo+'/tree/'+branch;
 const layouts=[
  {name:'desktop',width:1440,height:1000},
  {name:'mobile',width:390,height:844},
@@ -14,12 +15,12 @@ const layouts=[
 fs.mkdirSync(out,{recursive:true});
 async function gotoWithRetry(page,target){
  let response=null;
- for(let attempt=0;attempt<5;attempt++){
+ for(let attempt=0;attempt<8;attempt++){
   response=await page.goto(target,{waitUntil:'domcontentloaded',timeout:60000});
   if(response&&response.status()===200)return response;
   const status=response?.status()??0;
   if(![0,429,500,502,503,504].includes(status))break;
-  await page.waitForTimeout(1500*(attempt+1));
+  await page.waitForTimeout(2000*(attempt+1));
  }
  assert.ok(response&&response.status()===200,'GitHub page failed after retry: '+target+' status='+(response?.status()??'no response'));
  return response;
@@ -51,9 +52,11 @@ async function activeFocus(page,article){
   if(!state.inside)break;
   if(state.tag==='A')visited.push(state.href);
  }
- const missing=expected.filter(h=>!visited.includes(h));
+ const expectedUnique=[...new Set(expected)];
+ const visitedExpected=[...new Set(visited.filter(h=>expectedUnique.includes(h)))];
+ const missing=expectedUnique.filter(h=>!visitedExpected.includes(h));
  assert.deepEqual(missing,[],'one or more README links are missing from keyboard tab order');
- return {first,linksExpected:expected.length,linksVisited:new Set(visited).size};
+ return {first,linksExpected:expected.length,linksUnique:expectedUnique.length,linksVisited:visitedExpected.length,duplicateDestinations:expected.length-expectedUnique.length};
 }
 (async()=>{
  const browser=await chromium.launch({headless:true}),rows=[];
