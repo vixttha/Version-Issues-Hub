@@ -14,24 +14,37 @@ class Durability(unittest.TestCase):
                          "source_repository": self.lock["repository"], "install_branch": "Version-Issues-Hub",
                          "product_branch": "main", "source_sha": "a"*40, "target_version": "v0.0.1", "enforcement": "disabled"}
         self.ledger = {"schema_version": 1, "repository": self.lock["repository"],
-                       "issues": [{"issue": 96, "version": "v0.0.0.43", "state": "in_progress"}]}
-        self.handoff = {"schema_version": 1, "active": {"issue": 96, "version": "v0.0.0.43", "phase": "Head"}}
+                       "issues": [{"issue": 96, "version": "v0.0.0.43", "state": "integrated"}]}
+        self.handoff = {"schema_version": 1, "active": None}
 
     def render(self):
         return d.render_status(self.lock, self.manifest, self.ledger, self.handoff)
 
-    def test_status_deterministic_and_not_acceptance(self):
+    def test_status_deterministic_and_bounded_acceptance(self):
         a = self.render()
         self.assertEqual(a, self.render())
-        self.assertIn("in_progress", a)
-        self.assertIn("do not establish canonical acceptance", a)
+        self.assertIn("integrated", a)
+        self.assertIn("Final bounded canonical Head acceptance", a)
+        self.assertIn("Strict historical validation remains BLOCKED", a)
+        self.assertIn("not active", a)
 
-    def test_valid_idle_and_changed_phase(self):
-        self.handoff["active"]["phase"] = "Worker"
-        self.assertIn("Worker", self.render())
-        self.handoff["active"] = None
-        self.ledger["issues"][0]["state"] = "integrated"
-        self.assertIn("not active", self.render())
+    def test_acceptance_requires_integrated_idle_state(self):
+        self.handoff["active"] = {"issue": 96, "version": "v0.0.0.43", "phase": "Worker"}
+        self.ledger["issues"][0]["state"] = "in_progress"
+        with self.assertRaises(ValueError):
+            self.render()
+
+    def test_acceptance_pins_and_blocked_status_are_binding(self):
+        acceptance = self.lock["head_acceptance"]
+        for key, value in (("strict_validation", "PASS"),
+                           ("canonical_commit", "f"*40),
+                           ("product_merge_sha", "e"*40),
+                           ("closure_event_commit", "7aeff32a060e693af48fbbc385721b7b40065380")):
+            original = acceptance[key]
+            acceptance[key] = value
+            with self.assertRaises(ValueError):
+                self.render()
+            acceptance[key] = original
 
     def test_orphan_or_wrong_version_refused(self):
         self.handoff["active"] = None
@@ -55,7 +68,7 @@ class Durability(unittest.TestCase):
     def test_status_tamper_and_duplicate_refused(self):
         expected = self.render()
         d.check_generated(expected, expected)
-        for text in (expected.replace("in_progress", "integrated"), expected + expected, ""):
+        for text in (expected.replace("33 integrated", "34 integrated"), expected + expected, ""):
             with self.assertRaises(ValueError):
                 d.check_generated(text, expected)
 

@@ -13,20 +13,20 @@ Issue-linked checkpoints, reproducible verification, and durable agent handoffs 
 VIB gives humans and compatible coding agents a structured engineering workflow: connect each accepted issue to a numbered checkpoint, recover its state after a conversation ends, verify the exact change, and return integration decisions to the owner. It is a branch-native toolkit, not an AI model or an autonomous merge service.
 
 <!-- vib-status:start -->
-**Reviewed snapshot · v0.0.0.43** — [Canonical issue #96](https://github.com/vixttha/Version-Issues-Hub/blob/12963de3490f9f1310244066d22666355440436d/ledger/issue-versions.json): `in_progress`; [handoff](https://github.com/vixttha/Version-Issues-Hub/blob/12963de3490f9f1310244066d22666355440436d/ledger/handoff.json): `Head`. [Installed manifest](https://github.com/vixttha/Version-Issues-Hub/blob/12963de3490f9f1310244066d22666355440436d/vib-install.json): source `c7a4995c99fed8d1e87970a744c4cde378ebed1e`, target `v0.0.1`, enforcement `disabled`. Canonical ledger: 9 integrated, 23 staged, 10 deferred, 1 in progress.
+**Reviewed snapshot · v0.0.0.43** — [Canonical issue #96](https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json): `integrated`; [handoff](https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/handoff.json): `not active`. [Installed manifest](https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/vib-install.json): source `c8d14165a832ea21085338a15aa4950b16f850c9`, target `v0.0.1`, enforcement `disabled`. Canonical ledger: 33 integrated, 10 deferred.
 
-At this review, [PR #103](https://github.com/vixttha/Version-Issues-Hub/pull/103) was merged into [product revision](https://github.com/vixttha/Version-Issues-Hub/commit/836db80328d52b154d71c9daa8582f80076a6486); GitHub issue #96 was closed. No public releases were observed. These observations do not establish canonical acceptance, historical reconciliation or a runtime upgrade. Stable v0.0.1 is not released at the reviewed snapshot. [Evidence and status](EVIDENCE.md) · [Live installation branch](https://github.com/vixttha/Version-Issues-Hub/tree/Version-Issues-Hub) · [Releases](https://github.com/vixttha/Version-Issues-Hub/releases). Snapshot facts can age; review live state before acting.
+At this review, [PR #107](https://github.com/vixttha/Version-Issues-Hub/pull/107) was merged into [product revision](https://github.com/vixttha/Version-Issues-Hub/commit/7aeff32a060e693af48fbbc385721b7b40065380); GitHub issue #96 was closed. No public releases were observed. Final bounded canonical Head acceptance is recorded at [the acceptance receipt](https://github.com/vixttha/Version-Issues-Hub/commit/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2); closure event 37586012361 (`824c13ac7a8970c887a0d31a0640c694715973cf`) was reconciled by observation only, and issue #96 was not reopened or reclosed. Strict historical validation remains BLOCKED. HCR-001 runtime recovery was separately verified by [run 46354659160/2](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46354659160/attempts/2); it does not substitute for strict historical validation. Stable v0.0.1 is not released at the reviewed snapshot. [Evidence and status](EVIDENCE.md) · [Live installation branch](https://github.com/vixttha/Version-Issues-Hub/tree/Version-Issues-Hub) · [Releases](https://github.com/vixttha/Version-Issues-Hub/releases). Snapshot facts can age; review live state before acting.
 <!-- vib-status:end -->
 
 [Start here](#start-here) · [Workflow](#one-agent-one-thread-one-lane) · [Quickstart](#quickstart) · [Installation](#installation-and-upgrade) · [Verification](#verification) · [Terms](#authority-and-terms)
 
 ## Start here
 
-- **Project owner:** [Review the workflow and owner decisions](https://github.com/vixttha/Version-Issues-Hub/blob/836db80328d52b154d71c9daa8582f80076a6486/install/branch/WORKFLOW.md).
-- **AI agent:** [Read the installed agent instructions](https://github.com/vixttha/Version-Issues-Hub/blob/a131df86537e60daeb2a77c366f4377f66010a7f/AGENTS.md) and the [product instructions](https://github.com/vixttha/Version-Issues-Hub/blob/836db80328d52b154d71c9daa8582f80076a6486/AGENTS.md).
+- **Project owner:** [Review the workflow and owner decisions](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/install/branch/WORKFLOW.md).
+- **AI agent:** [Read the installed agent instructions](https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/AGENTS.md) and the [product instructions](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/AGENTS.md).
 - **First-time user:** [Inspect a real snapshot without modifying GitHub](#quickstart).
 - **Maintainer:** [Installation and lifecycle reference](GUIDE.md).
-- **Developer or reviewer:** [Verify product evidence](EVIDENCE.md), inspect the [product source](https://github.com/vixttha/Version-Issues-Hub/tree/836db80328d52b154d71c9daa8582f80076a6486), or [report an issue](https://github.com/vixttha/Version-Issues-Hub/issues).
+- **Developer or reviewer:** [Verify product evidence](EVIDENCE.md), inspect the [product source](https://github.com/vixttha/Version-Issues-Hub/tree/7aeff32a060e693af48fbbc385721b7b40065380), or [report an issue](https://github.com/vixttha/Version-Issues-Hub/issues).
 
 ## What VIB provides
 
@@ -50,7 +50,7 @@ flowchart TD
 
 These are five sequential responsibilities of the **same agent**, not five agents. The owner reserves scope, integration, release and upgrade decisions. Optional multi-agent research is not required for Standard VIB.
 
-[Single-agent owner law](https://github.com/vixttha/Version-Issues-Hub/blob/836db80328d52b154d71c9daa8582f80076a6486/AGENTS.md) · [Workflow contract](https://github.com/vixttha/Version-Issues-Hub/blob/836db80328d52b154d71c9daa8582f80076a6486/install/branch/WORKFLOW.md)
+[Single-agent owner law](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/AGENTS.md) · [Workflow contract](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/install/branch/WORKFLOW.md)
 
 ## Quickstart
 
@@ -95,7 +95,7 @@ If interrupted, reload the actual state, current issue and PR before resuming. I
 
 Install only into an initialized, owner-authorized repository using a reviewed full source SHA and its actual baseline. The installer plans by default; applying a plan requires the necessary permission and owner authorization. A dedicated branch already present is not overwritten.
 
-The [installation contract](https://github.com/vixttha/Version-Issues-Hub/blob/836db80328d52b154d71c9daa8582f80076a6486/docs/v0.0.0.3.md) explains fresh adoption. The [lifecycle contract](https://github.com/vixttha/Version-Issues-Hub/blob/836db80328d52b154d71c9daa8582f80076a6486/install/branch/LIFECYCLE.md) covers upgrades, preservation of existing state and retirement preparation. Check compatibility and current holds before executing either. An installation or upgrade does not integrate product code. [Detailed prerequisites and safe commands](GUIDE.md).
+The [installation contract](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/docs/v0.0.0.3.md) explains fresh adoption. The [lifecycle contract](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/install/branch/LIFECYCLE.md) covers upgrades, preservation of existing state and retirement preparation. Check compatibility and current holds before executing either. An installation or upgrade does not integrate product code. [Detailed prerequisites and safe commands](GUIDE.md).
 
 ## Agent compatibility
 
@@ -105,9 +105,9 @@ ChatGPT web/app, Codex CLI, Cursor and Antigravity are intended integration envi
 
 ## Verification
 
-At the reviewed product merge `836db80`, [checkpoint verification](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46212702348/attempts/1), [read-only adoption checks](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46212702253/attempts/1) and [engineering-law checks](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46212702323/attempts/1) reported successful jobs on GitHub-hosted Ubuntu and Windows runners. These are observed product checks, not proof of canonical acceptance or a verified runtime upgrade.
+At the historical PR #103 product merge `836db80`, [checkpoint verification](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46212702348/attempts/1), [read-only adoption checks](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46212702253/attempts/1) and [engineering-law checks](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46212702323/attempts/1) reported successful jobs on GitHub-hosted Ubuntu and Windows runners. Those earlier checks alone did not prove canonical acceptance or a runtime upgrade; see the later PR #107 and final Head receipts in [EVIDENCE.md](EVIDENCE.md).
 
-Standard VIB links evidence to exact revisions, PRs, run attempts, jobs and acceptance criteria. The Internal Auditor phase reviews actual checkout and commands as well as metadata. [Evidence guide and reproduction boundaries](EVIDENCE.md) · [Standard validation](https://github.com/vixttha/Version-Issues-Hub/blob/836db80328d52b154d71c9daa8582f80076a6486/install/branch/STANDARD.md).
+Standard VIB links evidence to exact revisions, PRs, run attempts, jobs and acceptance criteria. The Internal Auditor phase reviews actual checkout and commands as well as metadata. [Evidence guide and reproduction boundaries](EVIDENCE.md) · [Standard validation](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/install/branch/STANDARD.md).
 
 ## Recovery
 
@@ -123,7 +123,7 @@ VIB owns issue-version checkpoints and integration workflow. Provenistem, Veraph
 
 ## Authority and terms
 
-[Six engineering laws](https://github.com/vixttha/Version-Issues-Hub/blob/836db80328d52b154d71c9daa8582f80076a6486/ENGINEERING-LAWS.md) · [License](https://github.com/vixttha/Version-Issues-Hub/blob/836db80328d52b154d71c9daa8582f80076a6486/LICENSE) · [Notice and supplemental installation permission](https://github.com/vixttha/Version-Issues-Hub/blob/836db80328d52b154d71c9daa8582f80076a6486/VIB-NOTICE.md) · [.43 corrective history](https://github.com/vixttha/Version-Issues-Hub/blob/836db80328d52b154d71c9daa8582f80076a6486/docs/v0.0.0.43.md).
+[Six engineering laws](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/ENGINEERING-LAWS.md) · [License](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/LICENSE) · [Notice and supplemental installation permission](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/VIB-NOTICE.md) · [Historical .43 corrective history](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/docs/v0.0.0.43.md). · [Final Head acceptance receipt](https://github.com/vixttha/Version-Issues-Hub/commit/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2)
 
 Read the license and notice together: PolyForm Strict 1.0.0 applies to the specified original licensable package portions, with separate unchanged dedicated-branch installation permission for authorized revisions. Prior MIT grants and third-party rights remain intact. Public visibility does not grant unrestricted commercial reuse, and brand rights are separate.
 

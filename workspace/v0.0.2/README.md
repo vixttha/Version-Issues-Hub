@@ -1,13 +1,13 @@
 # VIB README v0.0.2 — .43 preparation
 
-Status: owner-approved creation of independent README v0.0.2 and 104-technique direction; exact draft acceptance and homepage publication remain pending. Product checkpoint v0.0.0.43 is distinct from the README version and README HQ v0.0.6. No product acceptance, release, rollout or publication claimed.
+Status: owner-accepted README v0.0.2 content with an owner-directed dynamic status refresh prepared after VIB v0.0.0.43 final bounded Head acceptance. The README remains unpublished; homepage publication and commercial clearance are separate decisions. VIB strict historical validation remains BLOCKED.
 
 [Full 144-technique comparison](TECHNIQUES.md) · [README draft](DRAFT.md) · [Reader guide](GUIDE.md) · [Claim and evidence record](EVIDENCE.md) · [Asset lock](asset-lock.json) · [Source lock](source-lock.json) · [Durability procedure](DURABILITY.md)
 
 ## Source pins
 
-- [Product main at 836db80328d52b154d71c9daa8582f80076a6486](https://github.com/vixttha/Version-Issues-Hub/tree/836db80328d52b154d71c9daa8582f80076a6486); [PR #103](https://github.com/vixttha/Version-Issues-Hub/pull/103) merged. Product docs still contain historical candidate labels; recheck against live evidence before final copy.
-- [Installed branch recovery at a131df86537e60daeb2a77c366f4377f66010a7f](https://github.com/vixttha/Version-Issues-Hub/tree/a131df86537e60daeb2a77c366f4377f66010a7f); installed manifest still pins c7a4995c99fed8d1e87970a744c4cde378ebed1e. Do not represent .43 runtime upgrade or canonical acceptance as finished.
+- [Product main at 7aeff32a060e693af48fbbc385721b7b40065380](https://github.com/vixttha/Version-Issues-Hub/tree/7aeff32a060e693af48fbbc385721b7b40065380); [PR #107](https://github.com/vixttha/Version-Issues-Hub/pull/107) merged. The main README and AGENTS status paragraphs still need their separate product-documentation synchronization.
+- [Canonical installed branch at d15dc8df0adc4112677bf3adb36fdf7c4e90afb2](https://github.com/vixttha/Version-Issues-Hub/tree/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2); installed manifest source is c8d14165a832ea21085338a15aa4950b16f850c9. [HCR-001 runtime verification](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46354659160/attempts/2) passed; strict historical validation remains BLOCKED.
 - [Prior owner-accepted README](../v0.0.1/accepted/README.md) stays immutable.
 - [Current upstream standalone HQ](https://github.com/vixttha/README-HQ/tree/b1bbc9a72a5193afcaeaf823f097753070bfa43f) v0.0.6 already installed; [newer repair candidate](https://github.com/vixttha/README-HQ/tree/5adfd75f7a3a5864626bdbebff5d2249c381a975) is held, not adopted.
 - [Catalog](https://github.com/vixttha/README-HQ/tree/88feb6971d2f49c530535f09d0defb1e9e1808bf) pinned separately.
