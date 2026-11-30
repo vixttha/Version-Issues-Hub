@@ -16,6 +16,19 @@ const layouts=[
 ];
 fs.mkdirSync(out,{recursive:true});
 
+async function gotoWithRetry(page,target){
+  let response=null;
+  for(let attempt=0;attempt<5;attempt++){
+    response=await page.goto(target,{waitUntil:'domcontentloaded',timeout:60000});
+    if(response&&response.status()===200)return response;
+    const status=response?.status()??0;
+    if(![0,429,500,502,503,504].includes(status))break;
+    await page.waitForTimeout(1500*(attempt+1));
+  }
+  assert.ok(response&&response.status()===200,'GitHub page failed after retry: '+target+' status='+(response?.status()??'no response'));
+  return response;
+}
+
 async function activeFocus(page, article) {
   let first=null;
   for(let i=0;i<100;i++){
@@ -77,7 +90,7 @@ async function activeFocus(page, article) {
         const key=layout.name+'-'+theme;
         const row={url,viewport:layout,theme};
         try{
-          const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
+          const response=await gotoWithRetry(page,url);
           assert.equal(response.status(),200,'exact root README GitHub page must load');
           const article=page.locator('.markdown-body').filter({
             has:page.getByRole('heading',{level:1,name:'Version-Issues-Hub-Branch (VIB)',exact:true})
@@ -141,7 +154,7 @@ async function activeFocus(page, article) {
             const navResults=[];
             for(const href of ['#user-content-start-here','#user-content-quickstart','#user-content-authority-and-terms']){
               const navPage=await context.newPage();
-              await navPage.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
+              await gotoWithRetry(navPage,url);
               const navArticle=navPage.locator('.markdown-body').filter({
                 has:navPage.getByRole('heading',{level:1,name:'Version-Issues-Hub-Branch (VIB)',exact:true})
               }).first();
