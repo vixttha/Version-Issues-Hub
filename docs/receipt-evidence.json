@@ -1619,7 +1619,7 @@
     },
     {
       "id": "v0-0-0-43",
-      "label": "Issue #96 · integration debt claim and publication guard (candidate)",
+      "label": "Issue #96 · integration debt claim and publication guard (HCR runtime recovered; acceptance pending)",
       "documented_in": [
         {
           "path": "docs/v0.0.0.43.md",
@@ -1699,7 +1699,7 @@
     },
     {
       "id": "v0-0-0-43-review",
-      "label": "Issue #96 · review-driven publication and recovery safeguards (candidate)",
+      "label": "Issue #96 · review-driven publication and recovery safeguards (product source integrated)",
       "documented_in": [
         {
           "path": "docs/v0.0.0.43.md",
@@ -1783,7 +1783,7 @@
     },
     {
       "id": "v0-0-0-43-publication",
-      "label": "Issue #96 · exact publication input and legacy preview safeguards (candidate)",
+      "label": "Issue #96 · exact publication input and legacy preview safeguards (product source integrated)",
       "documented_in": [
         {
           "path": "docs/v0.0.0.43.md",
@@ -1871,7 +1871,7 @@
     },
     {
       "id": "v0-0-0-43-cbr",
-      "label": "Issue #96 · Controlled Bootstrap Recovery safeguards (candidate; no live authority)",
+      "label": "Issue #96 · Controlled Bootstrap Recovery safeguards (source integrated; no standing live authority)",
       "documented_in": [
         {
           "path": "docs/v0.0.0.43.md",
