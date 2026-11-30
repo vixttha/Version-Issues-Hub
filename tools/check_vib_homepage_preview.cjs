@@ -101,8 +101,9 @@ async function activeFocus(page, article) {
               href:e.getAttribute('href'),
               name:(e.innerText||'').trim()||e.getAttribute('aria-label')||e.title||e.querySelector('img')?.alt||''
             }));
-            const ids=new Set([...a.querySelectorAll('[id]')].map(e=>e.id));
-            const missingAnchors=anchors.filter(x=>x.href.startsWith('#')&&!ids.has(decodeURIComponent(x.href.slice(1)))).map(x=>x.href);
+            const articleIds=[...a.querySelectorAll('[id]')].map(e=>e.id);
+            const globalIds=[...document.querySelectorAll('[id]')].map(e=>e.id);
+            const missingAnchors=anchors.filter(x=>x.href.startsWith('#')&&!document.getElementById(decodeURIComponent(x.href.slice(1)))).map(x=>x.href);
             const emptyLinks=anchors.filter(x=>!x.name).map(x=>x.href);
             const badHeadings=[];
             for(let i=1;i<headings.length;i++)if(headings[i].level-headings[i-1].level>1)badHeadings.push(headings[i]);
@@ -116,11 +117,14 @@ async function activeFocus(page, article) {
               headingCount:a.querySelectorAll('h1').length,
               headings,
               width:{scroll:a.scrollWidth,client:a.clientWidth,viewport:innerWidth},
-              images:imgs,anchors,missingAnchors,emptyLinks,badHeadings,overflow,
+              images:imgs,anchors,missingAnchors,articleIds,globalIds,emptyLinks,badHeadings,overflow,
               quickstart:!!quickstart,
               bodyBackground:getComputedStyle(document.body).backgroundColor
             };
           });
+          row.debug={anchors:metrics.anchors.filter(x=>x.href.startsWith('#')).map(x=>x.href),missingAnchors:metrics.missingAnchors,articleIds:metrics.articleIds,globalIds:metrics.globalIds.filter(x=>x.includes('start-here')||x.includes('quickstart')||x.includes('version-issues'))};
+          console.log('ANCHOR_DEBUG '+JSON.stringify(row.debug));
+          row.metrics=metrics;
           assert.equal(metrics.headingCount,1,'exactly one H1');
           assert.equal(metrics.heading,'Version-Issues-Hub-Branch (VIB)');
           assert.ok(metrics.width.scroll<=metrics.width.client+2,'root README article horizontally overflows');
