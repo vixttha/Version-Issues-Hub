@@ -18,13 +18,13 @@ VIB gives humans and compatible coding agents a structured engineering workflow:
 At this review, [PR #107](https://github.com/vixttha/Version-Issues-Hub/pull/107) was merged into [product revision](https://github.com/vixttha/Version-Issues-Hub/commit/7aeff32a060e693af48fbbc385721b7b40065380); GitHub issue #96 was closed. No public releases were observed. Final bounded canonical Head acceptance is recorded at [the acceptance receipt](https://github.com/vixttha/Version-Issues-Hub/commit/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2); closure event 37586012361 (`824c13ac7a8970c887a0d31a0640c694715973cf`) was reconciled by observation only, and issue #96 was not reopened or reclosed. Strict historical validation remains BLOCKED. HCR-001 runtime recovery was separately verified by [run 46354659160/2](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46354659160/attempts/2); it does not substitute for strict historical validation. Stable v0.0.1 is not released at the reviewed snapshot. [Evidence and status](https://github.com/vixttha/Version-Issues-Hub/blob/1d66db5b3e89a26ad5a90d038618d0d485ae14b3/workspace/v0.0.2/EVIDENCE.md) · [Live installation branch](https://github.com/vixttha/Version-Issues-Hub/tree/Version-Issues-Hub) · [Releases](https://github.com/vixttha/Version-Issues-Hub/releases). Snapshot facts can age; review live state before acting.
 <!-- vib-status:end -->
 
-[Start here](#start-here) · [Workflow](#one-agent-one-thread-one-lane) · [Quickstart](#quickstart) · [Installation](#installation-and-upgrade) · [Verification](#verification) · [Terms](#authority-and-terms)
+[Start here](#user-content-start-here) · [Workflow](#user-content-one-agent-one-thread-one-lane) · [Quickstart](#user-content-quickstart) · [Installation](#user-content-installation-and-upgrade) · [Verification](#user-content-verification) · [Terms](#user-content-authority-and-terms)
 
 ## Start here
 
 - **Project owner:** [Review the workflow and owner decisions](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/install/branch/WORKFLOW.md).
 - **AI agent:** [Read the installed agent instructions](https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/AGENTS.md) and the [product instructions](https://github.com/vixttha/Version-Issues-Hub/blob/7aeff32a060e693af48fbbc385721b7b40065380/AGENTS.md).
-- **First-time user:** [Inspect a real snapshot without modifying GitHub](#quickstart).
+- **First-time user:** [Inspect a real snapshot without modifying GitHub](#user-content-quickstart).
 - **Maintainer:** [Installation and lifecycle reference](https://github.com/vixttha/Version-Issues-Hub/blob/1d66db5b3e89a26ad5a90d038618d0d485ae14b3/workspace/v0.0.2/GUIDE.md).
 - **Developer or reviewer:** [Verify product evidence](https://github.com/vixttha/Version-Issues-Hub/blob/1d66db5b3e89a26ad5a90d038618d0d485ae14b3/workspace/v0.0.2/EVIDENCE.md), inspect the [product source](https://github.com/vixttha/Version-Issues-Hub/tree/7aeff32a060e693af48fbbc385721b7b40065380), or [report an issue](https://github.com/vixttha/Version-Issues-Hub/issues).
 
