@@ -1,0 +1,53 @@
+name: Preview Code Stack incident package recovery without mutation
+on:
+  push:
+    branches: ['verify/issue-116-code-stack-package-plan']
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '8d9a6e0e173906ef47429991b7dd0aa10c230678'
+          persist-credentials: false
+      - name: Confirm exact production source
+        run: test "$(git rev-parse HEAD)" = '8d9a6e0e173906ef47429991b7dd0aa10c230678'
+      - name: Native read-only package plan and policy basis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import os
+          from tools import install, lifecycle, session
+          api=install.GitHub(os.environ['GH_TOKEN'])
+          source='8d9a6e0e173906ef47429991b7dd0aa10c230678'
+          target='vixttha/Code-Stack'
+          old='35fbde94148d445d218bb7d10ba915501bef1fd0'
+          product='da61fb92b41f024481b739709757954bdd56ded1'
+          install.require_publishable_package(install.source_files(api,source))
+          plan=lifecycle.upgrade(api,target,old,source,preserve_active_head=True)
+          assert plan['status']=='planned'
+          assert plan['active_head_integration_verified'] is False
+          assert plan['product_sha']==product
+          assert set(plan['changed_paths'])=={'STANDARD.md','LIFECYCLE.md','WORKFLOW.md','tools/session.py','tools/standard.py','tools/lifecycle.py','vib-install.json'}
+          assert not plan.get('integration_debt_upgrade_blockers')
+          basis={'binding':plan['active_head_binding']}
+          print('BEGIN_NATIVE_PLAN')
+          print(install.render(plan),end='')
+          print('END_NATIVE_PLAN')
+          print('UNSIGNED_PACKAGE_POLICY_BASIS_SHA256='+session.closure_digest(basis))
+          assert install.read_ref(api,install.repo_path(target),install.BRANCH)==old
+          assert install.read_ref(api,install.repo_path(target),'main')==product
+          assert install.read_ref(api,install.repo_path(install.SOURCE),'main')==source
+          print('NO_REF_MUTATION; NO_APPROVAL; NO_PACKAGE_OBJECT_PREPARATION')
+          PY
+      - name: Unchanged checkout
+        run: test -z "$(git status --porcelain)"
