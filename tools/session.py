@@ -1786,6 +1786,9 @@ def finish(api, state, disposition, decision, *, policy=None, issue=None, deferr
             if pr.get("state") != "closed" or pr.get("merged") is not True:
                 raise ValueError("GitHub does not report a closed, merged PR")
             from tools import standard
+            if isinstance(policy,dict) and policy.get("outcome")==standard.CODE_STACK_RECOVERY:
+                if standard.incident_approval(policy)!=decision:
+                    raise ValueError("Incident owner decision differs from reviewed policy")
             merged, links = standard.verify_integration(api, state, active, pr, policy)
             active["evidence"] = list(dict.fromkeys(active["evidence"] + links))
             decision = integration_decision(decision, policy)
@@ -2625,7 +2628,7 @@ def save(api, state, ledger, handoff, apply=False, *, issue=None, operation_id=N
                             for k in PIN_KEYS | {"fix_sha", "candidate_sha", "pull_request"})
                             or not set(prior["evidence"]).issubset(proposed["evidence"])):
                         raise ValueError("Integration publication must preserve original handoff pins")
-                    if isinstance(policy, dict) and policy.get("outcome") == "active_head_recovery":
+                    if isinstance(policy, dict) and policy.get("outcome") in ("active_head_recovery","code_stack_1_mixed_evidence_v1"):
                         from tools import standard
                         merged, links = standard.verify_integration(api, state, prior,
                             get_pr(api, state, prior), policy)
@@ -2633,7 +2636,9 @@ def save(api, state, ledger, handoff, apply=False, *, issue=None, operation_id=N
                         suffix = "\nPost-merge policy: " + json.dumps(
                             policy, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
                         if (proposed != expected or record["merged_sha"] != merged
-                                or not record["decision"].endswith(suffix)):
+                                or not record["decision"].endswith(suffix)
+                                or (policy.get("outcome")==standard.CODE_STACK_RECOVERY and
+                                    record["decision"]!=integration_decision(standard.incident_approval(policy),policy))):
                             raise ValueError("Active Head recovery publication differs from reviewed proof")
                 require_all_fixes_resolved(state, ledger, handoff, row["issue"])
         blocked = [r for r in appended if r["disposition"] == "blocked" and closure_receipt(r) is None]
@@ -2790,6 +2795,10 @@ def save(api, state, ledger, handoff, apply=False, *, issue=None, operation_id=N
         if isinstance(proof, dict) and "replacement" in proof:
             record = state["handoff"]["history"][proof["archive_index"]]
             check_replacement_approval(proof, record, proof["replacement"]["owner_decision"])
+    if isinstance(policy,dict) and policy.get("outcome")=="code_stack_1_mixed_evidence_v1":
+        from tools import standard
+        standard.incident_state(api,state)
+        standard.incident_approval(policy)
     now = time.time()
     for proof in historical:
         if isinstance(proof, dict) and "replacement" in proof:
