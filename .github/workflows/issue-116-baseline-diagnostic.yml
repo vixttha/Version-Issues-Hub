@@ -1,0 +1,42 @@
+name: Diagnose existing self-install read-only check at exact source
+on:
+  push:
+    branches: ['verify/issue-116-baseline-diagnostic']
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        source: ['7aeff32a060e693af48fbbc385721b7b40065380', '3a92d68d35640e02d7f4837250b549d7d1fff821', '3a9b7d6a97062cc8c2b39910ab9e93872742e7c3']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.source }}
+          persist-credentials: false
+      - name: Reproduce unchanged self-install check read-only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ matrix.source }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python - <<'PY'
+          import os
+          from tools import install
+          from tools.pilot_refs import verify_self_install
+          api=install.GitHub(os.environ['GH_TOKEN'])
+          try:
+              result=verify_self_install(api,install.SOURCE,os.environ['SOURCE'])
+          except (ValueError,install.ApiError) as exc:
+              print("SELF_INSTALL_DIAGNOSTIC",type(exc).__name__,str(exc))
+          else:
+              print("SELF_INSTALL_DIAGNOSTIC PASS",result["mode"])
+          PY
+          test -z "$(git status --porcelain)"
