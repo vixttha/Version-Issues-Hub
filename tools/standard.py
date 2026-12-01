@@ -225,6 +225,17 @@ INCIDENT_CRITERIA = ["AC-01 — All three historical branches remain unchanged."
 INCIDENT_TYPES = ["repository","repository","automated","contract","contract","contract","contract","automated","contract","contract","contract","contract","native_tool","contract","automated","contract","contract","contract","native_tool","native_tool","automated","repository","owner_review","repository"]
 # The source-reviewed matrix separates actual regression assertions from other evidence.
 INCIDENT_AUTOMATED = frozenset((2,3,5,7,8,10,11,12,13,15,21,22,24))
+INCIDENT_MATRIX_SHA256 = "95bf4cbdb2934d00e0c08ad14dcd8bfb41dc4ac4d510cba8ba63e6f7ddf446cf"
+INCIDENT_LOG_DIGESTS = {142346746349:"370b396599bf46ce31cc2a60c22b46a353823050bb46b0b6b1f2072fdc74eb91",142346746752:"6a7844a25d8e8ba818dc952e9b2f4e7d8368f10178c6d7362cb16fc461c1272c"}
+INCIDENT_PACKAGE_PATHS = frozenset(("tools/standard.py","tools/session.py","tools/lifecycle.py","STANDARD.md","LIFECYCLE.md","WORKFLOW.md"))
+
+def incident_required_checks(number):
+    if number not in INCIDENT_AUTOMATED:
+        return []
+    steps = (INCIDENT_STEPS if number in (21,24) else
+             [INCIDENT_STEPS[0]] if number == 22 else [INCIDENT_STEPS[1]])
+    return [{"run":INCIDENT_POST,"attempt":1,"workflow_id":INCIDENT_WORKFLOW,
+             "job_name":name,"steps":list(steps)} for name in INCIDENT_JOBS]
 INCIDENT_POST = 46561146915
 INCIDENT_PRE = 46560590856
 INCIDENT_WORKFLOW = 436431169
@@ -303,7 +314,8 @@ def incident_matrix(api, prefix, policy):
     body = comment.get("body")
     if (not install.same_id(comment.get("id"),7298730475)
             or comment.get("issue_url") != "https://api.github.com"+prefix+"/issues/1"
-            or not isinstance(body,str) or session.closure_digest(body)!=policy["matrix_sha256"]):
+            or not isinstance(body,str) or policy["matrix_sha256"]!=INCIDENT_MATRIX_SHA256
+            or session.closure_digest(body)!=INCIDENT_MATRIX_SHA256):
         raise ValueError("Incident evidence receipt changed")
     rows=[line for line in body.splitlines() if line.startswith("| AC-")]
     if len(rows)!=24:
@@ -341,7 +353,7 @@ def incident_premerge(api,prefix,policy):
         if (not isinstance(item,dict) or set(item)!={"job_id","checkout_sha","log_sha256"}
                 or type(item["job_id"]) is not int or item["job_id"] in reviewed
                 or item["checkout_sha"]!=INCIDENT_PREVIEW
-                or not isinstance(item["log_sha256"],str) or not __import__("re").fullmatch(r"[a-f0-9]{64}",item["log_sha256"])):
+                or item["log_sha256"]!=INCIDENT_LOG_DIGESTS.get(item["job_id"])):
             raise ValueError("Incident reviewed checkout log provenance required")
         reviewed[item["job_id"]]=item
     if set(reviewed)!=set(INCIDENT_JOBS.values()):
@@ -361,7 +373,7 @@ def incident_premerge(api,prefix,policy):
                 or not install.same_id(item.get("repository",{}).get("id"),INCIDENT_ID)
                 or not install.same_id(item.get("head_repository",{}).get("id"),INCIDENT_ID)
                 or not install.same_id(item.get("workflow_id"),INCIDENT_WORKFLOW)
-                or item.get("event")!="pull_request"
+                or item.get("event")!="pull_request" or item.get("head_branch")!="development/v0.0.3.1"
                 or item.get("head_sha") not in (INCIDENT_HEAD,INCIDENT_PREVIEW)
                 or item.get("status")!="completed" or item.get("conclusion")!="success"):
             raise ValueError("Incident premerge run identity differs")
@@ -388,20 +400,40 @@ def incident_premerge(api,prefix,policy):
                 raise ValueError("Incident premerge required step failed")
     run_identity(api.request("GET",root))
 
+def incident_upgrade_identity(api,state,policy):
+    from tools import lifecycle
+    prefix=state["prefix"]
+    source=state["manifest"]["source_sha"]
+    if state["ref"]==INCIDENT_OLD or source==INCIDENT_SOURCE:
+        raise ValueError("Incident recovery requires reviewed compatible package")
+    installed=install.response_object(api.request("GET",prefix+"/git/commits/"+state["ref"]),"incident installed commit")
+    digest=policy["upgrade_policy_sha256"]
+    if (not isinstance(digest,str) or not __import__("re").fullmatch(r"[a-f0-9]{64}",digest)
+            or installed.get("sha")!=state["ref"] or [p.get("sha") for p in installed.get("parents",[])]!=[INCIDENT_OLD]
+            or installed.get("message","").splitlines()[-1:]!=["VIB-Active-Head-Policy: "+digest]):
+        raise ValueError("Incident compatible package must preserve exact parent and approval receipt")
+    upstream=install.repo_path(install.SOURCE)
+    if install.read_ref(api,upstream,"main")!=source:
+        raise ValueError("Incident compatible package source is not current reviewed upstream main")
+    gate.check_ancestry(api,upstream,INCIDENT_SOURCE,source)
+    _,old=lifecycle.tree_entries(api,prefix,INCIDENT_OLD)
+    _,new=lifecycle.tree_entries(api,prefix,state["ref"],commit=installed)
+    old={p:v for p,v in old.items() if v[0]!="tree"}
+    new={p:v for p,v in new.items() if v[0]!="tree"}
+    changed={p for p in set(old)|set(new) if old.get(p)!=new.get(p)}
+    if (set(old)!=set(new) or changed!=INCIDENT_PACKAGE_PATHS|{"vib-install.json"}
+            or any(new[p][:2]!=("blob","100644") for p in changed)):
+        raise ValueError("Incident package preservation tree differs")
+
 def verify_incident_recovery(api,state,active,pr,policy):
-    if (set(policy)!={"schema_version","outcome","head_digest","matrix_sha256","review_records","premerge","review","approval"}
+    if (set(policy)!={"schema_version","outcome","head_digest","matrix_sha256","review_records","premerge","review","approval","upgrade_policy_sha256"}
             or type(policy["schema_version"]) is not int or policy["schema_version"]!=1):
         raise ValueError("Invalid incident recovery policy")
     incident_approval(policy)
     original,observed=incident_state(api,state,active)
     if observed!=pr or session.closure_digest(original)!=policy["head_digest"]:
         raise ValueError("Incident original Head digest or PR differs")
-    # Only a reviewed upgraded installation may execute this policy.
-    if state["ref"]==INCIDENT_OLD or state["manifest"]["source_sha"]==INCIDENT_SOURCE:
-        raise ValueError("Incident recovery requires reviewed compatible package")
-    installed=install.response_object(api.request("GET",state["prefix"]+"/git/commits/"+state["ref"]),"incident installed commit")
-    if installed.get("sha")!=state["ref"] or [p.get("sha") for p in installed.get("parents",[])]!=[INCIDENT_OLD]:
-        raise ValueError("Incident compatible package must preserve exact parent")
+    incident_upgrade_identity(api,state,policy)
     review=policy["review"]
     _validate_policy(review,review_only=True)
     if (review["base_sha"]!=INCIDENT_BASE or review["head_sha"]!=INCIDENT_HEAD
@@ -410,8 +442,7 @@ def verify_incident_recovery(api,state,active,pr,policy):
         raise ValueError("Incident review scope differs")
     for n,c in enumerate(review["issues"][0]["criteria"],1):
         checks=c["checks"]
-        expected=[{"run":INCIDENT_POST,"attempt":1,"workflow_id":INCIDENT_WORKFLOW,
-                   "job_name":name,"steps":INCIDENT_STEPS} for name in INCIDENT_JOBS] if n in INCIDENT_AUTOMATED else []
+        expected=incident_required_checks(n)
         if checks!=expected:
             raise ValueError("Incident automated evidence mapping differs")
     incident_matrix(api,state["prefix"],policy)
@@ -421,6 +452,7 @@ def verify_incident_recovery(api,state,active,pr,policy):
     incident_matrix(api,state["prefix"],policy)
     incident_premerge(api,state["prefix"],policy)
     incident_state(api,state,active)
+    incident_upgrade_identity(api,state,policy)
     incident_approval(policy)
     return merged,links
 
@@ -449,8 +481,12 @@ def _verify_integration(api, state, active, pr, policy, *, review_only=False):
                                "integration preview tree").get("sha"), "integration preview tree")
     before = preview_tree()
     branch = state["manifest"]["product_branch"]
-    merged, links = _verify_merged_destination(api, state, active, pr, policy, branch,
-                                             lambda: session.get_pr(api, state, active),review_only=review_only)
+    if review_only:
+        merged, links = _verify_merged_destination(api,state,active,pr,policy,branch,
+                                                   lambda: session.get_pr(api,state,active),review_only=True)
+    else:
+        merged, links = verify_merged_destination(api,state,active,pr,policy,branch,
+                                                   lambda: session.get_pr(api,state,active))
     actual = install.response_object(api.request("GET", prefix + "/git/commits/" + merged),
                                      "actual product merge")
     if (actual.get("sha") != merged
@@ -516,9 +552,14 @@ def _verify_merged_destination(api, state, active, pr, policy, destination, read
     links = list(dict.fromkeys(
         f"https://github.com/{policy['repository']}/actions/runs/{test['run']}/attempts/{test['attempt']}"
         for criterion in scope[0]["criteria"] for test in criterion["checks"]))
+    checked = set()
     for criterion in scope[0]["criteria"]:
         for test in criterion["checks"]:
+            identity = session.closure_digest(test)
+            if review_only and identity in checked:
+                continue
             check_test(api, prefix, policy, links, test, post_merge=True)
+            checked.add(identity)
     # A run checked earlier may have been rerun while a later mapping was
     # inspected. Recheck every unique run/attempt before returning a verdict.
     mappings = {(test["run"], test["attempt"], test["workflow_id"])
