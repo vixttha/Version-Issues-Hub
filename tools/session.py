@@ -159,6 +159,72 @@ _HISTORICAL_ARCHIVE_DIGESTS = {
     80: "81576e11242eed6a108c55af6fec584e7c1bdbecd604aecb8d23c4620b4ec5fc",
 }
 
+# Final Head acceptance was appended as archive occurrence 99. Its additional
+# metadata and mixed evidence references are accepted only for this exact,
+# immutable record. This is a read-compatibility projection, not a new writer
+# schema or a relaxation of active handoff validation.
+_FINAL_HEAD_ARCHIVE_DIGESTS = {
+    99: "8113a3744aff4d263800619b792aca139f56b84228236f0bb5a9483994ba7100",
+}
+_FINAL_HEAD_ARCHIVE_METADATA = {
+    "archive_index": 99,
+    "canonical_candidate_sha": "091ced289f90b9784cc087f24104d337cad987ff",
+    "canonical_parent_sha": "f159ade0c40350e0db88fce1216c3eb2c66e554b",
+    "canonical_tree_sha": "fc884551208c7c4274c41c02ca91210e2fade50d",
+    "closure_event_id": 37586012361,
+    "closure_event_commit": "824c13ac7a8970c887a0d31a0640c694715973cf",
+    "strict_validation": "BLOCKED",
+}
+
+
+def _final_head_evidence_kind(repo, link):
+    """Classify only the typed evidence references in the pinned final Head receipt."""
+    if not isinstance(link, str):
+        raise ValueError("Invalid final Head evidence URL")
+    try:
+        evidence_run(repo, link)
+        return "run"
+    except ValueError:
+        pass
+    prefix = r"https://github\.com/" + re.escape(repo)
+    patterns = (
+        ("commit", prefix + r"/commit/[0-9a-f]{40}"),
+        ("pull", prefix + r"/pull/107"),
+        ("review_comment", prefix + r"/pull/107#issuecomment-7269578795"),
+        ("issue", prefix + r"/issues/96"),
+    )
+    for kind, pattern in patterns:
+        if re.fullmatch(pattern, link):
+            return kind
+    raise ValueError("Unsupported final Head evidence URL")
+
+
+def _final_head_archive_projection(repo, index, record):
+    """Return the strict operational view of the one pinned final Head archive."""
+    digest = _FINAL_HEAD_ARCHIVE_DIGESTS.get(index)
+    if repo != install.SOURCE or digest is None or closure_digest(record) != digest:
+        return None
+    archived = record["handoff"]
+    expected_keys = ACTIVE_KEYS | PIN_KEYS | set(_FINAL_HEAD_ARCHIVE_METADATA)
+    if set(archived) != expected_keys:
+        raise ValueError("Invalid final Head archive metadata schema")
+    if any(archived.get(key) != value for key, value in _FINAL_HEAD_ARCHIVE_METADATA.items()):
+        raise ValueError("Invalid final Head archive metadata")
+    evidence = archived["evidence"]
+    if (not isinstance(evidence, list) or len(evidence) != 9
+            or any(not isinstance(link, str) for link in evidence)
+            or len(set(evidence)) != 9):
+        raise ValueError("Invalid final Head evidence set")
+    kinds = [_final_head_evidence_kind(repo, link) for link in evidence]
+    expected_counts = {"run": 4, "commit": 2, "pull": 1, "review_comment": 1, "issue": 1}
+    if any(kinds.count(kind) != count for kind, count in expected_counts.items()):
+        raise ValueError("Invalid final Head evidence types")
+    operational = {key: archived[key] for key in ACTIVE_KEYS | PIN_KEYS}
+    operational["evidence"] = [
+        link for link, kind in zip(evidence, kinds) if kind == "run"
+    ]
+    return operational
+
 
 def _archive_operational_handoff(repo, index, record):
     """Project only exact historical occurrences onto repository-local evidence.
@@ -168,6 +234,9 @@ def _archive_operational_handoff(repo, index, record):
     strict path. Retain local evidence for all existing stale-run safeguards.
     """
     archived = record["handoff"]
+    final_head = _final_head_archive_projection(repo, index, record)
+    if final_head is not None:
+        return final_head
     digest = _HISTORICAL_ARCHIVE_DIGESTS.get(index)
     if repo != install.SOURCE or digest is None or closure_digest(record) != digest:
         return archived
