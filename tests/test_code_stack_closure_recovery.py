@@ -278,3 +278,10 @@ class IncidentReplayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             lifecycle.code_stack_head_binding(api,old,SOURCE,OLD_TREE,files,new)
         self.assertEqual(api.writes,[])
+
+    def test_apply_requires_explicit_incident_owner_flag(self):
+        p=self.api.policy()
+        ledger,handoff=self.integrate(p)
+        with self.assertRaisesRegex(ValueError,"Explicit owner-approved incident publication"):
+            session.save(self.api,self.api.state,ledger,handoff,apply=True,policy=p,issue=1)
+        self.assertEqual(self.api.writes,[])

@@ -2499,13 +2499,24 @@ class HandoffRejected(install.ApiError):
 
 def save(api, state, ledger, handoff, apply=False, *, issue=None, operation_id=None,
          on_recovery_ticket=None, policy=None, engineering_approved=False, closure_approved=False,
-         deferral_approved=False, recovery_approved=False):
+         deferral_approved=False, recovery_approved=False, incident_approved=False):
     if operation_id is not None and (not isinstance(operation_id, str)
             or not re.fullmatch(r"[0-9a-f]{64}", operation_id)):
         raise ValueError("Invalid operation identity")
     # Freeze caller-owned publication inputs before any callback or validation.
     state, ledger, handoff, policy = copy.deepcopy((state, ledger, handoff, policy))
     check_issue_delta(state, ledger, handoff, issue)
+    incident = isinstance(policy,dict) and policy.get("outcome")=="code_stack_1_mixed_evidence_v1"
+    if incident:
+        if apply and incident_approved is not True:
+            raise ValueError("Explicit owner-approved incident publication required")
+        appended = handoff["history"][len(state["handoff"]["history"]):]
+        if (issue != 1 or handoff["active"] is not None or len(appended)!=1
+                or appended[0]["disposition"]!="integrated" or appended[0]["handoff"]["issue"]!=1
+                or not any(r["issue"]==1 and r["state"]=="integrated" for r in ledger["issues"])):
+            raise ValueError("Incident policy applies only to exact Head integration")
+    elif incident_approved:
+        raise ValueError("Incident approval cannot authorize ordinary publication")
     if ledger == state["ledger"] and handoff == state["handoff"]:
         return {"status": "unchanged", "installed_sha": state["ref"]}
     unresolved = pending_closure(state["handoff"])
@@ -3247,7 +3258,9 @@ def main():
                 else:
                     result = save(api, state, ledger, handoff, args.apply, issue=scope, policy=policy,
                                   deferral_approved=bounded_deferral and args.owner_approved,
-                                  recovery_approved=args.command == "claim" and args.owner_approved)
+                                  recovery_approved=args.command == "claim" and args.owner_approved,
+                                  **({"incident_approved":args.owner_approved} if args.command=="finish"
+                                     and isinstance(policy,dict) and policy.get("outcome")=="code_stack_1_mixed_evidence_v1" else {}))
         print(install.render(result), end="")
     except (ValueError, KeyError, TypeError, OSError, install.ApiError) as exc:
         install.cli_error(p, "VIB session stopped", exc)
