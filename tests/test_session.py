@@ -526,6 +526,145 @@ class SessionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Duplicate"):
                 session.evidence_links(repo, [local, local.upper()])
 
+    def test_final_head_archive_projects_exact_metadata_and_preserves_all_evidence(self):
+        repo = install.SOURCE
+        evidence = [
+            "https://github.com/" + repo + "/commit/091ced289f90b9784cc087f24104d337cad987ff",
+            "https://github.com/" + repo + "/pull/107",
+            "https://github.com/" + repo + "/commit/7aeff32a060e693af48fbbc385721b7b40065380",
+            "https://github.com/" + repo + "/actions/runs/46370204110/attempts/1",
+            "https://github.com/" + repo + "/actions/runs/46370204168/attempts/1",
+            "https://github.com/" + repo + "/actions/runs/46370204107/attempts/1",
+            "https://github.com/" + repo + "/pull/107#issuecomment-7269578795",
+            "https://github.com/" + repo + "/actions/runs/46354659160/attempts/2",
+            "https://github.com/" + repo + "/issues/96",
+        ]
+        active = {
+            "issue": 96, "version": "v0.0.0.43", "phase": "Head",
+            "next_action": "FINAL HEAD ACCEPTANCE RECORDED",
+            "fix_sha": "f442a1c21386c6ac1734e8eb15ad48513284fcfd",
+            "candidate_sha": "62ffdbb7f2eca48097f95a544f6488819735c52a",
+            "pull_request": 107, "evidence": evidence,
+            "integration_base_sha": "c8d14165a832ea21085338a15aa4950b16f850c9",
+            "integration_merge_sha": "7aeff32a060e693af48fbbc385721b7b40065380",
+            **session._FINAL_HEAD_ARCHIVE_METADATA,
+        }
+        record = {
+            "handoff": active, "disposition": "integrated",
+            "decision": "FINAL HEAD ACCEPTANCE fixture", "merged_sha": "7aeff32a060e693af48fbbc385721b7b40065380",
+        }
+        original = copy.deepcopy(record)
+        historical_rows = []
+        historical_ledger = []
+        for issue in [*range(1, 96), *range(97, 101)]:
+            version = f"v1.0.0.{issue}"
+            historical_rows.append({
+                "handoff": {
+                    "issue": issue, "version": version, "phase": "Head",
+                    "next_action": "Historical blocked fixture",
+                    "fix_sha": None, "candidate_sha": None,
+                    "pull_request": None, "evidence": [],
+                },
+                "disposition": "blocked", "decision": "Historical blocked fixture",
+                "merged_sha": None,
+            })
+            historical_ledger.append({
+                "issue": issue, "version": version, "state": "blocked",
+                "acceptance": ["Historical fixture"],
+            })
+        ledger = {
+            "schema_version": 1, "repository": repo,
+            "issues": historical_ledger + [{
+                "issue": 96, "version": "v0.0.0.43", "state": "integrated",
+                "acceptance": ["Bounded incident-only disposition"],
+            }],
+        }
+        handoff = {"schema_version": 1, "active": None,
+                   "history": historical_rows + [record]}
+        run_links = [evidence[i] for i in (3, 4, 5, 7)]
+        with patch.object(session, "_FINAL_HEAD_ARCHIVE_DIGESTS",
+                          {99: session.closure_digest(record)}):
+            projected = session._archive_operational_handoff(repo, 99, record)
+            self.assertEqual(set(projected), session.ACTIVE_KEYS | session.PIN_KEYS)
+            self.assertEqual(projected["evidence"], run_links)
+            self.assertEqual(session._archive_run_ids(repo, 99, record),
+                             {46370204110, 46370204168, 46370204107, 46354659160})
+            session.validate_handoff(handoff, ledger)
+        self.assertEqual(record, original)
+        self.assertEqual(record["handoff"]["evidence"], evidence)
+        self.assertEqual(len(record["handoff"]["evidence"]), 9)
+
+    def test_final_head_archive_compatibility_is_occurrence_and_digest_bound(self):
+        repo = install.SOURCE
+        evidence = [
+            "https://github.com/" + repo + "/commit/091ced289f90b9784cc087f24104d337cad987ff",
+            "https://github.com/" + repo + "/pull/107",
+            "https://github.com/" + repo + "/commit/7aeff32a060e693af48fbbc385721b7b40065380",
+            "https://github.com/" + repo + "/actions/runs/46370204110/attempts/1",
+            "https://github.com/" + repo + "/actions/runs/46370204168/attempts/1",
+            "https://github.com/" + repo + "/actions/runs/46370204107/attempts/1",
+            "https://github.com/" + repo + "/pull/107#issuecomment-7269578795",
+            "https://github.com/" + repo + "/actions/runs/46354659160/attempts/2",
+            "https://github.com/" + repo + "/issues/96",
+        ]
+        active = {
+            "issue": 96, "version": "v0.0.0.43", "phase": "Head",
+            "next_action": "FINAL HEAD ACCEPTANCE RECORDED",
+            "fix_sha": "f442a1c21386c6ac1734e8eb15ad48513284fcfd",
+            "candidate_sha": "62ffdbb7f2eca48097f95a544f6488819735c52a",
+            "pull_request": 107, "evidence": evidence,
+            "integration_base_sha": "c8d14165a832ea21085338a15aa4950b16f850c9",
+            "integration_merge_sha": "7aeff32a060e693af48fbbc385721b7b40065380",
+            **session._FINAL_HEAD_ARCHIVE_METADATA,
+        }
+        record = {
+            "handoff": active, "disposition": "integrated",
+            "decision": "FINAL HEAD ACCEPTANCE fixture", "merged_sha": "7aeff32a060e693af48fbbc385721b7b40065380",
+        }
+        ledger = {
+            "schema_version": 1, "repository": repo,
+            "issues": [{
+                "issue": 96, "version": "v0.0.0.43", "state": "integrated",
+                "acceptance": ["Bounded incident-only disposition"],
+            }],
+        }
+        with patch.object(session, "_FINAL_HEAD_ARCHIVE_DIGESTS",
+                          {99: session.closure_digest(record)}):
+            for target, index, changed in (
+                (repo, 98, record),
+                ("other/project", 99, record),
+                (repo, 99, {**record, "decision": "changed"}),
+            ):
+                projected = session._archive_operational_handoff(target, index, changed)
+                with self.subTest(target=target, index=index):
+                    with self.assertRaisesRegex(ValueError, "Invalid active handoff schema"):
+                        session.validate_active(projected, ledger)
+
+            # The compatibility projection is never available to active handoffs.
+            with self.assertRaisesRegex(ValueError, "exact repository"):
+                session.evidence_links(repo, evidence)
+
+            malformed = copy.deepcopy(record)
+            malformed["handoff"]["evidence"][0] = "https://example.com/foreign-proof"
+            with patch.object(session, "_FINAL_HEAD_ARCHIVE_DIGESTS",
+                              {99: session.closure_digest(malformed)}):
+                with self.assertRaisesRegex(ValueError, "Unsupported final Head evidence URL"):
+                    session._archive_operational_handoff(repo, 99, malformed)
+
+            duplicate = copy.deepcopy(record)
+            duplicate["handoff"]["evidence"][1] = duplicate["handoff"]["evidence"][0]
+            with patch.object(session, "_FINAL_HEAD_ARCHIVE_DIGESTS",
+                              {99: session.closure_digest(duplicate)}):
+                with self.assertRaisesRegex(ValueError, "Invalid final Head evidence set"):
+                    session._archive_operational_handoff(repo, 99, duplicate)
+
+            changed_metadata = copy.deepcopy(record)
+            changed_metadata["handoff"]["strict_validation"] = "PASSED"
+            with patch.object(session, "_FINAL_HEAD_ARCHIVE_DIGESTS",
+                              {99: session.closure_digest(changed_metadata)}):
+                with self.assertRaisesRegex(ValueError, "Invalid final Head archive metadata"):
+                    session._archive_operational_handoff(repo, 99, changed_metadata)
+
     def test_archived_success_requires_candidate_and_evidence(self):
         self.claim()
         self.advance(fix=FIX, candidate=CANDIDATE, pr=8)
