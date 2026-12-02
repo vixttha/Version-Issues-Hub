@@ -36,5 +36,12 @@
     "journal",
     "sources"
   ],
-  "viewLabels": {}
+  "viewLabels": {},
+  "workflowPhases": [
+    "Orient",
+    "Collect",
+    "Reconcile",
+    "Review",
+    "Report"
+  ]
 }
