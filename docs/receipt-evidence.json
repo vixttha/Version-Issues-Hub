@@ -1619,7 +1619,7 @@
     },
     {
       "id": "v0-0-0-43",
-      "label": "Issue #96 · historical integration integrity and legacy receipt validation (unrelated-claim debt gate superseded in corrective candidate)",
+      "label": "Issue #96 · historical integration integrity and legacy receipt validation",
       "documented_in": [
         {
           "path": "docs/v0.0.0.43.md",

@@ -93,6 +93,57 @@ class IntegrationIntegrityTests(unittest.TestCase):
         self.assertEqual(self.state, before)
         self.assertEqual(self.api.writes, [])
 
+    def test_ordinary_claim_publishes_with_ten_unrelated_obligations(self):
+        from unittest.mock import patch
+
+        for number in range(237, 247):
+            self.state["ledger"], self.state["handoff"] = session.claim(
+                self.api, self.state, number, ["original criterion"], "Prepare prior work")
+            if number == 246:
+                for inputs in (dict(fix=FIX, candidate=CANDIDATE, pr=8),
+                               dict(evidence=[RUN]), {}):
+                    self.state["ledger"], self.state["handoff"] = session.advance(
+                        self.api, self.state, "Advance", **inputs)
+                disposition = "staged"
+            else:
+                self.state["ledger"], self.state["handoff"] = session.advance(
+                    self.api, self.state, "Review", return_to_head=True)
+                disposition = "deferred"
+            self.state["ledger"], self.state["handoff"] = session.finish(
+                self.api, self.state, disposition, "Preserve prior obligation")
+
+        before = copy.deepcopy(self.state)
+        debt = session.unresolved_integration_debt(before)
+        self.assertEqual(len(debt), 10)
+        request = self.api.request
+
+        def selected_issue_only(method, path, body=None):
+            if method == "GET":
+                if "/issues/" in path:
+                    self.assertTrue(path.endswith("/issues/247"), path)
+                self.assertNotIn("/pulls/", path)
+                self.assertNotIn("/actions/runs/", path)
+            return request(method, path, body)
+
+        with patch.object(self.api, "request", side_effect=selected_issue_only):
+            plan = session.recovery_plan(self.api, self.state, 247)
+            self.assertEqual(plan["recovery_status"], "head_scope_required")
+            ledger, handoff = session.claim(self.api, self.state, 247, ["new criterion"], "New work")
+            result = session.save(self.api, self.state, ledger, handoff, apply=True, issue=247)
+
+        self.assertEqual(result["installed_sha"], NEXT)
+        self.assertEqual([method for method, _, _ in self.api.writes], ["POST", "POST", "PATCH"])
+        published = {blob["path"]: json.loads(blob["content"])
+                     for blob in self.api.writes[0][2]["tree"]}
+        self.assertEqual(published[session.LEDGER], ledger)
+        self.assertEqual(published[session.HANDOFF], handoff)
+        self.assertEqual(ledger["issues"][:-1], before["ledger"]["issues"])
+        self.assertEqual(handoff["history"], before["handoff"]["history"])
+        self.assertEqual(handoff["active"]["issue"], 247)
+        self.assertEqual(session.unresolved_integration_debt(
+            {**before, "ledger": ledger, "handoff": handoff}), debt)
+        self.assertEqual(self.state, before)
+
     def test_same_deferred_issue_can_be_recovered(self):
         self.reach_head()
         self.state["ledger"], self.state["handoff"] = session.finish(
