@@ -205,6 +205,7 @@ assert not api.writes
         self.assertEqual(set(actual), expected)
         self.assertEqual(len(actual), len(expected))
         for group in manifest["features"]:
+            self.assertTrue(1 <= len(group["label"]) <= 120, group["id"])
             for relation in ("documented_in", "changed_in", "implemented_in", "tested_by"):
                 self.assertTrue(1 <= len(group[relation]) <= 12, (group["id"], relation))
 

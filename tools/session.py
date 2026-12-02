@@ -1332,19 +1332,13 @@ def recovery_plan(api, state, requested=None):
         if terminal or info["state"] != "open":
             status = "issue_reconciliation_required"
             action = actions[status]
-    if status == "head_scope_required" and debt:
-        try:
-            if number is None:
-                raise ValueError("No exact proposed issue for deferral review")
-            require_integration_debt_clear(api, state, number)
-        except (ValueError, KeyError, TypeError, install.ApiError, OSError) as exc:
-            if isinstance(exc, install.ApiError) and exc.retry_after is not None:
-                raise
-            status = "integration_debt_reconciliation_required"
-            action = "Review outstanding production integration debt and exact bounded owner deferrals before unrelated claim."
+    # Historical obligations remain visible, but do not authorize or prohibit
+    # an unrelated claim. Relevant current-issue checks still apply.
+    if status == "head_scope_required" and debt and number is not None:
+        if any(row["issue"] == number for row in debt):
+            action = "Head reviews scoped recovery of this existing issue; preserve its version and history."
         else:
-            if any(row["issue"] == number for row in debt):
-                action = "Owner may authorize scoped recovery of this existing issue; preserve its version and history."
+            action = "Head may select and authorize this issue; unrelated integration obligations remain recorded."
     recovery_binding = None
     if status in ("head_scope_required", "integration_debt_reconciliation_required", "staged",
                   "closed_pr_rework_required") and info is not None and info["state"] == "open":
@@ -1352,16 +1346,11 @@ def recovery_plan(api, state, requested=None):
             recovery_binding = recovery_claim_binding(state, number)
         except ValueError:
             pass
-    # Preserve explicit bounded continuation and the existing active lane.
-    # A blocked or unspecified claim gets a deterministic debt-first advisory.
+    # Optional debt review is available without an issue selection. Do not
+    # query unrelated PRs/issues on the ordinary new-issue planning path.
     scheduling = None
-    if status == "integration_debt_reconciliation_required":
+    if debt and number is None and status in ("head_scope_required", "issue_selection_required"):
         scheduling = debt_first_plan(api, state, debt)
-        if scheduling["status"] == "debt_review_required":
-            status = "integration_debt_reconciliation_required"
-            action = ("Head reviews outstanding debt in oldest-archive order; "
-                      "select an existing obligation for recovery or reconciliation. "
-                      "No automatic claim or authority.")
     if scheduling is not None or recovery_binding is not None:
         # Queue issue lookups can outlast the earlier product-lineage check.
         # Refuse the entire advisory, including unsigned recovery bindings.
@@ -1595,8 +1584,11 @@ def require_product_lineage(api, state, *, allow_stale_plan=False):
 
 
 def require_integration_debt_clear(api, state, number):
-    # Same-issue recovery remains available through normal owner claim.
-    # Experimental parallel state remains frozen by its independent gate.
+    """Legacy debt-authorization review; not a Standard claim prerequisite.
+
+    Retain the historical validator for explicit old-policy interpretation.
+    New ordinary planning and publication must not consume its verdict.
+    """
     if state["handoff"]["schema_version"] != 1:
         return
     debt = unresolved_integration_debt(state)
@@ -1715,10 +1707,9 @@ def claim(api, state, number, criteria, note, *, resume_prior_line=False, parall
         raise ValueError("Another issue owns the active handoff")
     require_product_lineage(api, state,
                             allow_stale_plan=state["handoff"]["schema_version"] == 2)
-    if recovery_policy is None:
-        require_integration_debt_clear(api, state, number)
-    # Explicit recovery authorization permits only this existing issue; all
-    # other debt remains recorded and ordinary claims still use the gate.
+    # An ordinary claim preserves unrelated outstanding obligations without
+    # requiring their integration, a new deferral or a recovery exception.
+    # Explicit legacy recovery policies still bind only their named issue.
     if handoff["schema_version"] == 2:
         require_parallel_package(state)
     baseline = state["manifest"]["baseline_version"]
@@ -2616,7 +2607,8 @@ def save(api, state, ledger, handoff, apply=False, *, issue=None, operation_id=N
                     verify_initial_claim(api, state, ledger, handoff, active,
                                          recovery_policy=policy, recovery_approved=recovery_approved)
                 else:
-                    policies.extend(require_integration_debt_clear(api, state, active["issue"]) or [])
+                    # Replay the ordinary planner; do not reintroduce the
+                    # superseded cross-issue debt gate at publication.
                     verify_initial_claim(api, state, ledger, handoff, active)
         appended = handoff["history"][len(state["handoff"]["history"]):]
         before = {row["issue"]: row for row in state["ledger"]["issues"]}

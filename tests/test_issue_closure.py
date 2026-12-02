@@ -337,9 +337,13 @@ class ClosureTests(unittest.TestCase):
                 self.assertEqual(self.api.writes, before)
                 self.assertFalse(any(method == "PATCH" and "/issues/" in path
                                      for method, path, _ in self.api.writes))
-                # Clearing closure intent is not clearance of production integration debt.
-                with self.assertRaisesRegex(ValueError, "integration debt"):
-                    session.claim(self.api, final, 248, ["new"], "Next")
+                # Clearing closure intent does not discharge debt, but
+                # historical debt cannot block independent ordinary work.
+                ledger, handoff = session.claim(self.api, final, 248, ["new"], "Next")
+                self.assertEqual(handoff["history"], final["handoff"]["history"])
+                self.assertEqual(session.unresolved_integration_debt(
+                    {**final, "ledger": ledger, "handoff": handoff}),
+                    session.unresolved_integration_debt(final))
                 return
             second = session.complete_closure(self.api, pending, 247, self.policy,
                                                owner_approved=True, apply=True)
@@ -501,8 +505,11 @@ class ClosureTests(unittest.TestCase):
             self.assertIsNone(session.pending_closure(handoff))
             self.assertEqual(session.closure_records(handoff, 247)[-1]["execution_id"], "1" * 32)
             self.state.update(ledger=ledger, handoff=handoff)
-            with self.assertRaisesRegex(ValueError, "integration debt"):
-                session.claim(self.api, self.state, 248, ["new"], "Resume work")
+            ledger, handoff = session.claim(self.api, self.state, 248, ["new"], "Resume work")
+            self.assertEqual(handoff["history"], self.state["handoff"]["history"])
+            self.assertEqual(session.unresolved_integration_debt(
+                {**self.state, "ledger": ledger, "handoff": handoff}),
+                session.unresolved_integration_debt(self.state))
         self.assertFalse(self.api.writes)
 
     def test_reserved_prefix_compatibility_fails_closed(self):

@@ -67,25 +67,82 @@ class IntegrationIntegrityTests(unittest.TestCase):
         self.assertEqual(session.save(self.api, reviewed, *blocked, issue=247)["status"], "planned")
         self.assertEqual(self.api.writes, [])
 
-    def test_unbounded_deferred_work_blocks_unrelated_claim(self):
+    def test_unbounded_deferred_work_preserves_history_without_blocking_unrelated_claim(self):
         self.reach_head()
         self.state["ledger"], self.state["handoff"] = session.finish(
             self.api, self.state, "deferred", "Engineering complete, integration later")
         before = copy.deepcopy(self.state)
-        with self.assertRaisesRegex(ValueError, "(?i)integration debt"):
-            session.claim(self.api, self.state, 248, ["test second"], "New work")
+        ledger, handoff = session.claim(self.api, self.state, 248, ["test second"], "New work")
+        self.assertEqual(ledger["issues"][:-1], before["ledger"]["issues"])
+        self.assertEqual(handoff["history"], before["handoff"]["history"])
+        self.assertEqual(handoff["active"]["issue"], 248)
+        self.assertEqual(session.save(self.api, self.state, ledger, handoff, issue=248)["status"], "planned")
         self.assertEqual(self.state, before)
         self.assertEqual(self.api.writes, [])
 
-    def test_unbounded_staged_work_blocks_unrelated_claim(self):
+    def test_unbounded_staged_work_preserves_history_without_blocking_unrelated_claim(self):
         self.reach_head()
         self.state["ledger"], self.state["handoff"] = session.finish(
             self.api, self.state, "staged", "Owner stages")
         before = copy.deepcopy(self.state)
-        with self.assertRaisesRegex(ValueError, "(?i)integration debt"):
-            session.claim(self.api, self.state, 248, ["test second"], "New work")
+        ledger, handoff = session.claim(self.api, self.state, 248, ["test second"], "New work")
+        self.assertEqual(ledger["issues"][:-1], before["ledger"]["issues"])
+        self.assertEqual(handoff["history"], before["handoff"]["history"])
+        self.assertEqual(handoff["active"]["issue"], 248)
+        self.assertEqual(session.save(self.api, self.state, ledger, handoff, issue=248)["status"], "planned")
         self.assertEqual(self.state, before)
         self.assertEqual(self.api.writes, [])
+
+    def test_ordinary_claim_publishes_with_ten_unrelated_obligations(self):
+        from unittest.mock import patch
+
+        for number in range(237, 247):
+            self.state["ledger"], self.state["handoff"] = session.claim(
+                self.api, self.state, number, ["original criterion"], "Prepare prior work")
+            if number == 246:
+                for inputs in (dict(fix=FIX, candidate=CANDIDATE, pr=8),
+                               dict(evidence=[RUN]), {}):
+                    self.state["ledger"], self.state["handoff"] = session.advance(
+                        self.api, self.state, "Advance", **inputs)
+                disposition = "staged"
+            else:
+                self.state["ledger"], self.state["handoff"] = session.advance(
+                    self.api, self.state, "Review", return_to_head=True)
+                disposition = "deferred"
+            self.state["ledger"], self.state["handoff"] = session.finish(
+                self.api, self.state, disposition, "Preserve prior obligation")
+
+        before = copy.deepcopy(self.state)
+        debt = session.unresolved_integration_debt(before)
+        self.assertEqual(len(debt), 10)
+        request = self.api.request
+
+        def selected_issue_only(method, path, body=None):
+            if method == "GET":
+                if "/issues/" in path:
+                    self.assertTrue(path.endswith("/issues/247"), path)
+                self.assertNotIn("/pulls/", path)
+                self.assertNotIn("/actions/runs/", path)
+            return request(method, path, body)
+
+        with patch.object(self.api, "request", side_effect=selected_issue_only):
+            plan = session.recovery_plan(self.api, self.state, 247)
+            self.assertEqual(plan["recovery_status"], "head_scope_required")
+            ledger, handoff = session.claim(self.api, self.state, 247, ["new criterion"], "New work")
+            result = session.save(self.api, self.state, ledger, handoff, apply=True, issue=247)
+
+        self.assertEqual(result["installed_sha"], NEXT)
+        self.assertEqual([method for method, _, _ in self.api.writes], ["POST", "POST", "PATCH"])
+        published = {blob["path"]: json.loads(blob["content"])
+                     for blob in self.api.writes[0][2]["tree"]}
+        self.assertEqual(published[session.LEDGER], ledger)
+        self.assertEqual(published[session.HANDOFF], handoff)
+        self.assertEqual(ledger["issues"][:-1], before["ledger"]["issues"])
+        self.assertEqual(handoff["history"], before["handoff"]["history"])
+        self.assertEqual(handoff["active"]["issue"], 247)
+        self.assertEqual(session.unresolved_integration_debt(
+            {**before, "ledger": ledger, "handoff": handoff}), debt)
+        self.assertEqual(self.state, before)
 
     def test_same_deferred_issue_can_be_recovered(self):
         self.reach_head()
@@ -121,12 +178,15 @@ class IntegrationIntegrityTests(unittest.TestCase):
                              "planned")
 
         with patch.object(session.time, "time", return_value=expires):
+            # The old receipt is still expired for explicit legacy review,
+            # but expiry cannot block independent ordinary work.
             with self.assertRaisesRegex(ValueError, "deferral expired"):
-                session.claim(self.api, self.state, 248, ["second obligation"], "Resume second issue")
-            with self.assertRaisesRegex(ValueError, "deferral expired"):
-                session.save(self.api, self.state, *proposed, issue=248)
+                session.require_integration_debt_clear(self.api, self.state, 248)
+            self.assertEqual(session.claim(self.api, self.state, 248, ["second obligation"],
+                                           "Resume second issue"), proposed)
+            self.assertEqual(session.save(self.api, self.state, *proposed, issue=248)["status"], "planned")
             self.assertEqual(session.recovery_plan(self.api, self.state, 248)["recovery_status"],
-                             "integration_debt_reconciliation_required")
+                             "head_scope_required")
 
         self.assertEqual(self.state, before)
         self.assertEqual(self.api.writes, [])
@@ -151,8 +211,11 @@ class IntegrationIntegrityTests(unittest.TestCase):
         before = copy.deepcopy(self.state)
         with patch.object(session.time, "time", return_value=expires):
             for number in (247, 248, 249):
-                with self.assertRaises(ValueError):
-                    session.claim(self.api, self.state, number, [], "Ordinary claim")
+                ledger, handoff = session.claim(self.api, self.state, number,
+                                                ["third"] if number == 249 else [], "Ordinary claim")
+                self.assertEqual(handoff["active"]["issue"], number)
+                self.assertEqual(handoff["history"], before["handoff"]["history"])
+                self.assertEqual(session.save(self.api, self.state, ledger, handoff, issue=number)["status"], "planned")
             for number in (247, 248):
                 binding = session.recovery_claim_binding(self.state, number)
                 policy = {**binding, "approved_at": expires, "expires_at": expires + 60,
@@ -232,16 +295,23 @@ class IntegrationIntegrityTests(unittest.TestCase):
         with patch.object(session.time, "time", return_value=expires):
             for requested in (None, 249):
                 plan = session.recovery_plan(self.api, self.state, requested)
-                queue = plan["debt_first"]
-                self.assertEqual(plan["recovery_status"], "integration_debt_reconciliation_required")
+                if requested is None:
+                    queue = plan["debt_first"]
+                    self.assertIsNotNone(queue)
+                else:
+                    self.assertIsNone(plan["debt_first"])
+                    self.assertEqual(plan["recovery_status"], "head_scope_required")
+                    queue = session.debt_first_plan(self.api, self.state,
+                                                    session.unresolved_integration_debt(self.state))
                 self.assertEqual(queue["recommended_issue"], 247)
                 self.assertEqual([x["issue"] for x in queue["queue"]], [247, 248])
                 self.assertEqual(queue["queue"][0]["recovery_claim_binding"],
                                  session.recovery_claim_binding(self.state, 247))
                 self.assertTrue(plan["owner_decision_required"])
                 self.assertTrue(plan["read_only"])
-            with self.assertRaises(ValueError):
-                session.claim(self.api, self.state, 249, [], "Unrelated")
+            ledger, handoff = session.claim(self.api, self.state, 249, ["third"], "Unrelated")
+            self.assertEqual(handoff["history"], before["handoff"]["history"])
+            self.assertEqual(session.save(self.api, self.state, ledger, handoff, issue=249)["status"], "planned")
             original = self.api.request
             def closed(method, path, body=None):
                 result = original(method, path, body)
@@ -249,7 +319,7 @@ class IntegrationIntegrityTests(unittest.TestCase):
                     return {**result, "state": "closed"}
                 return result
             with patch.object(self.api, "request", side_effect=closed):
-                queue = session.recovery_plan(self.api, self.state, 249)["debt_first"]
+                queue = session.recovery_plan(self.api, self.state)["debt_first"]
                 self.assertEqual(queue["recommended_issue"], 248)
                 self.assertEqual(queue["queue"][0]["action"], "owner_reconcile_closed_issue")
                 self.assertIsNone(queue["queue"][0]["recovery_claim_binding"])
@@ -260,7 +330,7 @@ class IntegrationIntegrityTests(unittest.TestCase):
                 return result
             with patch.object(self.api, "request", side_effect=moved):
                 with self.assertRaisesRegex(ValueError, "Product state advanced"):
-                    session.recovery_plan(self.api, self.state, 249)
+                    session.recovery_plan(self.api, self.state)
             self.api.product = before["product_sha"]
             with patch.object(session, "require_product_lineage", side_effect=ValueError("stale lineage")):
                 plan = session.recovery_plan(self.api, self.state)
@@ -318,7 +388,10 @@ class IntegrationIntegrityTests(unittest.TestCase):
                                       deferral_approved=True)["status"], "planned")
         self.state.update(ledger=ledger, handoff=handoff)
         with self.assertRaisesRegex(ValueError, "(?i)integration debt"):
-            session.claim(self.api, self.state, 249, ["other"], "Wrong scope")
+            session.require_integration_debt_clear(self.api, self.state, 249)
+        other_ledger, other_handoff = session.claim(self.api, self.state, 249, ["other"], "Unrelated")
+        self.assertEqual(other_handoff["history"], handoff["history"])
+        self.assertEqual(session.save(self.api, self.state, other_ledger, other_handoff, issue=249)["status"], "planned")
         ledger, handoff = session.claim(self.api, self.state, 248, ["next"], "Approved")
         self.assertEqual(handoff["active"]["issue"], 248)
         self.assertEqual(session.save(self.api, self.state, ledger, handoff, issue=248)["status"],
@@ -336,8 +409,11 @@ class IntegrationIntegrityTests(unittest.TestCase):
                 session.DEFERRAL_DECISION + json.dumps(policy), deferral_approved=True)
         self.state["ledger"], self.state["handoff"] = session.finish(
             self.api, self.state, "staged", decision, deferral_approved=True)
+        from test_session import BASE
+        self.state["manifest"]["product_baseline_sha"] = BASE
+        self.state["product_sha"] = self.api.product
         self.api.product = NEXT
-        with self.assertRaisesRegex(ValueError, "stale"):
+        with self.assertRaisesRegex(ValueError, "lineage target advanced"):
             session.claim(self.api, self.state, 248, ["next"], "New work")
         self.api.ref = NEXT
         with self.assertRaisesRegex(ValueError, "advanced"):
@@ -349,13 +425,13 @@ class IntegrationIntegrityTests(unittest.TestCase):
         self.state["ledger"], self.state["handoff"] = session.finish(
             self.api, self.state, "deferred", "Unbounded legacy decision")
         ledger, handoff = copy.deepcopy(self.state["ledger"]), copy.deepcopy(self.state["handoff"])
-        ledger["issues"].append({"issue": 248, "version": "v1.0.6.2",
+        ledger["issues"].append({"issue": 248, "version": "v1.0.6.3",
                                  "state": "in_progress", "acceptance": ["test second"]})
-        handoff["active"] = {"issue": 248, "version": "v1.0.6.2", "phase": "Worker",
+        handoff["active"] = {"issue": 248, "version": "v1.0.6.3", "phase": "Worker",
                              "next_action": "forged", "fix_sha": None, "candidate_sha": None,
                              "pull_request": None, "evidence": []}
         for apply in (False, True):
-            with self.assertRaisesRegex(ValueError, "(?i)integration debt"):
+            with self.assertRaisesRegex(ValueError, "planned claim"):
                 session.save(self.api, self.state, ledger, handoff, apply, issue=248)
         self.assertEqual(self.api.writes, [])
 
@@ -366,7 +442,7 @@ class IntegrationIntegrityTests(unittest.TestCase):
             self.api, self.state, "deferred", "Legacy unbounded decision")
         before = copy.deepcopy(self.state)
         result = session.recovery_plan(self.api, self.state, 248)
-        self.assertEqual(result["recovery_status"], "integration_debt_reconciliation_required")
+        self.assertEqual(result["recovery_status"], "head_scope_required")
         self.assertEqual(result["integration_debt"], [
             {"issue": 247, "version": "v1.0.6.1", "state": "deferred"}])
         self.assertEqual(self.state, before)
@@ -385,7 +461,10 @@ class IntegrationIntegrityTests(unittest.TestCase):
             return result
         self.api.request = current_attempt_only
         with self.assertRaises(ValueError):
-            session.claim(self.api, self.state, 248, ["next"], "New work")
+            session.require_integration_debt_clear(self.api, self.state, 248)
+        ledger, handoff = session.claim(self.api, self.state, 248, ["next"], "New work")
+        self.assertEqual(handoff["history"], self.state["handoff"]["history"])
+        self.assertEqual(session.save(self.api, self.state, ledger, handoff, issue=248)["status"], "planned")
         self.assertEqual(self.api.writes, [])
 
     def test_blocked_rework_cannot_hide_historical_debt(self):
@@ -399,8 +478,9 @@ class IntegrationIntegrityTests(unittest.TestCase):
         self.state["ledger"], self.state["handoff"] = session.finish(
             self.api, self.state, "blocked", "Unresolved blocker")
         self.assertEqual(session.unresolved_integration_debt(self.state)[0]["issue"],247)
-        with self.assertRaisesRegex(ValueError, "(?i)integration debt"):
-            session.claim(self.api, self.state, 248, ["next"], "Unrelated")
+        ledger, handoff = session.claim(self.api, self.state, 248, ["next"], "Unrelated")
+        self.assertEqual(session.unresolved_integration_debt({**self.state, "ledger": ledger, "handoff": handoff})[0]["issue"], 247)
+        self.assertEqual(handoff["history"], self.state["handoff"]["history"])
         self.assertEqual(self.api.writes, [])
 
     def test_ledger_only_integration_cannot_erase_debt(self):
@@ -668,7 +748,10 @@ class IntegrationIntegrityTests(unittest.TestCase):
         self.state["ledger"], self.state["handoff"] = session.finish(
             self.api, self.state, "deferred", decision, deferral_approved=True)
         with self.assertRaisesRegex(ValueError, "Unbounded integration debt"):
-            session.claim(self.api, self.state, 248, ["next"], "Unrelated")
+            session.require_integration_debt_clear(self.api, self.state, 248)
+        ledger, handoff = session.claim(self.api, self.state, 248, ["next"], "Unrelated")
+        self.assertEqual(handoff["history"], self.state["handoff"]["history"])
+        self.assertEqual(session.save(self.api, self.state, ledger, handoff, issue=248)["status"], "planned")
         self.assertEqual(self.api.writes, [])
 
     def test_deferred_archive_after_integration_refused(self):
@@ -694,7 +777,7 @@ class IntegrationIntegrityTests(unittest.TestCase):
         self.reach_head()
         self.state["ledger"], self.state["handoff"] = session.finish(
             self.api, self.state, "deferred", "Legacy debt")
-        for name in ("require_product_lineage", "require_integration_debt_clear"):
+        for name in ("require_product_lineage",):
             error = install.ApiError(429, "GET", "compare", 17)
             with patch.object(session, name, side_effect=error):
                 with self.assertRaises(install.ApiError) as caught:
@@ -721,7 +804,9 @@ class IntegrationIntegrityTests(unittest.TestCase):
         expiry = json.loads(first[len(session.DEFERRAL_DECISION):])["expires_at"]
         with patch.object(session.time,"time",return_value=expiry+1):
             with self.assertRaisesRegex(ValueError,"expired"):
-                session.claim(self.api,self.state,248,["next"],"Blocked")
+                session.require_integration_debt_clear(self.api,self.state,248)
+            ordinary = session.claim(self.api,self.state,248,["next"],"Continue")
+            self.assertEqual(ordinary[1]["history"],self.state["handoff"]["history"])
             self.state["ledger"],self.state["handoff"] = session.claim(self.api,self.state,247,["test"],"Renew")
             self.state["ledger"],self.state["handoff"] = session.advance(self.api,self.state,"Head",return_to_head=True)
             second = bounded_deferral(self.state,self.api,248)
@@ -768,7 +853,9 @@ class IntegrationIntegrityTests(unittest.TestCase):
         expiry=json.loads(first[len(session.DEFERRAL_DECISION):])["expires_at"]
         with patch.object(session.time,"time",return_value=expiry+1):
             with self.assertRaisesRegex(ValueError,"expired"):
-                session.claim(self.api,self.state,248,["next"],"Blocked")
+                session.require_integration_debt_clear(self.api,self.state,248)
+            ordinary = session.claim(self.api,self.state,248,["next"],"Continue")
+            self.assertEqual(ordinary[1]["history"],self.state["handoff"]["history"])
             self.reach_head()
             second=bounded_deferral(self.state,self.api,248)
             ledger,handoff=session.finish(self.api,self.state,"deferred",second,deferral_approved=True)
