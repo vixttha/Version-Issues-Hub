@@ -107,29 +107,29 @@ All exact ordered criterion strings are retained in the copied ledger observatio
 
 | Area | Existing feature IDs | Checkpoint references | Related issues | Disposition |
 | --- | --- | --- | --- | --- |
-| Immutable acceptance criteria | FEAT-000001, FEAT-000003 | v0.0.0.34 | #70 | reconciliation_scope_not_new_requirement |
-| Historical checkpoint recovery | FEAT-000001, FEAT-000002, FEAT-000005 | v0.0.0.20, v0.0.0.21, v0.0.0.22, v0.0.0.31, v0.0.0.33, v0.0.0.35, v0.0.0.36 | #101 | reconciliation_scope_not_new_requirement |
+| Immutable acceptance criteria | FEAT-000001, FEAT-000003 | v0.0.0.1, v0.0.0.34 | #70 | reconciliation_scope_not_new_requirement |
+| Historical checkpoint recovery | FEAT-000001, FEAT-000002, FEAT-000005 | v0.0.0.1, v0.0.0.20, v0.0.0.21, v0.0.0.22, v0.0.0.31, v0.0.0.33, v0.0.0.35, v0.0.0.36 | #101 | reconciliation_scope_not_new_requirement |
 | Established-project adoption | FEAT-000001, FEAT-000008 | Unassigned | #119 | source_confirmed_gap |
 | Flexible version hierarchy | FEAT-000001 | Unassigned | #104 | source_confirmed_gap |
 | Bounded acceptance disposition | FEAT-000003, FEAT-000005, FEAT-000007 | Unassigned | #120 | source_confirmed_gap |
-| Product integration integrity | FEAT-000005, FEAT-000007 | v0.0.0.39, v0.0.0.43 | #101 | reconciliation_scope_not_new_requirement |
+| Product integration integrity | FEAT-000005, FEAT-000007 | v0.0.0.26, v0.0.0.39, v0.0.0.43 | #101 | reconciliation_scope_not_new_requirement |
 | Integration debt management | FEAT-000002, FEAT-000005 | v0.0.0.23, v0.0.0.39, v0.0.0.40, v0.0.0.43 | #40, #84, #86 | reconciliation_scope_not_new_requirement |
 | Same-agent five-phase operation | FEAT-000002, FEAT-000011 | v0.0.0.4, v0.0.0.5, v0.0.0.41, v0.0.0.43 | #53, #99 | reconciliation_scope_not_new_requirement |
 | Owner-controlled scope amendments | FEAT-000002, FEAT-000005, FEAT-000010 | v0.0.0.41, v0.0.0.43 | #101 | reconciliation_scope_not_new_requirement |
-| Owner-controlled qualification | FEAT-000003, FEAT-000007, FEAT-000011 | v0.0.0.37, v0.0.0.38, v0.0.0.43 | #37, #53, #82, #63 | reconciliation_scope_not_new_requirement |
-| Reliable issue closure | FEAT-000005, FEAT-000007 | v0.0.0.20, v0.0.0.40, v0.0.0.43 | #86, #101 | reconciliation_scope_not_new_requirement |
+| Owner-controlled qualification | FEAT-000003, FEAT-000007, FEAT-000011 | v0.0.0.6, v0.0.0.8, v0.0.0.9, v0.0.0.32, v0.0.0.37, v0.0.0.38, v0.0.0.43 | #37, #53, #82, #63 | reconciliation_scope_not_new_requirement |
+| Reliable issue closure | FEAT-000005, FEAT-000007 | v0.0.0.20, v0.0.0.26, v0.0.0.40, v0.0.0.43 | #86, #101 | reconciliation_scope_not_new_requirement |
 | Read-only recovery planning | FEAT-000002, FEAT-000009, FEAT-000013 | v0.0.0.42, v0.0.0.43 | #101 | reconciliation_scope_not_new_requirement |
 | Provider-independent onboarding | FEAT-000002, FEAT-000008 | v0.0.0.3, v0.0.0.4, v0.0.0.11 | #99, #37 | reconciliation_scope_not_new_requirement |
 | Cross-harness session continuity | FEAT-000002, FEAT-000009, FEAT-000011 | v0.0.0.4, v0.0.0.19, v0.0.0.37 | #99, #37, #53 | reconciliation_scope_not_new_requirement |
-| Installation package provenance | FEAT-000008 | v0.0.0.3, v0.0.0.10, v0.0.0.11, v0.0.0.28 | #119 | reconciliation_scope_not_new_requirement |
-| Prepared upgrades | FEAT-000008 | v0.0.0.12, v0.0.0.18 | #119 | reconciliation_scope_not_new_requirement |
+| Installation package provenance | FEAT-000008 | v0.0.0.3, v0.0.0.10, v0.0.0.11, v0.0.0.14, v0.0.0.28 | #119 | reconciliation_scope_not_new_requirement |
+| Prepared upgrades | FEAT-000008 | v0.0.0.12, v0.0.0.14, v0.0.0.18 | #119 | reconciliation_scope_not_new_requirement |
 | Interrupted operation recovery | FEAT-000008, FEAT-000009, FEAT-000012 | v0.0.0.15, v0.0.0.19, v0.0.0.24, v0.0.0.37, v0.0.0.42 | #53, #101 | reconciliation_scope_not_new_requirement |
 | GitHub transport retry handling | FEAT-000008, FEAT-000009, FEAT-000012 | v0.0.0.15, v0.0.0.17, v0.0.0.19 | #53 | reconciliation_scope_not_new_requirement |
 | Rate-limit handling | FEAT-000012, FEAT-000013 | v0.0.0.16, v0.0.0.37 | #53 | reconciliation_scope_not_new_requirement |
 | Safe diagnostic reporting | FEAT-000007, FEAT-000008, FEAT-000009 | v0.0.0.16, v0.0.0.42 | #101 | reconciliation_scope_not_new_requirement |
 | Strict JSON decoding | FEAT-000001, FEAT-000007, FEAT-000008 | v0.0.0.27, v0.0.0.29, v0.0.0.30 | #38 | reconciliation_scope_not_new_requirement |
 | Atomic publication integrity | FEAT-000002, FEAT-000008, FEAT-000010, FEAT-000012 | v0.0.0.15, v0.0.0.24, v0.0.0.28, v0.0.0.30, v0.0.0.37 | #53, #101 | reconciliation_scope_not_new_requirement |
-| Receipt selection validation | FEAT-000001, FEAT-000003, FEAT-000007 | v0.0.0.2, v0.0.0.7, v0.0.0.36 | #101 | reconciliation_scope_not_new_requirement |
+| Receipt selection validation | FEAT-000001, FEAT-000003, FEAT-000007 | v0.0.0.2, v0.0.0.6, v0.0.0.7, v0.0.0.32, v0.0.0.36 | #101 | reconciliation_scope_not_new_requirement |
 | Archived handoff validation | FEAT-000002, FEAT-000003, FEAT-000005 | v0.0.0.5, v0.0.0.35, v0.0.0.43 | #101 | reconciliation_scope_not_new_requirement |
 | Branch lifecycle interoperability | FEAT-000008 | v0.0.0.3, v0.0.0.13, v0.0.0.31, v0.0.0.43 | #108 | reconciliation_scope_not_new_requirement |
 | Exact-version visualization and evidence navigation | FEAT-000003, FEAT-000006 | v0.0.0.2, v0.0.0.7, v0.0.0.10, v0.0.0.25 | #77, #80, #46 | reconciliation_scope_not_new_requirement |

@@ -39,7 +39,8 @@ def main():
     for a in d["coverage_areas"]:
         require(bool(a["feature_ids"]) and set(a["feature_ids"]) <= ids and set(a["checkpoints"]) <= versions, "area references")
     for a in d["checkpoints"]:
-        require(set(a["coverage_areas"]) <= areas, "checkpoint area references")
+        require(bool(a["coverage_areas"]) and set(a["coverage_areas"]) <= areas, "checkpoint area references")
+        require(set(a["coverage_areas"]) == {x["key"] for x in d["coverage_areas"] if a["version"] in x["checkpoints"]}, "reciprocal checkpoint area mapping")
     require(len(d["open_issues"]) == len({r["issue"] for r in d["open_issues"]}) == 17, "issue observation")
     require(all(r["area"] in areas for r in d["open_issues"]), "issue area references")
     require({r["issue"] for r in d["open_issues"] if r["status"] == "confirmed_source_gap"} == {104,119,120}, "confirmed gap classification")

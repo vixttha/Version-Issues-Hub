@@ -555,7 +555,10 @@
       "feature_ids": [
         "FEAT-000001"
       ],
-      "coverage_areas": [],
+      "coverage_areas": [
+        "historical-recovery",
+        "immutable-criteria"
+      ],
       "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
       "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
     },
@@ -631,7 +634,10 @@
         "FEAT-000004",
         "FEAT-000007"
       ],
-      "coverage_areas": [],
+      "coverage_areas": [
+        "qualification",
+        "receipt-selection"
+      ],
       "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
       "note": "Preserve debt; no implementation/acceptance inferred from this mapping."
     },
@@ -659,7 +665,9 @@
         "FEAT-000004",
         "FEAT-000007"
       ],
-      "coverage_areas": [],
+      "coverage_areas": [
+        "qualification"
+      ],
       "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
       "note": "Preserve debt; no implementation/acceptance inferred from this mapping."
     },
@@ -671,7 +679,9 @@
       "feature_ids": [
         "FEAT-000007"
       ],
-      "coverage_areas": [],
+      "coverage_areas": [
+        "qualification"
+      ],
       "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
       "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
     },
@@ -741,7 +751,10 @@
       "feature_ids": [
         "FEAT-000008"
       ],
-      "coverage_areas": [],
+      "coverage_areas": [
+        "package-provenance",
+        "prepared-upgrades"
+      ],
       "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
       "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
     },
@@ -922,7 +935,10 @@
       "feature_ids": [
         "FEAT-000007"
       ],
-      "coverage_areas": [],
+      "coverage_areas": [
+        "closure",
+        "product-integration"
+      ],
       "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
       "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
     },
@@ -1014,7 +1030,10 @@
         "FEAT-000004",
         "FEAT-000007"
       ],
-      "coverage_areas": [],
+      "coverage_areas": [
+        "qualification",
+        "receipt-selection"
+      ],
       "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
       "note": "Preserve debt; no implementation/acceptance inferred from this mapping."
     },
@@ -1222,6 +1241,7 @@
         "FEAT-000003"
       ],
       "checkpoints": [
+        "v0.0.0.1",
         "v0.0.0.34"
       ],
       "issues": [
@@ -1238,6 +1258,7 @@
         "FEAT-000005"
       ],
       "checkpoints": [
+        "v0.0.0.1",
         "v0.0.0.20",
         "v0.0.0.21",
         "v0.0.0.22",
@@ -1298,6 +1319,7 @@
         "FEAT-000007"
       ],
       "checkpoints": [
+        "v0.0.0.26",
         "v0.0.0.39",
         "v0.0.0.43"
       ],
@@ -1371,6 +1393,10 @@
         "FEAT-000011"
       ],
       "checkpoints": [
+        "v0.0.0.6",
+        "v0.0.0.8",
+        "v0.0.0.9",
+        "v0.0.0.32",
         "v0.0.0.37",
         "v0.0.0.38",
         "v0.0.0.43"
@@ -1392,6 +1418,7 @@
       ],
       "checkpoints": [
         "v0.0.0.20",
+        "v0.0.0.26",
         "v0.0.0.40",
         "v0.0.0.43"
       ],
@@ -1466,6 +1493,7 @@
         "v0.0.0.3",
         "v0.0.0.10",
         "v0.0.0.11",
+        "v0.0.0.14",
         "v0.0.0.28"
       ],
       "issues": [
@@ -1481,6 +1509,7 @@
       ],
       "checkpoints": [
         "v0.0.0.12",
+        "v0.0.0.14",
         "v0.0.0.18"
       ],
       "issues": [
@@ -1610,7 +1639,9 @@
       ],
       "checkpoints": [
         "v0.0.0.2",
+        "v0.0.0.6",
         "v0.0.0.7",
+        "v0.0.0.32",
         "v0.0.0.36"
       ],
       "issues": [
