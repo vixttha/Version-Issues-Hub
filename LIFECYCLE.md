@@ -1,3 +1,5 @@
 # Lifecycle
 
 Install by owner-approved exact template revision on a dedicated blank branch; preserve other refs and configure target identity. Initialization is not activation or qualification. Refresh only under approved scope; history is Git commits. Stop on stale head or mixed sources. Recover from previous valid snapshot without resetting or force pushing; use a new reviewed commit. Upgrade only after source/diff review and owner approval; preserve adopter data. Retire by stopping writes and retaining history. No automatic deletion, deployment or release.
+
+For v0.0.1.1 migration, pin the existing snapshot and template. Copy the reviewed shared renderer, core and engineering utilities; retain state/current.json bytes, existing adopter identity and any profile. Create a default profile only when absent. Validate and render, compare records, then publish one non-force expected-head commit only under explicit upgrade authority. Recovery re-renders from a known prior snapshot/profile as a forward commit; do not erase current evidence. No mandatory local installation.
