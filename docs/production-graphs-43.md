@@ -1,0 +1,7 @@
+# .43 production graph synchronization — review only
+
+Exact production integration source (PR #107): 7aeff32a060e693af48fbbc385721b7b40065380.
+Exact subsequent bounded compatibility integration (PR #118; observed main): 8d9a6e0e173906ef47429991b7dd0aa10c230678.
+Canonical final Head acceptance: d15dc8df0adc4112677bf3adb36fdf7c4e90afb2. Issue #96 is integrated; strict historical validation remains blocked. The two source trees are separately pinned in tools/production-graphs-43.json. Neither snapshot is a release or a new version. All earlier development, fix, cumulative and engineering graphs are preserved byte-for-byte; the initial .43 development snapshot remains development-only.
+
+The isolated public Ubuntu generation and Ubuntu/Windows replay use the existing pinned Graphify producer (0.9.109) and native code-graph/code-verify. Receipts and graph bytes are retained only on the review branch after successful replay and exact ref check. Retrieve with --scope production, --version v0.0.0.43, --source FULL_SHA and an independently recorded --graph-sha256. Do not infer runtime behavior or historical test execution. No canonical publication, main merge, new VIB claim, product changes, release, .44 or adopter upgrade. Before publication, compare exact archive parent, actual main and canonical Head acceptance, check all earlier blobs unchanged, and obtain separate exact owner authorization. No publication is claimed here.

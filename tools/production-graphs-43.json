@@ -1,0 +1,22 @@
+[
+  {
+    "repository": "vixttha/Version-Issues-Hub",
+    "version": "v0.0.0.43",
+    "issue": 96,
+    "source": "7aeff32a060e693af48fbbc385721b7b40065380",
+    "tree": "33bcf59673c33bcd66be6e45600a66bfc22ae76b",
+    "canonical": "d15dc8df0adc4112677bf3adb36fdf7c4e90afb2",
+    "pr": 107,
+    "source_kind": "production_integration_snapshot"
+  },
+  {
+    "repository": "vixttha/Version-Issues-Hub",
+    "version": "v0.0.0.43",
+    "issue": 96,
+    "source": "8d9a6e0e173906ef47429991b7dd0aa10c230678",
+    "tree": "df038e21faf33f025bbaa07ffd5298cfd7e74630",
+    "canonical": "d15dc8df0adc4112677bf3adb36fdf7c4e90afb2",
+    "pr": 118,
+    "source_kind": "production_compatibility_snapshot"
+  }
+]
