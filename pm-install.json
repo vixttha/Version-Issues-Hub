@@ -11,7 +11,8 @@
   "bnai_reference": "6a8be841910a2b957907dd969f6ff5c6420dafd1",
   "repository": "vixttha/Version-Issues-Hub",
   "branch": "VIBS-Project-Manager",
-  "template_source": "fd86b7170920412b76ced5f17998bddbd733a9ff",
+  "template_source": "a58ae0f85cd5e57a79b6ed9ff36ec5eab9ef6641",
   "cost_target_usd": 0,
+  "authority": "read-only sources; owner-authorized own workspace only",
   "status": "initial candidate; not qualified"
 }
