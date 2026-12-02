@@ -3,7 +3,7 @@
   "project": "Version-Issues-Hub",
   "repository": "vixttha/Version-Issues-Hub",
   "observed": "2026-12-02",
-  "coverage": "Partial collection — indexed ideas only; other sources pending. No zero count is an assertion of absence.",
+  "coverage": "Partial collection — ideas and first seven features retrieved; other sources pending. Zero does not establish absence.",
   "sources": [
     {
       "title": "Provenistem ideas",
@@ -645,7 +645,277 @@
       }
     }
   ],
-  "features": [],
+  "features": [
+    {
+      "id": "FEAT-000001",
+      "title": "FEAT-000001 · Issue-version ledger",
+      "status": "planned",
+      "summary": "Record the issue-to-version binding, acceptance criteria, and current disposition.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/features/records/FEAT-000001.json",
+      "data": {
+        "schema_version": 1,
+        "id": "FEAT-000001",
+        "title": "Issue-version ledger",
+        "summary": "Record the issue-to-version binding, acceptance criteria, and current disposition.",
+        "kind": "capability",
+        "lifecycle_status": "planned",
+        "implementation_status": "planned",
+        "idea_ids": [
+          "IDEA-000001",
+          "IDEA-000005"
+        ],
+        "acceptance_criteria": [
+          "A new issue receives the next available number and repeat registration preserves its mapping.",
+          "The ledger distinguishes issue identity from suffix and orders .9, .10, and .150 numerically.",
+          "Duplicate and retired assignments are recorded without reusing an identifier."
+        ],
+        "testing": {
+          "status": "planned"
+        },
+        "evidence": [
+          {
+            "kind": "other",
+            "claim": "Draft design and acceptance criteria only.",
+            "source_sha": "a7e4528740b6a72d16a58b53eefa53f521051950",
+            "source_path": "docs/v0.0.0.1.md",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/pull/2"
+          }
+        ],
+        "release_membership": "NOT_ASSERTED"
+      }
+    },
+    {
+      "id": "FEAT-000002",
+      "title": "FEAT-000002 · VIB handoff and batch review",
+      "status": "planned",
+      "summary": "Carry issue versions through one active worker and recover state from GitHub. Historical solo scope; prospective parallel work is separately tracked in FEAT-000011. The same five-stage workflow remains.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/features/records/FEAT-000002.json",
+      "data": {
+        "schema_version": 1,
+        "id": "FEAT-000002",
+        "title": "VIB handoff and batch review",
+        "summary": "Carry issue versions through one active worker and recover state from GitHub. Historical solo scope; prospective parallel work is separately tracked in FEAT-000011. The same five-stage workflow remains.",
+        "kind": "workflow",
+        "lifecycle_status": "planned",
+        "implementation_status": "planned",
+        "idea_ids": [
+          "IDEA-000001",
+          "IDEA-000002",
+          "IDEA-000003"
+        ],
+        "acceptance_criteria": [
+          "A new session finds the active issue version, authorization, latest evidence and next action.",
+          "A single PR can carry multiple issue versions with separate results."
+        ],
+        "testing": {
+          "status": "planned"
+        },
+        "evidence": [
+          {
+            "kind": "other",
+            "claim": "Draft design and acceptance criteria only.",
+            "source_sha": "a7e4528740b6a72d16a58b53eefa53f521051950",
+            "source_path": "docs/v0.0.0.1.md",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/pull/2"
+          }
+        ],
+        "release_membership": "NOT_ASSERTED"
+      }
+    },
+    {
+      "id": "FEAT-000003",
+      "title": "FEAT-000003 · Revision-bound public CI evidence",
+      "status": "planned",
+      "summary": "Record acceptance results from standard GitHub-hosted public runners against the exact tested checkout.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/features/records/FEAT-000003.json",
+      "data": {
+        "schema_version": 1,
+        "id": "FEAT-000003",
+        "title": "Revision-bound public CI evidence",
+        "summary": "Record acceptance results from standard GitHub-hosted public runners against the exact tested checkout.",
+        "kind": "integration",
+        "lifecycle_status": "planned",
+        "implementation_status": "planned",
+        "idea_ids": [
+          "IDEA-000003",
+          "IDEA-000005"
+        ],
+        "acceptance_criteria": [
+          "The record identifies the test, checked-out SHA, result, run and attempt.",
+          "A newer candidate requires applicable fresh evidence while earlier attempts remain traceable."
+        ],
+        "testing": {
+          "status": "planned"
+        },
+        "evidence": [
+          {
+            "kind": "other",
+            "claim": "Draft design and acceptance criteria only.",
+            "source_sha": "a7e4528740b6a72d16a58b53eefa53f521051950",
+            "source_path": "docs/v0.0.0.1.md",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/pull/2"
+          }
+        ],
+        "release_membership": "NOT_ASSERTED"
+      }
+    },
+    {
+      "id": "FEAT-000004",
+      "title": "FEAT-000004 · GitHub required-check pilot",
+      "status": "proposed",
+      "summary": "Demonstrate merge behavior using a disposable target and its actual ruleset. Optional hard enforcement only; not a Standard adoption or release gate. Future proposal linked to parked IDEA-000004. Live qualification is deferred pending a later owner decision.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/features/records/FEAT-000004.json",
+      "data": {
+        "schema_version": 1,
+        "id": "FEAT-000004",
+        "title": "GitHub required-check pilot",
+        "summary": "Demonstrate merge behavior using a disposable target and its actual ruleset. Optional hard enforcement only; not a Standard adoption or release gate. Future proposal linked to parked IDEA-000004. Live qualification is deferred pending a later owner decision.",
+        "kind": "integration",
+        "lifecycle_status": "proposed",
+        "implementation_status": "not_planned",
+        "idea_ids": [
+          "IDEA-000003",
+          "IDEA-000004"
+        ],
+        "acceptance_criteria": [
+          "A correctly evidenced batched PR is eligible to merge.",
+          "GitHub blocks missing, duplicate, stale, or skipped required evidence in the defined controls."
+        ],
+        "testing": {
+          "status": "untested"
+        },
+        "evidence": [
+          {
+            "kind": "other",
+            "claim": "Draft design and acceptance criteria only.",
+            "source_sha": "a7e4528740b6a72d16a58b53eefa53f521051950",
+            "source_path": "docs/v0.0.0.1.md",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/pull/2"
+          }
+        ],
+        "release_membership": "NOT_ASSERTED"
+      }
+    },
+    {
+      "id": "FEAT-000005",
+      "title": "FEAT-000005 · Owner-controlled integration and release record",
+      "status": "planned",
+      "summary": "Record the owner's integration and publication decisions with the corresponding revision and published version when applicable.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/features/records/FEAT-000005.json",
+      "data": {
+        "schema_version": 1,
+        "id": "FEAT-000005",
+        "title": "Owner-controlled integration and release record",
+        "summary": "Record the owner's integration and publication decisions with the corresponding revision and published version when applicable.",
+        "kind": "workflow",
+        "lifecycle_status": "planned",
+        "implementation_status": "planned",
+        "idea_ids": [
+          "IDEA-000002",
+          "IDEA-000005"
+        ],
+        "acceptance_criteria": [
+          "The record distinguishes verification, integration and publication.",
+          "A public-ready release references an explicit owner decision and an exact revision."
+        ],
+        "testing": {
+          "status": "planned"
+        },
+        "evidence": [
+          {
+            "kind": "other",
+            "claim": "Draft design and acceptance criteria only.",
+            "source_sha": "a7e4528740b6a72d16a58b53eefa53f521051950",
+            "source_path": "docs/v0.0.0.1.md",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/pull/2"
+          }
+        ],
+        "release_membership": "NOT_ASSERTED"
+      }
+    },
+    {
+      "id": "FEAT-000006",
+      "title": "FEAT-000006 · Read-only Provenistem and Graphify navigation",
+      "status": "planned",
+      "summary": "Provide a browsable Ideas and Features catalog and a graph linked to the design checkpoint. Optional navigation only; VIB must operate with Provenistem and Graphify absent.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/features/records/FEAT-000006.json",
+      "data": {
+        "schema_version": 1,
+        "id": "FEAT-000006",
+        "title": "Read-only Provenistem and Graphify navigation",
+        "summary": "Provide a browsable Ideas and Features catalog and a graph linked to the design checkpoint. Optional navigation only; VIB must operate with Provenistem and Graphify absent.",
+        "kind": "integration",
+        "lifecycle_status": "planned",
+        "implementation_status": "planned",
+        "idea_ids": [
+          "IDEA-000001",
+          "IDEA-000003",
+          "IDEA-000006"
+        ],
+        "acceptance_criteria": [
+          "Every planned feature links to existing idea IDs and its design evidence.",
+          "A pinned graph receipt identifies the source and the planning scope without asserting delivery."
+        ],
+        "testing": {
+          "status": "planned"
+        },
+        "evidence": [
+          {
+            "kind": "other",
+            "claim": "Draft design and acceptance criteria only.",
+            "source_sha": "a7e4528740b6a72d16a58b53eefa53f521051950",
+            "source_path": "docs/v0.0.0.1.md",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/pull/2"
+          }
+        ],
+        "release_membership": "NOT_ASSERTED"
+      }
+    },
+    {
+      "id": "FEAT-000007",
+      "title": "FEAT-000007 · Standard advisory validation",
+      "status": "implemented",
+      "summary": "Review exact PR and run metadata without mandatory enforcement.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/features/records/FEAT-000007.json",
+      "data": {
+        "schema_version": 1,
+        "id": "FEAT-000007",
+        "title": "Standard advisory validation",
+        "summary": "Review exact PR and run metadata without mandatory enforcement.",
+        "kind": "capability",
+        "lifecycle_status": "implemented",
+        "implementation_status": "implemented",
+        "idea_ids": [
+          "IDEA-000003",
+          "IDEA-000005"
+        ],
+        "acceptance_criteria": [
+          "Reject stale and mismatched run evidence.",
+          "Return review_required, never integration authority."
+        ],
+        "testing": {
+          "status": "in_progress"
+        },
+        "evidence": [
+          {
+            "kind": "implementation",
+            "claim": "Implemented in unreleased VIB candidate; owner integration and full acceptance not asserted.",
+            "source_sha": "4fc9ac47462101b941ea2f78fc939d42a9de0032",
+            "source_path": "tools/standard.py",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/pull/2"
+          },
+          {
+            "kind": "other",
+            "claim": "Candidate verification run exists; scope of full feature acceptance remains open.",
+            "source_sha": "4fc9ac47462101b941ea2f78fc939d42a9de0032",
+            "source_path": ".github/workflows/verify-checkpoint.yml",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/actions/runs/45357923198/attempts/1"
+          }
+        ],
+        "release_membership": "NOT_ASSERTED"
+      }
+    }
+  ],
   "graphs": [],
   "findings": [],
   "history": [],
