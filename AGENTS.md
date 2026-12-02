@@ -5,3 +5,6 @@ Activate only on explicit owner intent. Read pm-install.json, WORKFLOW.md, GATE.
 ## Project management routine
 
 Use the current branch snapshot, management tasks and journal to answer progress questions and prioritize VIB work. Refresh only changed sources and preserve prior snapshots. Keep management classifications advisory and separate from native states. Do not turn every project-management request into dashboard product development. Maintain current.json and dashboard.html together; preserve all historical references, provenance, uncertainty and the last valid snapshot. Ordinary authorized dashboard maintenance may proceed within this branch only; report genuine source conflicts or blockers rather than inventing evidence. No hosted deployment, new infrastructure or source mutation is implied.
+
+## v0.0.1.1 customization
+Use the validated dashboard-profile.json separately from project facts. Users can preview, import and export layout preferences in the HTML; persist them only in this authorized workspace. The shared renderer is pinned by pm-install.json. Do not turn routine management into dashboard development or modify VIB engineering.

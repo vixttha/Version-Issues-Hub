@@ -1,0 +1,25 @@
+name: Project Manager ordinary qualification
+on:
+  push:
+    branches: [Project-Manager-Template, VIBS-Project-Manager]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dashboard:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/build.cjs --check
+      - run: node --test tests/regression.test.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install chromium
+      - run: node tests/browser.cjs

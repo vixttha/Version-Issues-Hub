@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "product": "Project Manager",
-  "version": "v0.0.1",
+  "version": "v0.0.1.1",
   "mode": "adopter",
   "layers": [
     1,
@@ -11,9 +11,11 @@
   "bnai_reference": "6a8be841910a2b957907dd969f6ff5c6420dafd1",
   "repository": "vixttha/Version-Issues-Hub",
   "branch": "VIBS-Project-Manager",
-  "template_source": "a58ae0f85cd5e57a79b6ed9ff36ec5eab9ef6641",
+  "template_source": "7f9797ab69c7f6418723fe794e56f7c00aa17b1c",
   "cost_target_usd": 0,
   "authority": "read-only sources; owner-authorized own workspace only",
-  "status": "adopter-local dashboard candidate",
-  "local_dashboard_revision": "PM-DASH-02"
+  "status": "adopter-local corrective candidate",
+  "local_dashboard_revision": "PM-STAB-011",
+  "renderer_revision": "PM-STAB-011",
+  "profile_schema": 1
 }

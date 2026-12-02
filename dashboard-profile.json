@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "title": "VIBS Project Manager",
+  "subtitle": "",
+  "theme": "dark",
+  "accent": "blue",
+  "density": "comfortable",
+  "defaultView": "Overview",
+  "visibleViews": [
+    "Overview",
+    "Current work",
+    "Owner decisions",
+    "Workflow",
+    "Work packages",
+    "Version roadmap",
+    "GitHub issues",
+    "PRs & branches",
+    "Ideas",
+    "Features",
+    "Feature traceability",
+    "Architecture explorer",
+    "Graph archives",
+    "Bug tracker",
+    "Conflict explorer",
+    "Dependency map",
+    "Root causes & recovery",
+    "Regression center",
+    "Acceptance matrix",
+    "Historical debt"
+  ],
+  "homeSections": [
+    "metrics",
+    "objective",
+    "actions",
+    "board",
+    "journal",
+    "sources"
+  ],
+  "viewLabels": {},
+  "workflowPhases": [
+    "Head",
+    "Worker",
+    "Validate",
+    "Internal Auditor",
+    "Head return"
+  ]
+}
