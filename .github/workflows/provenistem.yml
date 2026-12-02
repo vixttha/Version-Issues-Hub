@@ -1,7 +1,7 @@
 name: Provenistem catalog
 on:
   push:
-    branches: [Provenistem]
+    branches: [Provenistem, review/provenistem-043-catalog-recovery]
   pull_request:
     branches: [Provenistem]
 permissions:
@@ -38,7 +38,9 @@ jobs:
           python -m unittest discover -s tests -v
       - name: Verify the populated project catalog
         working-directory: catalog
-        run: python tools/library.py check
+        run: |
+          python tools/library.py check
+          python reconciliation/verify.py
       - name: Verify that the catalog checkout stayed clean
         working-directory: catalog
         shell: bash

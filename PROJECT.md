@@ -1,5 +1,15 @@
 # Version-Issues-Hub Ideas and Features
 
+## Current catalog — .43 reconciliation candidate
+
+Start with [the current-state reconciliation](reconciliation/README.md) and [machine-readable catalog](reconciliation/catalog.json). Candidate inventory: 20 ideas (including eight exact recovered research records), 14 historical feature records, 43 assigned checkpoints and 144 immutable criteria. Current feature interpretation is in the reconciliation, not inferred from historic lifecycle fields. The candidate is review-only, not owner acceptance. Package remains v0.0.2. No VIB authority or source changes.
+
+## Historical project navigation (retained verbatim below)
+
+The following material is the earlier navigation, retained for provenance. Counts, moving branches, candidate statuses and release observations below are historical, not live status.
+
+# Version-Issues-Hub Ideas and Features
+
 Permanent project-local Provenistem workspace, package v0.0.2. This is an adopter library, not the VIB implementation, issue-version ledger, or package authority.
 
 ## Existing catalog

@@ -1,6 +1,6 @@
 # Provenistem — v0.0.2
  
-This installation tracks Version-Issues-Hub. Start with the [project catalog](PROJECT.md), [Ideas](ideas/INDEX.md), and [Features](features/INDEX.md). The upstream package guide follows below.
+This installation tracks Version-Issues-Hub. Start with the [current VIB reconciliation](reconciliation/README.md) and [project catalog](PROJECT.md), [Ideas](ideas/INDEX.md), and [Features](features/INDEX.md). The upstream package guide follows below.
 
 **Product:** Provenistem · **Versioning:** independent · **Mode:** portable, standalone and optionally host-integrated. Governance-Branch can offer a separately authorized optional adapter without becoming dependent on Provenistem; Provenistem does not require Governance. This branch documents a future neutral package contract and does not republish the historical v0.0.2 release.
 
@@ -15,7 +15,7 @@ Provenistem contains exactly two portable record libraries:
 
 A human can use the files directly in GitHub. An LLM can read and suggest edits by following [the agent guide](LIBRARY-AGENT-GUIDE.md). No plugin, Governance installation, cloud service, runner, Python, or local environment is required to *use the records*.
 
-**Starts empty.** `ideas/records/` and `features/records/` intentionally contain no real adopter records. Documents in `templates/` are synthetic examples only, never canonical project data.
+**Upstream blank starter only (not this populated VIB installation).** `ideas/records/` and `features/records/` intentionally contain no real adopter records. Documents in `templates/` are synthetic examples only, never canonical project data.
 
 ## Quick use (GitHub website only)
 

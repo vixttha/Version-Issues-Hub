@@ -1,0 +1,48 @@
+"""Read-only checks of the VIB adopter reconciliation snapshot, not product qualification."""
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+def load(path):
+    return json.loads((ROOT / path).read_bytes())
+def blob(path):
+    raw = (ROOT / path).read_bytes()
+    return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+def main():
+    d = load("reconciliation/catalog.json")
+    ledger = load("reconciliation/ledger-observed.json")
+    require(blob("reconciliation/ledger-observed.json") == d["pins"]["ledger_blob"], "ledger bytes")
+    ids = {p.stem for kind in ("ideas", "features") for p in (ROOT / kind / "records").glob("*.json")}
+    expected = {f"IDEA-{i:06d}" for i in range(1, 21)} | {f"FEAT-{i:06d}" for i in range(1, 15)}
+    require(ids == expected, "record inventory")
+    preserved = d["preserved_records"] + d["recovered_records"]
+    require(len(preserved) == 34 and len({r["path"] for r in preserved}) == 34, "preservation inventory")
+    for r in preserved:
+        require(blob(r["path"]) == r["sha"], "changed record: " + r["path"])
+    require({r["id"] for r in d["ideas"]} == {i for i in ids if i.startswith("IDEA-")} and len(d["ideas"]) == 20, "idea coverage")
+    require({r["id"] for r in d["features"]} == {i for i in ids if i.startswith("FEAT-")} and len(d["features"]) == 14, "feature coverage")
+    require(all(r["verified"] is False for r in d["features"]), "unsupported verification promotion")
+    rows = ledger["issues"]
+    require(len(rows) == 43 and sum(len(r["acceptance"]) for r in rows) == 144, "checkpoint or criterion count")
+    require(sum(r["state"] == "integrated" for r in rows) == 33 and sum(r["state"] == "deferred" for r in rows) == 10, "dispositions")
+    require(len(d["checkpoints"]) == len(rows), "checkpoint mapping count")
+    for a,b in zip(d["checkpoints"], rows):
+        require((a["issue"],a["version"],a["disposition"],a["criteria_count"]) == (b["issue"],b["version"],b["state"],len(b["acceptance"])), "checkpoint identity")
+        require(bool(a["feature_ids"]) and all(i in ids and i.startswith("FEAT-") for i in a["feature_ids"]), "checkpoint feature mapping")
+    areas = {r["key"] for r in d["coverage_areas"]}
+    versions = {r["version"] for r in rows}
+    require(len(areas) == len(d["coverage_areas"]) == 26, "coverage areas")
+    for a in d["coverage_areas"]:
+        require(bool(a["feature_ids"]) and set(a["feature_ids"]) <= ids and set(a["checkpoints"]) <= versions, "area references")
+    for a in d["checkpoints"]:
+        require(set(a["coverage_areas"]) <= areas, "checkpoint area references")
+    require(len(d["open_issues"]) == len({r["issue"] for r in d["open_issues"]}) == 17, "issue observation")
+    require(all(r["area"] in areas for r in d["open_issues"]), "issue area references")
+    require({r["issue"] for r in d["open_issues"] if r["status"] == "confirmed_source_gap"} == {104,119,120}, "confirmed gap classification")
+    print("Reconciliation: 34 preserved record blobs, 43 assignments, 144 criteria, 26 areas, 17 issue observations")
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,1806 @@
+{
+  "schema": 1,
+  "scope": "non-authoritative adopter catalog reconciliation; review candidate",
+  "observed_on": "2026-12-02",
+  "pins": {
+    "catalog": "b090c1107f4f228f318ad3a2bb240d4f3da5a91e",
+    "product_main": "8d9a6e0e173906ef47429991b7dd0aa10c230678",
+    "canonical_vib": "d15dc8df0adc4112677bf3adb36fdf7c4e90afb2",
+    "installed_package_source": "c8d14165a832ea21085338a15aa4950b16f850c9",
+    "research_pr_81": "d4e5b8e926e8da5a1111814bcdd22eca4e8c1cc4",
+    "provenistem_package": "v0.0.2",
+    "ledger_blob": "639050839eceb27127b53c7d72d5f6836203b6b4"
+  },
+  "preserved_records": [
+    {
+      "path": "features/records/FEAT-000001.json",
+      "sha": "dec40a2a9e8f8ebafc667020e089c5af8d07ed39"
+    },
+    {
+      "path": "features/records/FEAT-000002.json",
+      "sha": "838a4f68402d048dc7e2942b2f9a1e0b97db9f62"
+    },
+    {
+      "path": "features/records/FEAT-000003.json",
+      "sha": "ed28c7876d7ab1f070b89b662d0146eb31122ac2"
+    },
+    {
+      "path": "features/records/FEAT-000004.json",
+      "sha": "8437981f9c478354c83bbf74fe61e864490740f9"
+    },
+    {
+      "path": "features/records/FEAT-000005.json",
+      "sha": "09f81eff2e97d8499f7d83746edf0ad6ebe7f874"
+    },
+    {
+      "path": "features/records/FEAT-000006.json",
+      "sha": "4df6950d14f35a7a437032fc58b30ab0d23dd4a4"
+    },
+    {
+      "path": "features/records/FEAT-000007.json",
+      "sha": "fba5b4381476ad3b9c6bc654dbf315b883840b98"
+    },
+    {
+      "path": "features/records/FEAT-000008.json",
+      "sha": "3ea72290ccb23d212179958bd1407b53479d7041"
+    },
+    {
+      "path": "features/records/FEAT-000009.json",
+      "sha": "f3a33d02877e2c6039e9f55940b314f75b75077b"
+    },
+    {
+      "path": "features/records/FEAT-000010.json",
+      "sha": "5e5c7f9b2f19af1f25bd3981f97aa16ba0d3404d"
+    },
+    {
+      "path": "features/records/FEAT-000011.json",
+      "sha": "9b52c1edaaa45e3a8ea37291fd3cbc0f961f2c53"
+    },
+    {
+      "path": "features/records/FEAT-000012.json",
+      "sha": "456231d106be09643d86606526a85895cd04dc10"
+    },
+    {
+      "path": "features/records/FEAT-000013.json",
+      "sha": "617bae8bad86bdc1171608681c242efe468515c8"
+    },
+    {
+      "path": "features/records/FEAT-000014.json",
+      "sha": "2c0f634359de3df8eb266c6e36c8ebc482adbc5c"
+    },
+    {
+      "path": "ideas/records/IDEA-000001.json",
+      "sha": "8922109fa0dbed8f2fc088fa5ec0bbabb83162a8"
+    },
+    {
+      "path": "ideas/records/IDEA-000002.json",
+      "sha": "e1339a9e828719c539e6c2c4015faa159189084f"
+    },
+    {
+      "path": "ideas/records/IDEA-000003.json",
+      "sha": "e45ecd6388ede1e4fb8442cca0f706fac5db0f94"
+    },
+    {
+      "path": "ideas/records/IDEA-000004.json",
+      "sha": "bdcc83182ccb7a9aed35ac96033119d5a7fea5a8"
+    },
+    {
+      "path": "ideas/records/IDEA-000005.json",
+      "sha": "4d29ca1fe934b1094930c9879abdb32e836052dd"
+    },
+    {
+      "path": "ideas/records/IDEA-000006.json",
+      "sha": "af596c365c9351a915bc60e6ebcc00918ef43b81"
+    },
+    {
+      "path": "ideas/records/IDEA-000007.json",
+      "sha": "fbb9392326265b5ba6b1088f43fb1e6a6ca5bb34"
+    },
+    {
+      "path": "ideas/records/IDEA-000008.json",
+      "sha": "7b3560a0d9a29b0baa3322fefcbd57de6162c26b"
+    },
+    {
+      "path": "ideas/records/IDEA-000009.json",
+      "sha": "cad7838ff710e69e8d9019188328060ed613ca2e"
+    },
+    {
+      "path": "ideas/records/IDEA-000010.json",
+      "sha": "362f9847a9bf2f2a9cd1074e39afbb70c9871730"
+    },
+    {
+      "path": "ideas/records/IDEA-000011.json",
+      "sha": "88445a02062dc639b07ac0fe80e0d60308fe02f2"
+    },
+    {
+      "path": "ideas/records/IDEA-000020.json",
+      "sha": "6d6a5d056f900723fb6403861a0fb0b55e68276c"
+    }
+  ],
+  "recovered_records": [
+    {
+      "path": "ideas/records/IDEA-000012.json",
+      "sha": "86e165374727a82353bafe8393854878722ec881"
+    },
+    {
+      "path": "ideas/records/IDEA-000013.json",
+      "sha": "a9009ce248dd7602134b78aa1a8a9c24b165843d"
+    },
+    {
+      "path": "ideas/records/IDEA-000014.json",
+      "sha": "09c0dbf7e3d12e90cfd6f6d134f1d1355c908c7f"
+    },
+    {
+      "path": "ideas/records/IDEA-000015.json",
+      "sha": "6e131688af6a6d60b0eacfe11c95515df2736b1a"
+    },
+    {
+      "path": "ideas/records/IDEA-000016.json",
+      "sha": "76b7fda9eda0673fb47b5931032dd3673675adb2"
+    },
+    {
+      "path": "ideas/records/IDEA-000017.json",
+      "sha": "172d4ef07f3ac6ee6e79eee659a5f73969050036"
+    },
+    {
+      "path": "ideas/records/IDEA-000018.json",
+      "sha": "6fb3e187cb76e8ae54a3cc16d506c6ae959cd26b"
+    },
+    {
+      "path": "ideas/records/IDEA-000019.json",
+      "sha": "ec706cd444b7ae688c3fa81957ce1df1e6d88739"
+    }
+  ],
+  "ideas": [
+    {
+      "id": "IDEA-000001",
+      "disposition": "Preserve stable identity; fixed-depth grammar and established-history seeding remain gaps.",
+      "issues": [
+        1,
+        104,
+        119
+      ]
+    },
+    {
+      "id": "IDEA-000002",
+      "disposition": "Current same-agent five sequential phases; one active lane is the operating boundary, parallel research held.",
+      "issues": [
+        9,
+        53,
+        96,
+        99
+      ]
+    },
+    {
+      "id": "IDEA-000003",
+      "disposition": "Keep original run, attempt, checkout, criterion and policy identity; graph/test definitions are not execution.",
+      "issues": [
+        1,
+        7,
+        96,
+        120
+      ]
+    },
+    {
+      "id": "IDEA-000004",
+      "disposition": "Park optional hard enforcement; Standard must remain independent of App or ruleset.",
+      "issues": [
+        12,
+        14,
+        34
+      ]
+    },
+    {
+      "id": "IDEA-000005",
+      "disposition": "Separate engineering completion, production integration and release; brand hold is not automatic integration debt waiver.",
+      "issues": [
+        40,
+        84,
+        96
+      ]
+    },
+    {
+      "id": "IDEA-000006",
+      "disposition": "Optional source-linked evidence navigation; no Provenistem or Graphify dependency.",
+      "issues": [
+        9,
+        77,
+        80
+      ]
+    },
+    {
+      "id": "IDEA-000007",
+      "disposition": "Independent-host campaigns held under owner qualification law; ordinary regression allowed.",
+      "issues": [
+        37,
+        53,
+        82
+      ]
+    },
+    {
+      "id": "IDEA-000008",
+      "disposition": "Preserve research direction and experimental evidence; no mandatory parallel work or advanced qualification.",
+      "issues": [
+        53,
+        82,
+        96
+      ]
+    },
+    {
+      "id": "IDEA-000009",
+      "disposition": "Dedicated installation branch owns state, designated product branch owns delivery; no workspace merge.",
+      "issues": [
+        9,
+        96,
+        108
+      ]
+    },
+    {
+      "id": "IDEA-000010",
+      "disposition": "Reuse only unchanged applicable evidence; current policy and affected scope revalidation remain mandatory.",
+      "issues": [
+        53,
+        94,
+        96
+      ]
+    },
+    {
+      "id": "IDEA-000011",
+      "disposition": "Research only; public free hosted policy remains authoritative.",
+      "issues": [
+        9,
+        53,
+        37
+      ]
+    },
+    {
+      "id": "IDEA-000012",
+      "disposition": "Recovered research; lawful provenance and notices; no implementation or legal clearance inferred.",
+      "issues": [
+        40,
+        45
+      ]
+    },
+    {
+      "id": "IDEA-000013",
+      "disposition": "Recovered research; inspect uncertain operations before retry, no automatic reassignment.",
+      "issues": [
+        53,
+        94,
+        96
+      ]
+    },
+    {
+      "id": "IDEA-000014",
+      "disposition": "Recovered research; immutable reads may be reused, mutable refs require fresh checks; no scale campaign.",
+      "issues": [
+        53,
+        82
+      ]
+    },
+    {
+      "id": "IDEA-000015",
+      "disposition": "Recovered research; fail closed on missing authority, stale state and forged proof; advisory is not enforcement.",
+      "issues": [
+        96,
+        101,
+        120
+      ]
+    },
+    {
+      "id": "IDEA-000016",
+      "disposition": "Recovered research; extend existing read-only recovery rather than duplicate engine.",
+      "issues": [
+        94,
+        96,
+        101
+      ]
+    },
+    {
+      "id": "IDEA-000017",
+      "disposition": "Recovered research; build on lifecycle fixtures, no real adopter migration or advanced campaign.",
+      "issues": [
+        25,
+        26,
+        82,
+        119
+      ]
+    },
+    {
+      "id": "IDEA-000018",
+      "disposition": "Recovered research; one provider-neutral bootstrap; do not require another agent or host.",
+      "issues": [
+        37,
+        99,
+        96
+      ]
+    },
+    {
+      "id": "IDEA-000019",
+      "disposition": "Recovered research; deterministic bounded regression, no test-order or isolation guarantees without evidence.",
+      "issues": [
+        53,
+        82,
+        101
+      ]
+    },
+    {
+      "id": "IDEA-000020",
+      "disposition": "Interim brand frozen; commercial clearance and public rollout separately held.",
+      "issues": [
+        40,
+        44,
+        45,
+        46
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "FEAT-000001",
+      "observed_status": "implemented_scope_with_open_gaps",
+      "disposition": "Stable ledger and immutable criteria exist; fixed arity and established-project allocation remain open.",
+      "source_paths": [
+        "tools/checkpoint.py",
+        "tests/test_checkpoint.py"
+      ],
+      "issues": [
+        1,
+        70,
+        104,
+        119
+      ],
+      "verified": false
+    },
+    {
+      "id": "FEAT-000002",
+      "observed_status": "implemented_scope_not_fully_requalified",
+      "disposition": "Sequential handoffs and batching exist; mandatory same-agent workflow and historical deferred obligations remain separate.",
+      "source_paths": [
+        "tools/session.py",
+        "install/branch/WORKFLOW.md"
+      ],
+      "issues": [
+        11,
+        42,
+        96,
+        99
+      ],
+      "verified": false
+    },
+    {
+      "id": "FEAT-000003",
+      "observed_status": "implemented_scope_not_fully_requalified",
+      "disposition": "Exact-checkout evidence and Standard validation exist; distinguish routine proof, incident evidence, and strict historical BLOCKED.",
+      "source_paths": [
+        "tools/standard.py",
+        "tests/test_post_merge.py"
+      ],
+      "issues": [
+        7,
+        22,
+        96,
+        120
+      ],
+      "verified": false
+    },
+    {
+      "id": "FEAT-000004",
+      "observed_status": "optional_held",
+      "disposition": "Preserve historical pilot; enforcement disabled and no Standard prerequisite.",
+      "source_paths": [
+        "tools/gate.py",
+        "install/branch/GATE.md"
+      ],
+      "issues": [
+        12,
+        14,
+        34
+      ],
+      "verified": false
+    },
+    {
+      "id": "FEAT-000005",
+      "observed_status": "implemented_scope_with_open_gaps",
+      "disposition": "Owner-controlled product integration is implemented in .43; release remains held and bounded criterion disposition missing.",
+      "source_paths": [
+        "tools/session.py",
+        "docs/v0.0.0.43.md"
+      ],
+      "issues": [
+        40,
+        84,
+        86,
+        96,
+        120
+      ],
+      "verified": false
+    },
+    {
+      "id": "FEAT-000006",
+      "observed_status": "optional_implemented_scope",
+      "disposition": "Catalog and graph evidence navigation exist on separate branches; no mandatory integration or exhaustive coverage claim.",
+      "source_paths": [
+        "tools/graphify_evidence.py"
+      ],
+      "issues": [
+        9,
+        77,
+        80
+      ],
+      "verified": false
+    },
+    {
+      "id": "FEAT-000007",
+      "observed_status": "implemented_scope_with_open_gaps",
+      "disposition": "Advisory validation present; every criterion exact mapping; #120 gap remains.",
+      "source_paths": [
+        "tools/standard.py",
+        "tests/test_standard.py"
+      ],
+      "issues": [
+        22,
+        96,
+        120
+      ],
+      "verified": false
+    },
+    {
+      "id": "FEAT-000008",
+      "observed_status": "implemented_scope_with_open_gaps",
+      "disposition": "Install, prepared upgrade and lifecycle recovery exist; established-history import not supported.",
+      "source_paths": [
+        "tools/install.py",
+        "tools/lifecycle.py"
+      ],
+      "issues": [
+        9,
+        25,
+        35,
+        119
+      ],
+      "verified": false
+    },
+    {
+      "id": "FEAT-000009",
+      "observed_status": "implemented_scope_not_fully_requalified",
+      "disposition": "Snapshot reload and stale guard present; does not certify concurrent agents.",
+      "source_paths": [
+        "tools/acceptance_snapshot.py",
+        "tests/test_acceptance_snapshot.py"
+      ],
+      "issues": [
+        36,
+        51
+      ],
+      "verified": false
+    },
+    {
+      "id": "FEAT-000010",
+      "observed_status": "mixed_historical_scope",
+      "disposition": "Isolation code and regression definitions exist; .37 experimental scope deferred; no broad integration claim.",
+      "source_paths": [
+        "tools/session.py",
+        "tests/test_issue_isolation.py"
+      ],
+      "issues": [
+        53,
+        96
+      ],
+      "verified": false
+    },
+    {
+      "id": "FEAT-000011",
+      "observed_status": "experimental_held",
+      "disposition": "Historical parallel candidate and test definitions preserved; no live multi-agent activation.",
+      "source_paths": [
+        "tests/test_parallel_handoff.py",
+        "docs/v0.0.0.37.md"
+      ],
+      "issues": [
+        53,
+        82,
+        96
+      ],
+      "verified": false
+    },
+    {
+      "id": "FEAT-000012",
+      "observed_status": "experimental_held",
+      "disposition": "Bounded contention and transaction test definitions exist; do not infer live recovery qualification.",
+      "source_paths": [
+        "tests/test_contention_recovery.py",
+        "tests/test_transaction_confirmation.py"
+      ],
+      "issues": [
+        53,
+        82
+      ],
+      "verified": false
+    },
+    {
+      "id": "FEAT-000013",
+      "observed_status": "implemented_advisory_scope",
+      "disposition": "Read-only recovery evidence reuse is documented; affected or uncertain scope still needs fresh evidence.",
+      "source_paths": [
+        "install/branch/WORKFLOW.md",
+        "tests/test_recovery_plan.py"
+      ],
+      "issues": [
+        94,
+        96
+      ],
+      "verified": false
+    },
+    {
+      "id": "FEAT-000014",
+      "observed_status": "research_only",
+      "disposition": "No private execution profile approved; public hosted Standard policy stays in force.",
+      "source_paths": [
+        "install/branch/STANDARD.md"
+      ],
+      "issues": [
+        37,
+        53
+      ],
+      "verified": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "issue": 1,
+      "version": "v0.0.0.1",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000001"
+      ],
+      "coverage_areas": [],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 7,
+      "version": "v0.0.0.2",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000003"
+      ],
+      "coverage_areas": [
+        "receipt-selection",
+        "evidence-navigation"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 9,
+      "version": "v0.0.0.3",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000008"
+      ],
+      "coverage_areas": [
+        "onboarding",
+        "package-provenance",
+        "branch-lifecycle"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 10,
+      "version": "v0.0.0.4",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000002"
+      ],
+      "coverage_areas": [
+        "same-agent",
+        "onboarding",
+        "harness-continuity"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 11,
+      "version": "v0.0.0.5",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000002",
+        "FEAT-000005"
+      ],
+      "coverage_areas": [
+        "same-agent",
+        "archived-handoff"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 12,
+      "version": "v0.0.0.6",
+      "disposition": "deferred",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000004",
+        "FEAT-000007"
+      ],
+      "coverage_areas": [],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Preserve debt; no implementation/acceptance inferred from this mapping."
+    },
+    {
+      "issue": 13,
+      "version": "v0.0.0.7",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000003"
+      ],
+      "coverage_areas": [
+        "receipt-selection",
+        "evidence-navigation"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 14,
+      "version": "v0.0.0.8",
+      "disposition": "deferred",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000004",
+        "FEAT-000007"
+      ],
+      "coverage_areas": [],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Preserve debt; no implementation/acceptance inferred from this mapping."
+    },
+    {
+      "issue": 22,
+      "version": "v0.0.0.9",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000007"
+      ],
+      "coverage_areas": [],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 23,
+      "version": "v0.0.0.10",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000008"
+      ],
+      "coverage_areas": [
+        "package-provenance",
+        "evidence-navigation"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 24,
+      "version": "v0.0.0.11",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000008"
+      ],
+      "coverage_areas": [
+        "onboarding",
+        "package-provenance"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 25,
+      "version": "v0.0.0.12",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000008"
+      ],
+      "coverage_areas": [
+        "prepared-upgrades"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 26,
+      "version": "v0.0.0.13",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000008"
+      ],
+      "coverage_areas": [
+        "branch-lifecycle"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 29,
+      "version": "v0.0.0.14",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000008"
+      ],
+      "coverage_areas": [],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 30,
+      "version": "v0.0.0.15",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000008",
+        "FEAT-000009"
+      ],
+      "coverage_areas": [
+        "interrupted-recovery",
+        "transport-retry",
+        "atomic-publication"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 31,
+      "version": "v0.0.0.16",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000008",
+        "FEAT-000009"
+      ],
+      "coverage_areas": [
+        "rate-limit",
+        "diagnostics"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 33,
+      "version": "v0.0.0.17",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000008",
+        "FEAT-000009"
+      ],
+      "coverage_areas": [
+        "transport-retry"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 35,
+      "version": "v0.0.0.18",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000008"
+      ],
+      "coverage_areas": [
+        "prepared-upgrades"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 36,
+      "version": "v0.0.0.19",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000009"
+      ],
+      "coverage_areas": [
+        "harness-continuity",
+        "interrupted-recovery",
+        "transport-retry"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 41,
+      "version": "v0.0.0.20",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000005",
+        "FEAT-000007"
+      ],
+      "coverage_areas": [
+        "historical-recovery",
+        "closure"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 42,
+      "version": "v0.0.0.21",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000002"
+      ],
+      "coverage_areas": [
+        "historical-recovery"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 43,
+      "version": "v0.0.0.22",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000001",
+        "FEAT-000002"
+      ],
+      "coverage_areas": [
+        "historical-recovery"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 40,
+      "version": "v0.0.0.23",
+      "disposition": "deferred",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000005"
+      ],
+      "coverage_areas": [
+        "integration-debt"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Preserve debt; no implementation/acceptance inferred from this mapping."
+    },
+    {
+      "issue": 39,
+      "version": "v0.0.0.24",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000008",
+        "FEAT-000009",
+        "FEAT-000012"
+      ],
+      "coverage_areas": [
+        "interrupted-recovery",
+        "atomic-publication"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 51,
+      "version": "v0.0.0.25",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000008",
+        "FEAT-000009"
+      ],
+      "coverage_areas": [
+        "evidence-navigation"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 56,
+      "version": "v0.0.0.26",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000007"
+      ],
+      "coverage_areas": [],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 57,
+      "version": "v0.0.0.27",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000007"
+      ],
+      "coverage_areas": [
+        "strict-json"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 54,
+      "version": "v0.0.0.28",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000008"
+      ],
+      "coverage_areas": [
+        "package-provenance",
+        "atomic-publication"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 61,
+      "version": "v0.0.0.29",
+      "disposition": "integrated",
+      "criteria_count": 2,
+      "feature_ids": [
+        "FEAT-000001",
+        "FEAT-000007",
+        "FEAT-000008"
+      ],
+      "coverage_areas": [
+        "strict-json"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 60,
+      "version": "v0.0.0.30",
+      "disposition": "integrated",
+      "criteria_count": 2,
+      "feature_ids": [
+        "FEAT-000001",
+        "FEAT-000007",
+        "FEAT-000008"
+      ],
+      "coverage_areas": [
+        "strict-json",
+        "atomic-publication"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 65,
+      "version": "v0.0.0.31",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000001",
+        "FEAT-000002",
+        "FEAT-000008"
+      ],
+      "coverage_areas": [
+        "historical-recovery",
+        "branch-lifecycle"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 34,
+      "version": "v0.0.0.32",
+      "disposition": "deferred",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000004",
+        "FEAT-000007"
+      ],
+      "coverage_areas": [],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Preserve debt; no implementation/acceptance inferred from this mapping."
+    },
+    {
+      "issue": 68,
+      "version": "v0.0.0.33",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000002"
+      ],
+      "coverage_areas": [
+        "historical-recovery"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 70,
+      "version": "v0.0.0.34",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000001",
+        "FEAT-000003"
+      ],
+      "coverage_areas": [
+        "immutable-criteria"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 71,
+      "version": "v0.0.0.35",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000002",
+        "FEAT-000003"
+      ],
+      "coverage_areas": [
+        "historical-recovery",
+        "archived-handoff"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 72,
+      "version": "v0.0.0.36",
+      "disposition": "integrated",
+      "criteria_count": 3,
+      "feature_ids": [
+        "FEAT-000003",
+        "FEAT-000007"
+      ],
+      "coverage_areas": [
+        "historical-recovery",
+        "receipt-selection"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    },
+    {
+      "issue": 53,
+      "version": "v0.0.0.37",
+      "disposition": "deferred",
+      "criteria_count": 6,
+      "feature_ids": [
+        "FEAT-000010",
+        "FEAT-000011",
+        "FEAT-000012",
+        "FEAT-000013"
+      ],
+      "coverage_areas": [
+        "qualification",
+        "harness-continuity",
+        "interrupted-recovery",
+        "rate-limit",
+        "atomic-publication"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Preserve debt; no implementation/acceptance inferred from this mapping."
+    },
+    {
+      "issue": 82,
+      "version": "v0.0.0.38",
+      "disposition": "deferred",
+      "criteria_count": 4,
+      "feature_ids": [
+        "FEAT-000003",
+        "FEAT-000007",
+        "FEAT-000011"
+      ],
+      "coverage_areas": [
+        "qualification"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Preserve debt; no implementation/acceptance inferred from this mapping."
+    },
+    {
+      "issue": 84,
+      "version": "v0.0.0.39",
+      "disposition": "deferred",
+      "criteria_count": 4,
+      "feature_ids": [
+        "FEAT-000005",
+        "FEAT-000007"
+      ],
+      "coverage_areas": [
+        "product-integration",
+        "integration-debt"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Preserve debt; no implementation/acceptance inferred from this mapping."
+    },
+    {
+      "issue": 86,
+      "version": "v0.0.0.40",
+      "disposition": "deferred",
+      "criteria_count": 4,
+      "feature_ids": [
+        "FEAT-000005",
+        "FEAT-000007"
+      ],
+      "coverage_areas": [
+        "integration-debt",
+        "closure"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Preserve debt; no implementation/acceptance inferred from this mapping."
+    },
+    {
+      "issue": 92,
+      "version": "v0.0.0.41",
+      "disposition": "deferred",
+      "criteria_count": 4,
+      "feature_ids": [
+        "FEAT-000002",
+        "FEAT-000005",
+        "FEAT-000010"
+      ],
+      "coverage_areas": [
+        "same-agent",
+        "scope-amendment"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Preserve debt; no implementation/acceptance inferred from this mapping."
+    },
+    {
+      "issue": 94,
+      "version": "v0.0.0.42",
+      "disposition": "deferred",
+      "criteria_count": 4,
+      "feature_ids": [
+        "FEAT-000002",
+        "FEAT-000009",
+        "FEAT-000013"
+      ],
+      "coverage_areas": [
+        "recovery-plan",
+        "interrupted-recovery",
+        "diagnostics"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Preserve debt; no implementation/acceptance inferred from this mapping."
+    },
+    {
+      "issue": 96,
+      "version": "v0.0.0.43",
+      "disposition": "integrated",
+      "criteria_count": 12,
+      "feature_ids": [
+        "FEAT-000001",
+        "FEAT-000002",
+        "FEAT-000003",
+        "FEAT-000005",
+        "FEAT-000007",
+        "FEAT-000008",
+        "FEAT-000010",
+        "FEAT-000013"
+      ],
+      "coverage_areas": [
+        "product-integration",
+        "integration-debt",
+        "same-agent",
+        "scope-amendment",
+        "qualification",
+        "closure",
+        "recovery-plan",
+        "archived-handoff",
+        "branch-lifecycle"
+      ],
+      "source": "https://github.com/vixttha/Version-Issues-Hub/blob/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2/ledger/issue-versions.json",
+      "note": "Canonical integrated disposition at pinned source; not fresh criterion-level verification."
+    }
+  ],
+  "coverage_areas": [
+    {
+      "key": "immutable-criteria",
+      "title": "Immutable acceptance criteria",
+      "feature_ids": [
+        "FEAT-000001",
+        "FEAT-000003"
+      ],
+      "checkpoints": [
+        "v0.0.0.34"
+      ],
+      "issues": [
+        70
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "historical-recovery",
+      "title": "Historical checkpoint recovery",
+      "feature_ids": [
+        "FEAT-000001",
+        "FEAT-000002",
+        "FEAT-000005"
+      ],
+      "checkpoints": [
+        "v0.0.0.20",
+        "v0.0.0.21",
+        "v0.0.0.22",
+        "v0.0.0.31",
+        "v0.0.0.33",
+        "v0.0.0.35",
+        "v0.0.0.36"
+      ],
+      "issues": [
+        101
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "established-adoption",
+      "title": "Established-project adoption",
+      "feature_ids": [
+        "FEAT-000001",
+        "FEAT-000008"
+      ],
+      "checkpoints": [],
+      "issues": [
+        119
+      ],
+      "disposition": "source_confirmed_gap"
+    },
+    {
+      "key": "version-hierarchy",
+      "title": "Flexible version hierarchy",
+      "feature_ids": [
+        "FEAT-000001"
+      ],
+      "checkpoints": [],
+      "issues": [
+        104
+      ],
+      "disposition": "source_confirmed_gap"
+    },
+    {
+      "key": "acceptance-disposition",
+      "title": "Bounded acceptance disposition",
+      "feature_ids": [
+        "FEAT-000003",
+        "FEAT-000005",
+        "FEAT-000007"
+      ],
+      "checkpoints": [],
+      "issues": [
+        120
+      ],
+      "disposition": "source_confirmed_gap"
+    },
+    {
+      "key": "product-integration",
+      "title": "Product integration integrity",
+      "feature_ids": [
+        "FEAT-000005",
+        "FEAT-000007"
+      ],
+      "checkpoints": [
+        "v0.0.0.39",
+        "v0.0.0.43"
+      ],
+      "issues": [
+        101
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "integration-debt",
+      "title": "Integration debt management",
+      "feature_ids": [
+        "FEAT-000002",
+        "FEAT-000005"
+      ],
+      "checkpoints": [
+        "v0.0.0.23",
+        "v0.0.0.39",
+        "v0.0.0.40",
+        "v0.0.0.43"
+      ],
+      "issues": [
+        40,
+        84,
+        86
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "same-agent",
+      "title": "Same-agent five-phase operation",
+      "feature_ids": [
+        "FEAT-000002",
+        "FEAT-000011"
+      ],
+      "checkpoints": [
+        "v0.0.0.4",
+        "v0.0.0.5",
+        "v0.0.0.41",
+        "v0.0.0.43"
+      ],
+      "issues": [
+        53,
+        99
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "scope-amendment",
+      "title": "Owner-controlled scope amendments",
+      "feature_ids": [
+        "FEAT-000002",
+        "FEAT-000005",
+        "FEAT-000010"
+      ],
+      "checkpoints": [
+        "v0.0.0.41",
+        "v0.0.0.43"
+      ],
+      "issues": [
+        101
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "qualification",
+      "title": "Owner-controlled qualification",
+      "feature_ids": [
+        "FEAT-000003",
+        "FEAT-000007",
+        "FEAT-000011"
+      ],
+      "checkpoints": [
+        "v0.0.0.37",
+        "v0.0.0.38",
+        "v0.0.0.43"
+      ],
+      "issues": [
+        37,
+        53,
+        82,
+        63
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "closure",
+      "title": "Reliable issue closure",
+      "feature_ids": [
+        "FEAT-000005",
+        "FEAT-000007"
+      ],
+      "checkpoints": [
+        "v0.0.0.20",
+        "v0.0.0.40",
+        "v0.0.0.43"
+      ],
+      "issues": [
+        86,
+        101
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "recovery-plan",
+      "title": "Read-only recovery planning",
+      "feature_ids": [
+        "FEAT-000002",
+        "FEAT-000009",
+        "FEAT-000013"
+      ],
+      "checkpoints": [
+        "v0.0.0.42",
+        "v0.0.0.43"
+      ],
+      "issues": [
+        101
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "onboarding",
+      "title": "Provider-independent onboarding",
+      "feature_ids": [
+        "FEAT-000002",
+        "FEAT-000008"
+      ],
+      "checkpoints": [
+        "v0.0.0.3",
+        "v0.0.0.4",
+        "v0.0.0.11"
+      ],
+      "issues": [
+        99,
+        37
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "harness-continuity",
+      "title": "Cross-harness session continuity",
+      "feature_ids": [
+        "FEAT-000002",
+        "FEAT-000009",
+        "FEAT-000011"
+      ],
+      "checkpoints": [
+        "v0.0.0.4",
+        "v0.0.0.19",
+        "v0.0.0.37"
+      ],
+      "issues": [
+        99,
+        37,
+        53
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "package-provenance",
+      "title": "Installation package provenance",
+      "feature_ids": [
+        "FEAT-000008"
+      ],
+      "checkpoints": [
+        "v0.0.0.3",
+        "v0.0.0.10",
+        "v0.0.0.11",
+        "v0.0.0.28"
+      ],
+      "issues": [
+        119
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "prepared-upgrades",
+      "title": "Prepared upgrades",
+      "feature_ids": [
+        "FEAT-000008"
+      ],
+      "checkpoints": [
+        "v0.0.0.12",
+        "v0.0.0.18"
+      ],
+      "issues": [
+        119
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "interrupted-recovery",
+      "title": "Interrupted operation recovery",
+      "feature_ids": [
+        "FEAT-000008",
+        "FEAT-000009",
+        "FEAT-000012"
+      ],
+      "checkpoints": [
+        "v0.0.0.15",
+        "v0.0.0.19",
+        "v0.0.0.24",
+        "v0.0.0.37",
+        "v0.0.0.42"
+      ],
+      "issues": [
+        53,
+        101
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "transport-retry",
+      "title": "GitHub transport retry handling",
+      "feature_ids": [
+        "FEAT-000008",
+        "FEAT-000009",
+        "FEAT-000012"
+      ],
+      "checkpoints": [
+        "v0.0.0.15",
+        "v0.0.0.17",
+        "v0.0.0.19"
+      ],
+      "issues": [
+        53
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "rate-limit",
+      "title": "Rate-limit handling",
+      "feature_ids": [
+        "FEAT-000012",
+        "FEAT-000013"
+      ],
+      "checkpoints": [
+        "v0.0.0.16",
+        "v0.0.0.37"
+      ],
+      "issues": [
+        53
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "diagnostics",
+      "title": "Safe diagnostic reporting",
+      "feature_ids": [
+        "FEAT-000007",
+        "FEAT-000008",
+        "FEAT-000009"
+      ],
+      "checkpoints": [
+        "v0.0.0.16",
+        "v0.0.0.42"
+      ],
+      "issues": [
+        101
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "strict-json",
+      "title": "Strict JSON decoding",
+      "feature_ids": [
+        "FEAT-000001",
+        "FEAT-000007",
+        "FEAT-000008"
+      ],
+      "checkpoints": [
+        "v0.0.0.27",
+        "v0.0.0.29",
+        "v0.0.0.30"
+      ],
+      "issues": [
+        38
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "atomic-publication",
+      "title": "Atomic publication integrity",
+      "feature_ids": [
+        "FEAT-000002",
+        "FEAT-000008",
+        "FEAT-000010",
+        "FEAT-000012"
+      ],
+      "checkpoints": [
+        "v0.0.0.15",
+        "v0.0.0.24",
+        "v0.0.0.28",
+        "v0.0.0.30",
+        "v0.0.0.37"
+      ],
+      "issues": [
+        53,
+        101
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "receipt-selection",
+      "title": "Receipt selection validation",
+      "feature_ids": [
+        "FEAT-000001",
+        "FEAT-000003",
+        "FEAT-000007"
+      ],
+      "checkpoints": [
+        "v0.0.0.2",
+        "v0.0.0.7",
+        "v0.0.0.36"
+      ],
+      "issues": [
+        101
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "archived-handoff",
+      "title": "Archived handoff validation",
+      "feature_ids": [
+        "FEAT-000002",
+        "FEAT-000003",
+        "FEAT-000005"
+      ],
+      "checkpoints": [
+        "v0.0.0.5",
+        "v0.0.0.35",
+        "v0.0.0.43"
+      ],
+      "issues": [
+        101
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "branch-lifecycle",
+      "title": "Branch lifecycle interoperability",
+      "feature_ids": [
+        "FEAT-000008"
+      ],
+      "checkpoints": [
+        "v0.0.0.3",
+        "v0.0.0.13",
+        "v0.0.0.31",
+        "v0.0.0.43"
+      ],
+      "issues": [
+        108
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    },
+    {
+      "key": "evidence-navigation",
+      "title": "Exact-version visualization and evidence navigation",
+      "feature_ids": [
+        "FEAT-000003",
+        "FEAT-000006"
+      ],
+      "checkpoints": [
+        "v0.0.0.2",
+        "v0.0.0.7",
+        "v0.0.0.10",
+        "v0.0.0.25"
+      ],
+      "issues": [
+        77,
+        80,
+        46
+      ],
+      "disposition": "reconciliation_scope_not_new_requirement"
+    }
+  ],
+  "open_issues": [
+    {
+      "issue": 120,
+      "area": "acceptance-disposition",
+      "status": "confirmed_source_gap",
+      "note": "Bounded disposition must preserve every criterion and unresolved obligation; no bypass.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/120"
+    },
+    {
+      "issue": 119,
+      "area": "established-adoption",
+      "status": "confirmed_source_gap",
+      "note": "Preserve established history without invented VIB receipts or renumbering.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/119"
+    },
+    {
+      "issue": 108,
+      "area": "branch-lifecycle",
+      "status": "proposal",
+      "note": "Coordinate ownership and archives; no automatic branch changes.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/108"
+    },
+    {
+      "issue": 104,
+      "area": "version-hierarchy",
+      "status": "confirmed_source_gap",
+      "note": "Exact parsed parent semantics; preserve old version identities.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/104"
+    },
+    {
+      "issue": 101,
+      "area": "product-integration",
+      "status": "incident_reaudit",
+      "note": "Original incident is historical; compare six root causes to corrected main and installed source before declaring residual defects.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/101"
+    },
+    {
+      "issue": 99,
+      "area": "harness-continuity",
+      "status": "proposal",
+      "note": "Provider-neutral same-agent onboarding, no mandatory multi-agent roles.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/99"
+    },
+    {
+      "issue": 86,
+      "area": "closure",
+      "status": "deferred_checkpoint",
+      "note": "Retain .40 debt; current code presence is not acceptance.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/86"
+    },
+    {
+      "issue": 84,
+      "area": "product-integration",
+      "status": "deferred_checkpoint",
+      "note": "Retain .39 debt; engineering and production dispositions separate.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/84"
+    },
+    {
+      "issue": 82,
+      "area": "qualification",
+      "status": "deferred_checkpoint",
+      "note": "Retain .38 debt and obey present qualification law.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/82"
+    },
+    {
+      "issue": 63,
+      "area": "qualification",
+      "status": "held_research",
+      "note": "No advanced tri-runtime campaign without owner authorization.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/63"
+    },
+    {
+      "issue": 53,
+      "area": "same-agent",
+      "status": "held_experiment",
+      "note": "Preserve .37 experimental results and unfulfilled obligations.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/53"
+    },
+    {
+      "issue": 46,
+      "area": "evidence-navigation",
+      "status": "documentation",
+      "note": "Preserve discovery marker and exact current source before homepage publication.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/46"
+    },
+    {
+      "issue": 45,
+      "area": "integration-debt",
+      "status": "release_hold",
+      "note": "Commercial name clearance separate from engineering integration.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/45"
+    },
+    {
+      "issue": 44,
+      "area": "evidence-navigation",
+      "status": "documentation",
+      "note": "Reconcile exact visual evidence; do not infer regression from transient decode alone.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/44"
+    },
+    {
+      "issue": 40,
+      "area": "integration-debt",
+      "status": "deferred_checkpoint",
+      "note": "Preserve .23 brand/release hold; no automatic publication.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/40"
+    },
+    {
+      "issue": 38,
+      "area": "strict-json",
+      "status": "conditional_gap",
+      "note": "Decimal literal risk applies if numeric schemas supported; no confirmed current validated decimal field.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/38"
+    },
+    {
+      "issue": 37,
+      "area": "qualification",
+      "status": "held_research",
+      "note": "No independent host campaigns until explicitly resumed.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/37"
+    }
+  ],
+  "limitations": [
+    "No new product requirements or feature IDs authorized.",
+    "No fresh executable VIB qualification or claim of bug-free operation.",
+    "Canonical ledger and exact installed source remain authoritative; current product main contains later bounded reader/closure repairs.",
+    "GitHub open issue search returned 17 matching issues; the issues collection returned only open PRs during this pass. Treat the list as search observation, not a guaranteed complete live issue state.",
+    "Original record lifecycle and evidence retained; current-state overlay is a review observation, not new owner acceptance.",
+    "Provenistem upgrade is a separate reviewed operation; package remains v0.0.2."
+  ]
+}
