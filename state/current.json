@@ -3,7 +3,7 @@
   "project": "Version-Issues-Hub",
   "repository": "vixttha/Version-Issues-Hub",
   "observed": "2026-12-02",
-  "coverage": "Partial collection — ideas and first seven features retrieved; other sources pending. Zero does not establish absence.",
+  "coverage": "Partial collection — 12 indexed ideas and 14 indexed features retrieved; other sources pending. Zero does not establish absence.",
   "sources": [
     {
       "title": "Provenistem ideas",
@@ -13,6 +13,15 @@
       "data": {
         "ref": "b090c1107f4f228f318ad3a2bb240d4f3da5a91e",
         "count": 12
+      }
+    },
+    {
+      "title": "Provenistem features",
+      "status": "All 14 previously indexed records retrieved; directory enumeration not performed",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/features/INDEX.md",
+      "data": {
+        "ref": "b090c1107f4f228f318ad3a2bb240d4f3da5a91e",
+        "count": 14
       }
     }
   ],
@@ -910,6 +919,311 @@
             "source_sha": "4fc9ac47462101b941ea2f78fc939d42a9de0032",
             "source_path": ".github/workflows/verify-checkpoint.yml",
             "receipt": "https://github.com/vixttha/Version-Issues-Hub/actions/runs/45357923198/attempts/1"
+          }
+        ],
+        "release_membership": "NOT_ASSERTED"
+      }
+    },
+    {
+      "id": "FEAT-000008",
+      "title": "FEAT-000008 · Owner-controlled installation lifecycle",
+      "status": "implemented",
+      "summary": "Prepare and verify upgrades and archives while preserving project-local state.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/features/records/FEAT-000008.json",
+      "data": {
+        "schema_version": 1,
+        "id": "FEAT-000008",
+        "title": "Owner-controlled installation lifecycle",
+        "summary": "Prepare and verify upgrades and archives while preserving project-local state.",
+        "kind": "capability",
+        "lifecycle_status": "implemented",
+        "implementation_status": "implemented",
+        "idea_ids": [
+          "IDEA-000002",
+          "IDEA-000005"
+        ],
+        "acceptance_criteria": [
+          "Preserve adopter files and reject stale state.",
+          "Archive without automatic deletion; corrected fresh same-repository CLI apply is recorded; independent host and owner acceptance remain pending."
+        ],
+        "testing": {
+          "status": "in_progress"
+        },
+        "evidence": [
+          {
+            "kind": "implementation",
+            "claim": "Implemented in unreleased VIB candidate; owner integration and full acceptance not asserted.",
+            "source_sha": "4fc9ac47462101b941ea2f78fc939d42a9de0032",
+            "source_path": "tools/lifecycle.py",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/pull/2"
+          },
+          {
+            "kind": "other",
+            "claim": "Candidate verification run exists; scope of full feature acceptance remains open.",
+            "source_sha": "4fc9ac47462101b941ea2f78fc939d42a9de0032",
+            "source_path": ".github/workflows/verify-checkpoint.yml",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/actions/runs/45357923198/attempts/1"
+          },
+          {
+            "kind": "other",
+            "claim": "Standard contract context; #37 records corrected fresh same-repository CLI apply. No broad private qualification.",
+            "source_sha": "7ae6626e44d01d29b11968da28e6debd816f8c06",
+            "source_path": "install/branch/STANDARD.md",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/issues/37"
+          }
+        ],
+        "release_membership": "NOT_ASSERTED"
+      }
+    },
+    {
+      "id": "FEAT-000009",
+      "title": "FEAT-000009 · Concurrent adopter snapshot recovery",
+      "status": "implemented",
+      "summary": "Reload the full observed snapshot after a genuine ref advance; refuse stale state.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/features/records/FEAT-000009.json",
+      "data": {
+        "schema_version": 1,
+        "id": "FEAT-000009",
+        "title": "Concurrent adopter snapshot recovery",
+        "summary": "Reload the full observed snapshot after a genuine ref advance; refuse stale state.",
+        "kind": "capability",
+        "lifecycle_status": "implemented",
+        "implementation_status": "implemented",
+        "idea_ids": [
+          "IDEA-000002",
+          "IDEA-000006"
+        ],
+        "acceptance_criteria": [
+          "Recover one revision across separate processes.",
+          "Reject stale and competing work; independent LLM evaluation remains pending."
+        ],
+        "testing": {
+          "status": "in_progress"
+        },
+        "evidence": [
+          {
+            "kind": "implementation",
+            "claim": "Implemented in unreleased VIB candidate; owner integration and full acceptance not asserted.",
+            "source_sha": "4fc9ac47462101b941ea2f78fc939d42a9de0032",
+            "source_path": "tools/acceptance_snapshot.py",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/pull/2"
+          },
+          {
+            "kind": "other",
+            "claim": "Candidate verification run exists; scope of full feature acceptance remains open.",
+            "source_sha": "4fc9ac47462101b941ea2f78fc939d42a9de0032",
+            "source_path": ".github/workflows/verify-checkpoint.yml",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/actions/runs/45357923198/attempts/1"
+          }
+        ],
+        "release_membership": "NOT_ASSERTED"
+      }
+    },
+    {
+      "id": "FEAT-000010",
+      "title": "FEAT-000010 · Issue-scoped evidence and transaction isolation",
+      "status": "in_progress",
+      "summary": "Candidate guards unrelated ledger rows, active handoffs and archives; exact issue criteria and historical receipts remain separate.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/features/records/FEAT-000010.json",
+      "data": {
+        "schema_version": 1,
+        "id": "FEAT-000010",
+        "title": "Issue-scoped evidence and transaction isolation",
+        "summary": "Candidate guards unrelated ledger rows, active handoffs and archives; exact issue criteria and historical receipts remain separate.",
+        "kind": "capability",
+        "lifecycle_status": "in_progress",
+        "implementation_status": "in_progress",
+        "idea_ids": [
+          "IDEA-000008",
+          "IDEA-000010"
+        ],
+        "acceptance_criteria": [
+          "Unrelated issue writes preserve other rows, history and handoffs.",
+          "Reject stale integration pins; preserve original fix and archive."
+        ],
+        "testing": {
+          "status": "in_progress"
+        },
+        "evidence": [
+          {
+            "kind": "implementation",
+            "claim": "Implemented in draft PR55; full qualification incomplete.",
+            "source_sha": "6f6d7b8b29690bb7dac34f07e1a55b20a7e25cb7",
+            "source_path": "tools/session.py",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/pull/55"
+          },
+          {
+            "kind": "test",
+            "claim": "162 tests per Ubuntu and Windows at historical isolation candidate, not latest acceptance.",
+            "source_sha": "a6a993cb5cfd18a2491e7a7217928a8d6ae52d24",
+            "source_path": "tools/session.py",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/actions/runs/45679526963/attempts/1"
+          }
+        ],
+        "release_membership": "NOT_ASSERTED"
+      }
+    },
+    {
+      "id": "FEAT-000011",
+      "title": "FEAT-000011 · Independent parallel issue handoffs",
+      "status": "in_progress",
+      "summary": "Owner-enabled parallel schema candidate keeps legacy solo default and same five-stage lifecycle per issue. No fixed team or mandatory coordinator.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/features/records/FEAT-000011.json",
+      "data": {
+        "schema_version": 1,
+        "id": "FEAT-000011",
+        "title": "Independent parallel issue handoffs",
+        "summary": "Owner-enabled parallel schema candidate keeps legacy solo default and same five-stage lifecycle per issue. No fixed team or mandatory coordinator.",
+        "kind": "workflow",
+        "lifecycle_status": "in_progress",
+        "implementation_status": "in_progress",
+        "idea_ids": [
+          "IDEA-000002",
+          "IDEA-000008",
+          "IDEA-000009"
+        ],
+        "acceptance_criteria": [
+          "Preserve v1 recovery and explicit compatible migration.",
+          "Qualify 1–100 simulated clients separately from real independent hosts; no live capacity claim.",
+          "No cross-issue changes or automatic merge."
+        ],
+        "testing": {
+          "status": "in_progress"
+        },
+        "evidence": [
+          {
+            "kind": "implementation",
+            "claim": "Draft parallel handoff design and compatibility limits.",
+            "source_sha": "6f6d7b8b29690bb7dac34f07e1a55b20a7e25cb7",
+            "source_path": "install/branch/WORKFLOW.md",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/pull/55"
+          },
+          {
+            "kind": "test",
+            "claim": "Historical 177 tests per platform; separate live checks failed at this candidate.",
+            "source_sha": "43040573cbc06664dd12f72e817d4b6cb121c1a7",
+            "source_path": "tools/session.py",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/actions/runs/45681170548/attempts/1"
+          }
+        ],
+        "release_membership": "NOT_ASSERTED"
+      }
+    },
+    {
+      "id": "FEAT-000012",
+      "title": "FEAT-000012 · Issue-local contention recovery",
+      "status": "in_progress",
+      "summary": "Stacked draft candidate replans bounded proven unrelated conflicts without blind replay of ambiguous writes. No fairness or live concurrency guarantee.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/features/records/FEAT-000012.json",
+      "data": {
+        "schema_version": 1,
+        "id": "FEAT-000012",
+        "title": "Issue-local contention recovery",
+        "summary": "Stacked draft candidate replans bounded proven unrelated conflicts without blind replay of ambiguous writes. No fairness or live concurrency guarantee.",
+        "kind": "capability",
+        "lifecycle_status": "in_progress",
+        "implementation_status": "in_progress",
+        "idea_ids": [
+          "IDEA-000008",
+          "IDEA-000010"
+        ],
+        "acceptance_criteria": [
+          "Preserve intervening committed state and original intent; no duplicate version or lost receipts.",
+          "Bound attempts; refuse ambiguous writes, same-issue conflicts and stale exact integration policy."
+        ],
+        "testing": {
+          "status": "in_progress"
+        },
+        "evidence": [
+          {
+            "kind": "implementation",
+            "claim": "Isolated draft candidate, not merged or installed.",
+            "source_sha": "ad54f0dab089674633f2892e8612ae1df86882e0",
+            "source_path": "tools/session.py",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/pull/59"
+          },
+          {
+            "kind": "test",
+            "claim": "Existing public Ubuntu/Windows and Graphify jobs succeeded at exact candidate; full acceptance remains open.",
+            "source_sha": "ad54f0dab089674633f2892e8612ae1df86882e0",
+            "source_path": "tools/session.py",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/actions/runs/45683166613/attempts/1"
+          }
+        ],
+        "release_membership": "NOT_ASSERTED"
+      }
+    },
+    {
+      "id": "FEAT-000013",
+      "title": "FEAT-000013 · Exact-revision qualifying evidence reuse",
+      "status": "in_progress",
+      "summary": "Reference qualifying original execution for each independently reviewed issue; unrelated ledger changes may require a fresh policy pin rather than rerunning identical evidence.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/features/records/FEAT-000013.json",
+      "data": {
+        "schema_version": 1,
+        "id": "FEAT-000013",
+        "title": "Exact-revision qualifying evidence reuse",
+        "summary": "Reference qualifying original execution for each independently reviewed issue; unrelated ledger changes may require a fresh policy pin rather than rerunning identical evidence.",
+        "kind": "workflow",
+        "lifecycle_status": "in_progress",
+        "implementation_status": "in_progress",
+        "idea_ids": [
+          "IDEA-000003",
+          "IDEA-000010"
+        ],
+        "acceptance_criteria": [
+          "Keep original run, attempt and tested checkout immutable.",
+          "Independently match every criterion and current policy; revalidate affected or uncertain scope.",
+          "No automatic approval transfer or cross-revision test skipping."
+        ],
+        "testing": {
+          "status": "in_progress"
+        },
+        "evidence": [
+          {
+            "kind": "implementation",
+            "claim": "Draft documents limited reuse; not general test selection.",
+            "source_sha": "6f6d7b8b29690bb7dac34f07e1a55b20a7e25cb7",
+            "source_path": "install/branch/WORKFLOW.md",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/pull/55"
+          }
+        ],
+        "release_membership": "NOT_ASSERTED"
+      }
+    },
+    {
+      "id": "FEAT-000014",
+      "title": "FEAT-000014 · Private repository execution profiles",
+      "status": "proposed",
+      "summary": "Research-only proposal for private hosted, self-hosted and direct-local evidence policies; no product mode, paid execution, local registration or private qualification authorized.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/features/records/FEAT-000014.json",
+      "data": {
+        "schema_version": 1,
+        "id": "FEAT-000014",
+        "title": "Private repository execution profiles",
+        "summary": "Research-only proposal for private hosted, self-hosted and direct-local evidence policies; no product mode, paid execution, local registration or private qualification authorized.",
+        "kind": "capability",
+        "lifecycle_status": "proposed",
+        "implementation_status": "not_planned",
+        "idea_ids": [
+          "IDEA-000009",
+          "IDEA-000011"
+        ],
+        "acceptance_criteria": [
+          "Explicit owner-approved policy, provenance and privacy boundary.",
+          "Keep public hosted free policy unchanged and reject unapproved billing or visibility changes.",
+          "Qualify private acceptance separately; never represent local output as hosted Actions evidence."
+        ],
+        "testing": {
+          "status": "untested"
+        },
+        "evidence": [
+          {
+            "kind": "other",
+            "claim": "Current contract explicitly excludes private execution.",
+            "source_sha": "7ae6626e44d01d29b11968da28e6debd816f8c06",
+            "source_path": "install/branch/STANDARD.md",
+            "receipt": "https://github.com/vixttha/Version-Issues-Hub/issues/9#issuecomment-7172184112"
           }
         ],
         "release_membership": "NOT_ASSERTED"
