@@ -1,8 +1,12 @@
 # Version-Issues-Hub Ideas and Features
 
-## Current catalog — .43 reconciliation candidate
+## Installed catalog
 
-Start with [the current-state reconciliation](reconciliation/README.md) and [machine-readable catalog](reconciliation/catalog.json). Candidate inventory: 20 ideas (including eight exact recovered research records), 14 historical feature records, 43 assigned checkpoints and 144 immutable criteria. Current feature interpretation is in the reconciliation, not inferred from historic lifecycle fields. The candidate is review-only, not owner acceptance. Review candidate uses Provenistem v0.0.2.23 from the exact integrated upstream source; canonical installation remains v0.0.2 until qualification. See [upgrade receipt and preservation boundary](VIB-ADOPTION.md). No VIB authority or source changes.
+This project uses Provenistem v0.0.2.23 from its [pinned upstream source](https://github.com/vixttha/Provenistem/tree/1b19e2b6f64cd93134a82fb0d599c450e9e62abf/packages/provenistem). Start with the live [idea index](ideas/INDEX.md) and [feature index](features/INDEX.md). Canonical record JSON carries the current lifecycle, evidence, and declared relationships. Catalog validation checks their structure and index freshness. Review evidence and authority separately.
+
+The [December 2 reconciliation](reconciliation/README.md), [catalog observation](reconciliation/catalog.json), and [ledger observation](reconciliation/ledger-observed.json) describe the historical adoption snapshot. It preserves 20 ideas, 14 features, 26 capability areas, 43 assignments and 144 original criteria. Its historical counts and verification observations describe that revision. The eight paths proposed in [PR #81](https://github.com/vixttha/Version-Issues-Hub/pull/81) are already represented in the adoption snapshot. Their research status remains captured.
+
+The catalog workflow verifies the snapshot against its pinned commit and checks the evolving library separately. Use `python tools/library.py build` after authorized record changes. The optional graph artifact includes `ideas.json`, a complete idea navigation list with declared feature links. An empty link list represents an unlinked idea.
 
 ## Historical project navigation (retained verbatim below)
 

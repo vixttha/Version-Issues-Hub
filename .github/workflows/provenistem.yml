@@ -21,6 +21,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           path: catalog
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -39,8 +40,8 @@ jobs:
       - name: Verify the populated project catalog
         working-directory: catalog
         run: |
-          python -B tools/library.py check
           python -B reconciliation/verify.py
+          python -B -m unittest discover -s reconciliation -v
       - name: Compare exact upstream distribution to populated host (read only)
         run: python -B upstream/packages/provenistem/tools/adopter.py catalog --source upstream/packages/provenistem --profile full
       - name: Verify that the catalog checkout stayed clean
