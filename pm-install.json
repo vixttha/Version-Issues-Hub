@@ -14,5 +14,6 @@
   "template_source": "a58ae0f85cd5e57a79b6ed9ff36ec5eab9ef6641",
   "cost_target_usd": 0,
   "authority": "read-only sources; owner-authorized own workspace only",
-  "status": "initial candidate; not qualified"
+  "status": "adopter-local dashboard candidate",
+  "local_dashboard_revision": "PM-DASH-02"
 }

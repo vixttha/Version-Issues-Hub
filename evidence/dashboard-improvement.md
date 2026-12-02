@@ -1,0 +1,3 @@
+# PM-DASH-02 — consolidated improvement
+
+Updated indexed catalog, issues and PR searches, cursor-exhausted branch names, six source-described packages, 144 criteria with .43 recorded Head dispositions, advisory board and journal, unique run URLs, selected node search and extracted file projections, global search, graph count comparisons and prior snapshot summary. No source mutations. Generated JS parsed and embedded snapshot equality checked. Other graph datasets not embedded; .43 production receipt unavailable at inspected path. Complete feature-to-code/criterion/run traceability, real-browser qualification and hosted access not established. No automatic collector or paid service.

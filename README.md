@@ -1,3 +1,3 @@
-# VIBS Project Manager — v0.0.1 candidate
+# VIBS Project Manager — v0.0.1
 
-[Download dashboard.html](dashboard.html) and open in a browser for offline navigation. [Current snapshot](state/current.json) · [Agent contract](AGENTS.md) · [Skills](skills/README.md) · [Initial evidence](evidence/initial-collection.md). Source observations are read-only, refresh writes confined to this branch. No hosted deployment or qualification asserted. Exact template source: a58ae0f85cd5e57a79b6ed9ff36ec5eab9ef6641.
+[Download dashboard.html](dashboard.html) and open in a browser. One Project Manager, one dashboard. Project board, tasks and journal are advisory records on this branch. [Snapshot](state/current.json) · [Agent](AGENTS.md) · [Improvement evidence](evidence/dashboard-improvement.md). No hosted service or mandatory infrastructure. Adopter-local presentation improvements; reusable template pin preserved.
