@@ -12,8 +12,27 @@ def blob(path):
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+def verify_package(upgrade):
+    manifest_path = "DISTRIBUTION-MANIFEST.json"
+    require(blob(manifest_path) == upgrade["manifest_blob"], "pinned upstream manifest bytes")
+    manifest = load(manifest_path)
+    require(manifest["version"] == upgrade["target_version"] and len(manifest["files"]) == 34, "distribution identity")
+    exceptions = set(upgrade["preserved_host_indexes"])
+    require(exceptions == {"ideas/INDEX.md", "features/INDEX.md"}, "host exceptions")
+    paths = {row["path"] for row in manifest["files"]}
+    require(len(paths) == 34 and exceptions <= paths, "manifest paths")
+    for row in manifest["files"]:
+        path = row["path"]
+        if path in exceptions:
+            continue
+        raw = (ROOT / path).read_bytes()
+        require(len(raw) == row["size_bytes"] and hashlib.sha256(raw).hexdigest() == row["sha256"], "package mismatch: " + path)
+    require(blob("MIT-LICENSE.md") == upgrade["old_mit_blob"], "historical MIT notice changed")
+    print("Provenistem v0.0.2.23: 33 exact upstream files including manifest; two host indexes preserved")
+
 def main():
     d = load("reconciliation/catalog.json")
+    verify_package(d["package_upgrade"])
     ledger = load("reconciliation/ledger-observed.json")
     require(blob("reconciliation/ledger-observed.json") == d["pins"]["ledger_blob"], "ledger bytes")
     ids = {p.stem for kind in ("ideas", "features") for p in (ROOT / kind / "records").glob("*.json")}

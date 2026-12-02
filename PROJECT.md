@@ -2,7 +2,7 @@
 
 ## Current catalog — .43 reconciliation candidate
 
-Start with [the current-state reconciliation](reconciliation/README.md) and [machine-readable catalog](reconciliation/catalog.json). Candidate inventory: 20 ideas (including eight exact recovered research records), 14 historical feature records, 43 assigned checkpoints and 144 immutable criteria. Current feature interpretation is in the reconciliation, not inferred from historic lifecycle fields. The candidate is review-only, not owner acceptance. Package remains v0.0.2. No VIB authority or source changes.
+Start with [the current-state reconciliation](reconciliation/README.md) and [machine-readable catalog](reconciliation/catalog.json). Candidate inventory: 20 ideas (including eight exact recovered research records), 14 historical feature records, 43 assigned checkpoints and 144 immutable criteria. Current feature interpretation is in the reconciliation, not inferred from historic lifecycle fields. The candidate is review-only, not owner acceptance. Review candidate uses Provenistem v0.0.2.23 from the exact integrated upstream source; canonical installation remains v0.0.2 until qualification. See [upgrade receipt and preservation boundary](VIB-ADOPTION.md). No VIB authority or source changes.
 
 ## Historical project navigation (retained verbatim below)
 

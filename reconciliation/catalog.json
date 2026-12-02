@@ -1832,6 +1832,22 @@
     "Canonical ledger and exact installed source remain authoritative; current product main contains later bounded reader/closure repairs.",
     "GitHub open issue search returned 17 matching issues; the issues collection returned only open PRs during this pass. Treat the list as search observation, not a guaranteed complete live issue state.",
     "Original record lifecycle and evidence retained; current-state overlay is a review observation, not new owner acceptance.",
-    "Provenistem upgrade is a separate reviewed operation; package remains v0.0.2."
-  ]
+    "Combined candidate upgrades the portable package to exact integrated v0.0.2.23; canonical installation remains v0.0.2 until qualification and integration."
+  ],
+  "package_upgrade": {
+    "target_version": "v0.0.2.23",
+    "source_repo": "vixttha/Provenistem",
+    "source_commit": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+    "manifest_blob": "5f403f2f3a6382c6be257c668e0db686454122ee",
+    "old_mit_blob": "2fca5f35039b9b1eb3c3d193219411a9cf0765f1",
+    "profile": "full",
+    "manifest_payloads": 34,
+    "preserved_host_indexes": [
+      "ideas/INDEX.md",
+      "features/INDEX.md"
+    ],
+    "package_exact_files": 33,
+    "qualification": "pending",
+    "authority": "Owner requested latest Provenistem installation in VIB; candidate only until ordinary qualification."
+  }
 }
