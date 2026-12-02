@@ -106,3 +106,7 @@ Each actual feature's status and evidence must be evaluated independently; this 
 - Product main: [8d9a6e0e173906ef47429991b7dd0aa10c230678](https://github.com/vixttha/Version-Issues-Hub/commit/8d9a6e0e173906ef47429991b7dd0aa10c230678); installed VIB: [d15dc8df0adc4112677bf3adb36fdf7c4e90afb2](https://github.com/vixttha/Version-Issues-Hub/commit/d15dc8df0adc4112677bf3adb36fdf7c4e90afb2).
 - Current qualification: [post-merge run 46949184309](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46949184309); three jobs passed. This is catalog/package validation, not proof of all VIB product acceptance criteria.
 - [Canonical idea index](../ideas/INDEX.md) · [Canonical feature index](../features/INDEX.md) · [Upgrade receipt](../VIB-ADOPTION.md).
+
+## Core simplification handoff package
+
+[Core scope](core-simplification/CORE-SCOPE.md) · [Rule dispositions](core-simplification/RULE-DISPOSITION.md) · [Corrective requirements](core-simplification/CORRECTIVE-REQUIREMENTS.md) · [Regression contract](core-simplification/REGRESSION-CONTRACT.md). This package organizes the owner-directed corrective objective; it is not runtime authority, native claim or merge approval.
