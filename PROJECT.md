@@ -6,7 +6,7 @@ This project uses Provenistem v0.0.2.23 from its [pinned upstream source](https:
 
 The [December 2 reconciliation](reconciliation/README.md), [catalog observation](reconciliation/catalog.json), and [ledger observation](reconciliation/ledger-observed.json) describe the historical adoption snapshot. It preserves 20 ideas, 14 features, 26 capability areas, 43 assignments and 144 original criteria. Its historical counts and verification observations describe that revision. The eight paths proposed in [PR #81](https://github.com/vixttha/Version-Issues-Hub/pull/81) are already represented in the adoption snapshot. Their research status remains captured.
 
-The catalog workflow verifies the snapshot against its pinned commit and checks the evolving library separately. Use `python tools/library.py build` after authorized record changes. The optional graph artifact includes `ideas.json`, a complete idea navigation list with declared feature links. An empty link list represents an unlinked idea.
+The catalog workflow verifies the snapshot against its pinned commit and checks the evolving library separately. Use `python tools/library.py build` after authorized record changes. The optional graph artifact includes `ideas.json`, a complete idea navigation list with declared feature links. An empty link list represents an unlinked idea. The artifact also lists features the optional mapper could not represent, with their links retained in navigation.
 
 ## Historical project navigation (retained verbatim below)
 

@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from reconciliation import verify
 from tools import catalog_graph
@@ -68,3 +69,20 @@ class CatalogDurabilityTests(unittest.TestCase):
                 unlinked.append(entry["id"])
                 self.assertNotIn(entry["id"].lower(), {row["id"] for row in manifest["features"]})
         self.assertIn("IDEA-000020", unlinked)
+
+    def test_mapper_limits_do_not_discard_valid_catalog_relationships(self):
+        ideas = [(f"ideas/records/IDEA-{n:06d}.json", {
+            "id": f"IDEA-{n:06d}", "title": "Research idea", "kind": "research",
+        }) for n in range(1, 14)]
+        rich = {"id": "FEAT-000001", "title": "Many links",
+                "idea_ids": [row["id"] for _, row in ideas]}
+        compact = {"id": "FEAT-000002", "title": "Compact JSON", "idea_ids": [ideas[0][1]["id"]]}
+        features = [(f"features/records/{row['id']}.json", row) for row in (rich, compact)]
+        with patch.object(catalog_graph, "records", side_effect=[ideas, features]), \
+                patch.object(catalog_graph, "git", return_value=json.dumps(compact)):
+            manifest, navigation = catalog_graph.build("a" * 40, "vixttha/Version-Issues-Hub")
+        self.assertEqual(manifest["features"], [])
+        self.assertEqual(navigation["ideas"][0]["feature_ids"], ["FEAT-000001", "FEAT-000002"])
+        self.assertEqual(navigation["ideas"][-1]["feature_ids"], ["FEAT-000001"])
+        self.assertEqual({row["id"] for row in navigation["graph_omissions"]},
+                         {"FEAT-000001", "FEAT-000002"})

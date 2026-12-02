@@ -79,7 +79,13 @@ jobs:
           output="$RUNNER_TEMP/provenistem-graph"
           mkdir -p "$output"
           python tools/catalog_graph.py "$output/manifest.json"
-          python "$kit/evidence_map.py" "$output/manifest.json" "$output"
+          export output
+          feature_count=$(python -c 'import json, os; from pathlib import Path; print(len(json.loads((Path(os.environ["output"]) / "manifest.json").read_bytes())["features"]))')
+          if [ "$feature_count" -gt 0 ]; then
+            python "$kit/evidence_map.py" "$output/manifest.json" "$output"
+          else
+            echo "::notice::No features fit the optional mapper. See ideas.json for the catalog navigation and omissions."
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: provenistem-catalog-graph-${{ github.run_id }}-${{ github.run_attempt }}
