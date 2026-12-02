@@ -138,6 +138,16 @@
         "graph_projections": 2,
         "limitations": "Graph source/count matched; byte digests not independently recomputed. Issue search not full pagination proof. No actual browser or public-runner qualification."
       }
+    },
+    {
+      "title": "Provenistem recovered catalog",
+      "status": "20 indexed ideas / 14 indexed features at updated source; 8 new records fetched; previous records retained at original pins",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/0a484a07bfb72c1b33aee77011b0932463114971/ideas/INDEX.md",
+      "data": {
+        "ref": "0a484a07bfb72c1b33aee77011b0932463114971",
+        "previous": "b090c1107f4f228f318ad3a2bb240d4f3da5a91e",
+        "changes": "PR #121 added IDEA-000012–000019; index and commit changed paths checked; not exhaustive directory scan"
+      }
     }
   ],
   "issues": [
@@ -2269,6 +2279,395 @@
             "repository": "vixttha/Version-Issues-Hub",
             "commit": "6f6d7b8b29690bb7dac34f07e1a55b20a7e25cb7",
             "path": "tools/standard.py"
+          }
+        ]
+      }
+    },
+    {
+      "id": "IDEA-000012",
+      "title": "IDEA-000012 · Independent implementation provenance",
+      "status": "captured",
+      "summary": "Capture a VIB-specific research-to-requirements policy: lawful source inspection, private provenance, original design and tests, no unapproved reuse, required legal notices preserved. Owner-approved direction is separate from package integration.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/0a484a07bfb72c1b33aee77011b0932463114971/ideas/records/IDEA-000012.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000012",
+        "title": "Independent implementation provenance",
+        "summary": "Capture a VIB-specific research-to-requirements policy: lawful source inspection, private provenance, original design and tests, no unapproved reuse, required legal notices preserved. Owner-approved direction is separate from package integration.",
+        "kind": "process",
+        "origin": {
+          "created_by": "joint",
+          "source": "Owner-directed VIB engineering research and independent implementation discussion, 2026-11-25; source-level provenance retained separately."
+        },
+        "lifecycle_status": "captured",
+        "implementation_status": "not_planned",
+        "testing": {
+          "status": "untested"
+        },
+        "importance": "high",
+        "complexity": "medium",
+        "categories": [
+          "governance",
+          "provenance"
+        ],
+        "benefits": [
+          "Maintains product identity and traceable development"
+        ],
+        "risks": [
+          "Private source records must not leak; provenance is not legal clearance or formal clean-room proof"
+        ],
+        "related_ideas": [
+          "IDEA-000005",
+          "IDEA-000009"
+        ],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "Existing VIB candidate context only; does not establish implementation or acceptance of this idea.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "a4684c3fd61e5d7a8472b1fa23831bec26341b80",
+            "path": "ENGINEERING-LAWS.md"
+          }
+        ]
+      }
+    },
+    {
+      "id": "IDEA-000013",
+      "title": "IDEA-000013 · Recover pending intent across host loss",
+      "status": "captured",
+      "summary": "Explore provider-neutral recovery of an interrupted authorized operation when the original host disappears. Compare retained tickets with repository-native evidence; distinguish same-intent recovery from new intent, and never replay an uncertain mutation.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/0a484a07bfb72c1b33aee77011b0932463114971/ideas/records/IDEA-000013.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000013",
+        "title": "Recover pending intent across host loss",
+        "summary": "Explore provider-neutral recovery of an interrupted authorized operation when the original host disappears. Compare retained tickets with repository-native evidence; distinguish same-intent recovery from new intent, and never replay an uncertain mutation.",
+        "kind": "architecture",
+        "origin": {
+          "created_by": "joint",
+          "source": "Owner-directed VIB engineering research and independent implementation discussion, 2026-11-25; source-level provenance retained separately."
+        },
+        "lifecycle_status": "captured",
+        "implementation_status": "not_planned",
+        "testing": {
+          "status": "untested"
+        },
+        "importance": "critical",
+        "complexity": "high",
+        "categories": [
+          "recovery",
+          "transactions"
+        ],
+        "benefits": [
+          "Reduces abandoned work without losing issue identity"
+        ],
+        "risks": [
+          "Remote persistence may expose data or add contention; no mandatory service, automatic reassignment or exactly-once claim"
+        ],
+        "related_ideas": [
+          "IDEA-000007",
+          "IDEA-000008",
+          "IDEA-000009"
+        ],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "Existing VIB candidate context only; does not establish implementation or acceptance of this idea.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "a4684c3fd61e5d7a8472b1fa23831bec26341b80",
+            "path": "tools/session.py"
+          }
+        ]
+      }
+    },
+    {
+      "id": "IDEA-000014",
+      "title": "IDEA-000014 · Rate-limit-aware transaction efficiency",
+      "status": "captured",
+      "summary": "Measure API calls per authorized transition and reduce redundant immutable reads while honoring rate-limit cooldown, bounded retries and fresh mutable-state checks. Compare matched workloads at different logical client counts.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/0a484a07bfb72c1b33aee77011b0932463114971/ideas/records/IDEA-000014.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000014",
+        "title": "Rate-limit-aware transaction efficiency",
+        "summary": "Measure API calls per authorized transition and reduce redundant immutable reads while honoring rate-limit cooldown, bounded retries and fresh mutable-state checks. Compare matched workloads at different logical client counts.",
+        "kind": "research",
+        "origin": {
+          "created_by": "joint",
+          "source": "Owner-directed VIB engineering research and independent implementation discussion, 2026-11-25; source-level provenance retained separately."
+        },
+        "lifecycle_status": "captured",
+        "implementation_status": "not_planned",
+        "testing": {
+          "status": "untested"
+        },
+        "importance": "high",
+        "complexity": "high",
+        "categories": [
+          "performance",
+          "recovery"
+        ],
+        "benefits": [
+          "Lower API pressure and reproducible performance comparisons"
+        ],
+        "risks": [
+          "Caching mutable refs or ignoring cooldown can undermine correctness; simulations are not actual independent-agent trials"
+        ],
+        "related_ideas": [
+          "IDEA-000008",
+          "IDEA-000010",
+          "IDEA-000011"
+        ],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "Existing VIB candidate context only; does not establish implementation or acceptance of this idea.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "a4684c3fd61e5d7a8472b1fa23831bec26341b80",
+            "path": "tests/test_vib53_qualification.py"
+          }
+        ]
+      }
+    },
+    {
+      "id": "IDEA-000015",
+      "title": "IDEA-000015 · Adversarial authorization and scope checks",
+      "status": "captured",
+      "summary": "Design original negative tests for untrusted issue text, missing or mismatched owner approval, wrong repository or issue, stale candidate, forged evidence and unauthorized state changes. Distinguish cooperative validation from optional live enforcement.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/0a484a07bfb72c1b33aee77011b0932463114971/ideas/records/IDEA-000015.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000015",
+        "title": "Adversarial authorization and scope checks",
+        "summary": "Design original negative tests for untrusted issue text, missing or mismatched owner approval, wrong repository or issue, stale candidate, forged evidence and unauthorized state changes. Distinguish cooperative validation from optional live enforcement.",
+        "kind": "research",
+        "origin": {
+          "created_by": "joint",
+          "source": "Owner-directed VIB engineering research and independent implementation discussion, 2026-11-25; source-level provenance retained separately."
+        },
+        "lifecycle_status": "captured",
+        "implementation_status": "not_planned",
+        "testing": {
+          "status": "untested"
+        },
+        "importance": "critical",
+        "complexity": "medium",
+        "categories": [
+          "security",
+          "verification"
+        ],
+        "benefits": [
+          "Makes accidental scope violations observable"
+        ],
+        "risks": [
+          "No claim that advisory controls prevent direct GitHub writes; avoid widening credentials or requiring rulesets"
+        ],
+        "related_ideas": [
+          "IDEA-000003",
+          "IDEA-000004",
+          "IDEA-000008"
+        ],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "Existing VIB candidate context only; does not establish implementation or acceptance of this idea.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "a4684c3fd61e5d7a8472b1fa23831bec26341b80",
+            "path": "install/branch/AGENTS.md"
+          }
+        ]
+      }
+    },
+    {
+      "id": "IDEA-000016",
+      "title": "IDEA-000016 · Read-only recovery and blocker diagnostics",
+      "status": "captured",
+      "summary": "Explore a portable machine-readable inspection view distinguishing confirmed, unconfirmed, stale, conflicting, throttled and owner-review-required operations, with actionable non-mutating recovery guidance.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/0a484a07bfb72c1b33aee77011b0932463114971/ideas/records/IDEA-000016.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000016",
+        "title": "Read-only recovery and blocker diagnostics",
+        "summary": "Explore a portable machine-readable inspection view distinguishing confirmed, unconfirmed, stale, conflicting, throttled and owner-review-required operations, with actionable non-mutating recovery guidance.",
+        "kind": "feature",
+        "origin": {
+          "created_by": "joint",
+          "source": "Owner-directed VIB engineering research and independent implementation discussion, 2026-11-25; source-level provenance retained separately."
+        },
+        "lifecycle_status": "captured",
+        "implementation_status": "not_planned",
+        "testing": {
+          "status": "untested"
+        },
+        "importance": "high",
+        "complexity": "medium",
+        "categories": [
+          "diagnostics",
+          "recovery"
+        ],
+        "benefits": [
+          "Helps a fresh agent recover without guessing"
+        ],
+        "risks": [
+          "Must not disclose secrets, infer approval, or convert unknown outcomes into success"
+        ],
+        "related_ideas": [
+          "IDEA-000007",
+          "IDEA-000008",
+          "IDEA-000010"
+        ],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "Existing VIB candidate context only; does not establish implementation or acceptance of this idea.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "a4684c3fd61e5d7a8472b1fa23831bec26341b80",
+            "path": "tools/session.py"
+          }
+        ]
+      }
+    },
+    {
+      "id": "IDEA-000017",
+      "title": "IDEA-000017 · Lifecycle fault-injection qualification",
+      "status": "captured",
+      "summary": "Extend non-destructive lifecycle qualification with interrupted upgrade, missing or altered files, incompatible schema, concurrent state movement and rollback preservation cases. Verify exact original data and evidence remain intact.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/0a484a07bfb72c1b33aee77011b0932463114971/ideas/records/IDEA-000017.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000017",
+        "title": "Lifecycle fault-injection qualification",
+        "summary": "Extend non-destructive lifecycle qualification with interrupted upgrade, missing or altered files, incompatible schema, concurrent state movement and rollback preservation cases. Verify exact original data and evidence remain intact.",
+        "kind": "research",
+        "origin": {
+          "created_by": "joint",
+          "source": "Owner-directed VIB engineering research and independent implementation discussion, 2026-11-25; source-level provenance retained separately."
+        },
+        "lifecycle_status": "captured",
+        "implementation_status": "not_planned",
+        "testing": {
+          "status": "untested"
+        },
+        "importance": "high",
+        "complexity": "medium",
+        "categories": [
+          "installation",
+          "verification"
+        ],
+        "benefits": [
+          "Improves installer and upgrade confidence"
+        ],
+        "risks": [
+          "Existing lifecycle implementation must not be replaced; no real adopter migration without owner approval"
+        ],
+        "related_ideas": [
+          "IDEA-000005",
+          "IDEA-000009"
+        ],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "Existing VIB candidate context only; does not establish implementation or acceptance of this idea.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "a4684c3fd61e5d7a8472b1fa23831bec26341b80",
+            "path": "install/branch/WORKFLOW.md"
+          }
+        ]
+      }
+    },
+    {
+      "id": "IDEA-000018",
+      "title": "IDEA-000018 · Provider-neutral onboarding readiness",
+      "status": "captured",
+      "summary": "Explore concise onboarding and read-only readiness diagnostics for compatible connector-only and shell hosts: scope, permissions, installation pin, supported capabilities and next safe action. Document real qualified environments without requiring a provider.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/0a484a07bfb72c1b33aee77011b0932463114971/ideas/records/IDEA-000018.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000018",
+        "title": "Provider-neutral onboarding readiness",
+        "summary": "Explore concise onboarding and read-only readiness diagnostics for compatible connector-only and shell hosts: scope, permissions, installation pin, supported capabilities and next safe action. Document real qualified environments without requiring a provider.",
+        "kind": "product",
+        "origin": {
+          "created_by": "joint",
+          "source": "Owner-directed VIB engineering research and independent implementation discussion, 2026-11-25; source-level provenance retained separately."
+        },
+        "lifecycle_status": "captured",
+        "implementation_status": "not_planned",
+        "testing": {
+          "status": "untested"
+        },
+        "importance": "medium",
+        "complexity": "medium",
+        "categories": [
+          "adoption",
+          "documentation"
+        ],
+        "benefits": [
+          "Reduces setup ambiguity and improves portability"
+        ],
+        "risks": [
+          "Documentation is not independent-host acceptance; no mandatory plugin, paid runner or automatic install"
+        ],
+        "related_ideas": [
+          "IDEA-000007",
+          "IDEA-000009"
+        ],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "Existing VIB candidate context only; does not establish implementation or acceptance of this idea.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "a4684c3fd61e5d7a8472b1fa23831bec26341b80",
+            "path": "install/branch/AGENTS.md"
+          }
+        ]
+      }
+    },
+    {
+      "id": "IDEA-000019",
+      "title": "IDEA-000019 · Regression isolation and order independence",
+      "status": "captured",
+      "summary": "Develop original qualification cases for test-order dependency, fixture mutation, cross-issue state leakage and reproducible results under isolated and reordered execution. Keep evidence tied to exact checkout and actual test invocation.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/0a484a07bfb72c1b33aee77011b0932463114971/ideas/records/IDEA-000019.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000019",
+        "title": "Regression isolation and order independence",
+        "summary": "Develop original qualification cases for test-order dependency, fixture mutation, cross-issue state leakage and reproducible results under isolated and reordered execution. Keep evidence tied to exact checkout and actual test invocation.",
+        "kind": "research",
+        "origin": {
+          "created_by": "joint",
+          "source": "Owner-directed VIB engineering research and independent implementation discussion, 2026-11-25; source-level provenance retained separately."
+        },
+        "lifecycle_status": "captured",
+        "implementation_status": "not_planned",
+        "testing": {
+          "status": "untested"
+        },
+        "importance": "high",
+        "complexity": "medium",
+        "categories": [
+          "testing",
+          "reliability"
+        ],
+        "benefits": [
+          "Detects hidden coupling and false green results"
+        ],
+        "risks": [
+          "Random ordering without a recorded seed harms reproducibility; scope to VIB rather than expanding mandatory dependencies"
+        ],
+        "related_ideas": [
+          "IDEA-000003",
+          "IDEA-000006",
+          "IDEA-000008"
+        ],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "Existing VIB candidate context only; does not establish implementation or acceptance of this idea.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "a4684c3fd61e5d7a8472b1fa23831bec26341b80",
+            "path": "tests/test_contention_recovery.py"
           }
         ]
       }
@@ -7479,7 +7878,8 @@
         "kind": "conflict",
         "issue": 120,
         "provenance": "December 2 prior audit; not newly reproduced"
-      }
+      },
+      "summary": "Source-confirmed circular claim limitation; live native claim not executed."
     },
     {
       "title": "A02 · Debt and intentional holds conflated",
@@ -7492,7 +7892,8 @@
         "kind": "conflict",
         "issue": 120,
         "provenance": "December 2 prior audit; not newly reproduced"
-      }
+      },
+      "summary": "Ten deferred rows; held and parked obligations cannot be silently cleared."
     },
     {
       "title": "A03 · Bounded acceptance gap",
@@ -7505,7 +7906,8 @@
         "kind": "bug",
         "issue": 120,
         "provenance": "December 2 prior audit; not newly reproduced"
-      }
+      },
+      "summary": "Prior audit finding or risk; inspect linked issue before treating as confirmed."
     },
     {
       "title": "A04 · Installed package drift",
@@ -7518,7 +7920,8 @@
         "kind": "risk",
         "issue": 120,
         "provenance": "December 2 prior audit; not newly reproduced"
-      }
+      },
+      "summary": "Prior audit finding or risk; inspect linked issue before treating as confirmed."
     },
     {
       "title": "A05 · Established-project allocation",
@@ -7531,7 +7934,8 @@
         "kind": "bug",
         "issue": 119,
         "provenance": "December 2 prior audit; not newly reproduced"
-      }
+      },
+      "summary": "Prior audit finding or risk; inspect linked issue before treating as confirmed."
     },
     {
       "title": "A06 · Restrictive version grammar",
@@ -7544,7 +7948,8 @@
         "kind": "bug",
         "issue": 104,
         "provenance": "December 2 prior audit; not newly reproduced"
-      }
+      },
+      "summary": "Prior audit finding or risk; inspect linked issue before treating as confirmed."
     },
     {
       "title": "A07 · Ledger and issue inconsistencies",
@@ -7557,7 +7962,8 @@
         "kind": "conflict",
         "issue": 86,
         "provenance": "December 2 prior audit; not newly reproduced"
-      }
+      },
+      "summary": "Prior audit finding or risk; inspect linked issue before treating as confirmed."
     },
     {
       "title": "A08 · Conflicting agent instructions",
@@ -7570,7 +7976,8 @@
         "kind": "conflict",
         "issue": 99,
         "provenance": "December 2 prior audit; not newly reproduced"
-      }
+      },
+      "summary": "Prior audit finding or risk; inspect linked issue before treating as confirmed."
     },
     {
       "title": "A09 · Incident-specific recovery complexity",
@@ -7583,7 +7990,8 @@
         "kind": "risk",
         "issue": 101,
         "provenance": "December 2 prior audit; not newly reproduced"
-      }
+      },
+      "summary": "Prior audit finding or risk; inspect linked issue before treating as confirmed."
     },
     {
       "title": "A10 · Outdated production instructions",
@@ -7596,7 +8004,8 @@
         "kind": "risk",
         "issue": 101,
         "provenance": "December 2 prior audit; not newly reproduced"
-      }
+      },
+      "summary": "Prior audit finding or risk; inspect linked issue before treating as confirmed."
     },
     {
       "title": "A11 · Superseded PR accumulation",
@@ -7609,7 +8018,8 @@
         "kind": "risk",
         "issue": 101,
         "provenance": "December 2 prior audit; not newly reproduced"
-      }
+      },
+      "summary": "Prior audit finding or risk; inspect linked issue before treating as confirmed."
     },
     {
       "title": "A12 · Ecosystem scope overlap",
@@ -7622,7 +8032,8 @@
         "kind": "conflict",
         "issue": 108,
         "provenance": "December 2 prior audit; not newly reproduced"
-      }
+      },
+      "summary": "Prior audit finding or risk; inspect linked issue before treating as confirmed."
     },
     {
       "title": "A13 · Combined lifecycle regressions",
@@ -7635,7 +8046,8 @@
         "kind": "risk",
         "issue": 101,
         "provenance": "December 2 prior audit; not newly reproduced"
-      }
+      },
+      "summary": "Prior audit finding or risk; inspect linked issue before treating as confirmed."
     },
     {
       "title": "A14 · Historical reader compatibility",
@@ -7648,7 +8060,8 @@
         "kind": "risk",
         "issue": 120,
         "provenance": "December 2 prior audit; not newly reproduced"
-      }
+      },
+      "summary": "Prior audit finding or risk; inspect linked issue before treating as confirmed."
     }
   ],
   "history": [
@@ -9824,24 +10237,40 @@
   ],
   "decisions": [
     {
-      "title": "Approved VIB-ACDS-001 R1 architecture",
-      "status": "Prior audit observation; inspect source for exact authority",
-      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/120#issuecomment-7352560236"
+      "title": "VIB-ACDS-001 — Revision 1: consolidated technical design and execution preflight",
+      "status": "Recorded source comment — not independent approval",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/120#issuecomment-7352560236",
+      "summary": "**Head disposition: DESIGN PREPARED / OWNER SCOPE APPROVAL AND NATIVE CLAIM PREFLIGHT REQUIRED.** Requested completion of the Schedule HQ .4 pipeline. This record prepares one bounded technical design; it does not invent the owner's architecture acceptance, exact integration approvals or package-adoption decision. No claim, source change, upgrade, test run or integration authorized by this comment.",
+      "data": {
+        "scope": "Inspect exact source for full decision and authority"
+      }
     },
     {
-      "title": "Native claim blocker and engineering envelope",
-      "status": "Prior source reference",
-      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/120#issuecomment-7352656971"
+      "title": "VIB-ACDS-001 r1 — OWNER APPROVED / native claim preflight BLOCKED",
+      "status": "Recorded source comment — not independent approval",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/120#issuecomment-7352656971",
+      "summary": "",
+      "data": {
+        "scope": "Inspect exact source for full decision and authority"
+      }
     },
     {
-      "title": "Corrective execution route",
-      "status": "Prior source reference; not independent authority",
-      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/120#issuecomment-7352878648"
+      "title": "Consolidated execution route — minimize approvals and avoid recursive claim deadlock",
+      "status": "Recorded source comment — not independent approval",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/120#issuecomment-7352878648",
+      "summary": "",
+      "data": {
+        "scope": "Inspect exact source for full decision and authority"
+      }
     },
     {
-      "title": "Detailed preparation and Schedule HQ evidence mapping",
-      "status": "Prior source reference",
-      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/120#issuecomment-7353055399"
+      "title": "VIB-ACDS-001 r1 — W01 concrete interface and Schedule HQ proof-map preparation",
+      "status": "Recorded source comment — not independent approval",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/120#issuecomment-7353055399",
+      "summary": "",
+      "data": {
+        "scope": "Inspect exact source for full decision and authority"
+      }
     }
   ],
   "work": [
@@ -14242,7 +14671,8 @@
   "notes": [
     "No exhaustive canonical directory enumeration",
     "Selected Veraphify indexes and two file-level graph projections",
-    "No browser or native regression execution"
+    "No browser or native regression execution",
+    "Management classifications and tasks are advisory, not GitHub or VIB state."
   ],
   "graphViews": [
     {
@@ -15005,6 +15435,531 @@
         }
       ],
       "url": "https://github.com/vixttha/Version-Issues-Hub/blob/3ad1297ab05d8377806bec0f5d6800a1116ea562/archives/engineering-code-graphs-40-42/v0.0.0.42/graph.json"
+    }
+  ],
+  "management": {
+    "schema": 1,
+    "objective": "Stabilize VIB: resolve legitimate native recovery and bounded acceptance",
+    "classifications": [
+      {
+        "issue": 120,
+        "column": "Blocked",
+        "priority": "Critical",
+        "basis": "Project Manager advisory audit; not native disposition"
+      },
+      {
+        "issue": 101,
+        "column": "Priority backlog",
+        "priority": "High",
+        "basis": "Project Manager advisory audit; not native disposition"
+      },
+      {
+        "issue": 119,
+        "column": "Priority backlog",
+        "priority": "High",
+        "basis": "Project Manager advisory audit; not native disposition"
+      },
+      {
+        "issue": 104,
+        "column": "Priority backlog",
+        "priority": "High",
+        "basis": "Project Manager advisory audit; not native disposition"
+      },
+      {
+        "issue": 82,
+        "column": "Reconciliation",
+        "priority": "High",
+        "basis": "Project Manager advisory audit; not native disposition"
+      },
+      {
+        "issue": 84,
+        "column": "Reconciliation",
+        "priority": "High",
+        "basis": "Project Manager advisory audit; not native disposition"
+      },
+      {
+        "issue": 86,
+        "column": "Reconciliation",
+        "priority": "High",
+        "basis": "Project Manager advisory audit; not native disposition"
+      },
+      {
+        "issue": 40,
+        "column": "Held / deferred",
+        "priority": "Review / held",
+        "basis": "Project Manager advisory audit; not native disposition"
+      },
+      {
+        "issue": 53,
+        "column": "Held / deferred",
+        "priority": "Review / held",
+        "basis": "Project Manager advisory audit; not native disposition"
+      },
+      {
+        "issue": 63,
+        "column": "Held / deferred",
+        "priority": "Review / held",
+        "basis": "Project Manager advisory audit; not native disposition"
+      },
+      {
+        "issue": 37,
+        "column": "Held / deferred",
+        "priority": "Review / held",
+        "basis": "Project Manager advisory audit; not native disposition"
+      },
+      {
+        "issue": 46,
+        "column": "Held / deferred",
+        "priority": "Review / held",
+        "basis": "Project Manager advisory audit; not native disposition"
+      },
+      {
+        "issue": 99,
+        "column": "Other backlog",
+        "priority": "Review / held",
+        "basis": "Project Manager advisory audit; not native disposition"
+      },
+      {
+        "issue": 108,
+        "column": "Other backlog",
+        "priority": "Review / held",
+        "basis": "Project Manager advisory audit; not native disposition"
+      },
+      {
+        "issue": 38,
+        "column": "Other backlog",
+        "priority": "Review / held",
+        "basis": "Project Manager advisory audit; not native disposition"
+      },
+      {
+        "issue": 44,
+        "column": "Other backlog",
+        "priority": "Review / held",
+        "basis": "Project Manager advisory audit; not native disposition"
+      },
+      {
+        "issue": 45,
+        "column": "Other backlog",
+        "priority": "Review / held",
+        "basis": "Project Manager advisory audit; not native disposition"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "PM-T01",
+        "title": "Resolve lawful #120 execution route",
+        "status": "Blocked",
+        "issue": 120,
+        "next": "Reconcile native claim authority with the bounded corrective-review route; preserve holds and debt.",
+        "source": "https://github.com/vixttha/Version-Issues-Hub/issues/120#issuecomment-7352878648"
+      },
+      {
+        "id": "PM-T02",
+        "title": "Review ten deferred checkpoints individually",
+        "status": "Pending",
+        "issue": 120,
+        "next": "Distinguish parked, held and reconciliation obligations; do not waive or modify them.",
+        "source": "https://github.com/vixttha/Version-Issues-Hub/issues/120#issuecomment-7352656971"
+      },
+      {
+        "id": "PM-T03",
+        "title": "Investigate recurring defect origins",
+        "status": "Pending",
+        "issue": 101,
+        "next": "Connect findings to exact source and regression witnesses.",
+        "source": "https://github.com/vixttha/Version-Issues-Hub/issues/101"
+      },
+      {
+        "id": "PM-T04",
+        "title": "Review established-project succession",
+        "status": "Pending",
+        "issue": 119,
+        "next": "Retain existing checkpoint identities.",
+        "source": "https://github.com/vixttha/Version-Issues-Hub/issues/119"
+      },
+      {
+        "id": "PM-T05",
+        "title": "Review deeper version hierarchy",
+        "status": "Pending",
+        "issue": 104,
+        "next": "Preserve historical assignments; no new implementation authority.",
+        "source": "https://github.com/vixttha/Version-Issues-Hub/issues/104"
+      }
+    ],
+    "journal": [
+      {
+        "date": "2026-12-02",
+        "title": "Dashboard management improvement",
+        "summary": "Recovered eight new indexed Provenistem ideas after PR #121; established advisory issue board and next actions. VIB engineering unchanged."
+      }
+    ],
+    "previous": {
+      "observed": "2026-12-02",
+      "revision": "0a0180b4ce4ed5e055ee7b11762efccd2fcaeb6d",
+      "counts": {
+        "issues": 68,
+        "prs": 14,
+        "checkpoints": 43,
+        "ideas": 12,
+        "features": 14,
+        "graphs": 81,
+        "history": 100,
+        "tests": 483
+      },
+      "issueStates": [
+        {
+          "id": 120,
+          "state": "open"
+        },
+        {
+          "id": 119,
+          "state": "open"
+        },
+        {
+          "id": 116,
+          "state": "closed"
+        },
+        {
+          "id": 108,
+          "state": "open"
+        },
+        {
+          "id": 104,
+          "state": "open"
+        },
+        {
+          "id": 101,
+          "state": "open"
+        },
+        {
+          "id": 99,
+          "state": "open"
+        },
+        {
+          "id": 96,
+          "state": "closed"
+        },
+        {
+          "id": 94,
+          "state": "closed"
+        },
+        {
+          "id": 92,
+          "state": "closed"
+        },
+        {
+          "id": 86,
+          "state": "open"
+        },
+        {
+          "id": 84,
+          "state": "open"
+        },
+        {
+          "id": 82,
+          "state": "open"
+        },
+        {
+          "id": 80,
+          "state": "closed"
+        },
+        {
+          "id": 77,
+          "state": "closed"
+        },
+        {
+          "id": 73,
+          "state": "closed"
+        },
+        {
+          "id": 72,
+          "state": "closed"
+        },
+        {
+          "id": 71,
+          "state": "closed"
+        },
+        {
+          "id": 70,
+          "state": "closed"
+        },
+        {
+          "id": 68,
+          "state": "closed"
+        },
+        {
+          "id": 65,
+          "state": "closed"
+        },
+        {
+          "id": 63,
+          "state": "open"
+        },
+        {
+          "id": 61,
+          "state": "closed"
+        },
+        {
+          "id": 60,
+          "state": "closed"
+        },
+        {
+          "id": 57,
+          "state": "closed"
+        },
+        {
+          "id": 56,
+          "state": "closed"
+        },
+        {
+          "id": 54,
+          "state": "closed"
+        },
+        {
+          "id": 53,
+          "state": "open"
+        },
+        {
+          "id": 51,
+          "state": "closed"
+        },
+        {
+          "id": 47,
+          "state": "closed"
+        },
+        {
+          "id": 46,
+          "state": "open"
+        },
+        {
+          "id": 45,
+          "state": "open"
+        },
+        {
+          "id": 44,
+          "state": "open"
+        },
+        {
+          "id": 43,
+          "state": "closed"
+        },
+        {
+          "id": 42,
+          "state": "closed"
+        },
+        {
+          "id": 41,
+          "state": "closed"
+        },
+        {
+          "id": 40,
+          "state": "open"
+        },
+        {
+          "id": 39,
+          "state": "closed"
+        },
+        {
+          "id": 38,
+          "state": "open"
+        },
+        {
+          "id": 37,
+          "state": "open"
+        },
+        {
+          "id": 36,
+          "state": "closed"
+        },
+        {
+          "id": 35,
+          "state": "closed"
+        },
+        {
+          "id": 34,
+          "state": "closed"
+        },
+        {
+          "id": 33,
+          "state": "closed"
+        },
+        {
+          "id": 31,
+          "state": "closed"
+        },
+        {
+          "id": 30,
+          "state": "closed"
+        },
+        {
+          "id": 29,
+          "state": "closed"
+        },
+        {
+          "id": 27,
+          "state": "closed"
+        },
+        {
+          "id": 26,
+          "state": "closed"
+        },
+        {
+          "id": 25,
+          "state": "closed"
+        },
+        {
+          "id": 24,
+          "state": "closed"
+        },
+        {
+          "id": 23,
+          "state": "closed"
+        },
+        {
+          "id": 22,
+          "state": "closed"
+        },
+        {
+          "id": 21,
+          "state": "closed"
+        },
+        {
+          "id": 20,
+          "state": "closed"
+        },
+        {
+          "id": 19,
+          "state": "closed"
+        },
+        {
+          "id": 18,
+          "state": "closed"
+        },
+        {
+          "id": 17,
+          "state": "closed"
+        },
+        {
+          "id": 16,
+          "state": "closed"
+        },
+        {
+          "id": 15,
+          "state": "closed"
+        },
+        {
+          "id": 14,
+          "state": "closed"
+        },
+        {
+          "id": 13,
+          "state": "closed"
+        },
+        {
+          "id": 12,
+          "state": "closed"
+        },
+        {
+          "id": 11,
+          "state": "closed"
+        },
+        {
+          "id": 10,
+          "state": "closed"
+        },
+        {
+          "id": 9,
+          "state": "closed"
+        },
+        {
+          "id": 7,
+          "state": "closed"
+        },
+        {
+          "id": 1,
+          "state": "closed"
+        }
+      ],
+      "ideas": [
+        "IDEA-000001",
+        "IDEA-000002",
+        "IDEA-000003",
+        "IDEA-000004",
+        "IDEA-000005",
+        "IDEA-000006",
+        "IDEA-000007",
+        "IDEA-000008",
+        "IDEA-000009",
+        "IDEA-000010",
+        "IDEA-000011",
+        "IDEA-000020"
+      ],
+      "features": [
+        "FEAT-000001",
+        "FEAT-000002",
+        "FEAT-000003",
+        "FEAT-000004",
+        "FEAT-000005",
+        "FEAT-000006",
+        "FEAT-000007",
+        "FEAT-000008",
+        "FEAT-000009",
+        "FEAT-000010",
+        "FEAT-000011",
+        "FEAT-000012",
+        "FEAT-000013",
+        "FEAT-000014"
+      ]
+    }
+  },
+  "workPackages": [
+    {
+      "title": "W01 — Head exact baseline, native debt/claim and scope preflight; freeze strict policy/receipt/compatibility and minimal paths; stop if not lawfully claimable.",
+      "status": "Preparation advanced; native claim blocked",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/120#issuecomment-7352560236",
+      "data": {
+        "source": "Recorded design; status from latest #120 preparation receipt"
+      }
+    },
+    {
+      "title": "W02 — regression-first witnesses using bounded synthetic GitHub API fixtures and preserved Schedule HQ 12-criterion staged record; no live adopter writes.",
+      "status": "Not established; held behind execution authority",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/120#issuecomment-7352560236",
+      "data": {
+        "source": "Recorded design; status from latest #120 preparation receipt"
+      }
+    },
+    {
+      "title": "W03 — typed matrix, deferral eligibility, successor proof, owner digest and exact premerge advisory evaluation; strict v1 isolation.",
+      "status": "Not established; held behind execution authority",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/120#issuecomment-7352560236",
+      "data": {
+        "source": "Recorded design; status from latest #120 preparation receipt"
+      }
+    },
+    {
+      "title": "W04 — actual-main bounded integration receipt, debt/inspect and owner-controlled closure semantics, replay and old-reader protections; preserve previous archives.",
+      "status": "Not established; held behind execution authority",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/120#issuecomment-7352560236",
+      "data": {
+        "source": "Recorded design; status from latest #120 preparation receipt"
+      }
+    },
+    {
+      "title": "W05 — package lifecycle compatibility and exact staged recovery plan; no actual installation.",
+      "status": "Not established; held behind execution authority",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/120#issuecomment-7352560236",
+      "data": {
+        "source": "Recorded design; status from latest #120 preparation receipt"
+      }
+    },
+    {
+      "title": "W06 — ordinary Ubuntu/Windows, inherited regression obligations, routine exact-head review/CodeRabbit where applicable; same-agent Internal Auditor and Head return with exact candidate, all evidence and limitations. Stop for owner integration approval.",
+      "status": "Not established; held behind execution authority",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/issues/120#issuecomment-7352560236",
+      "data": {
+        "source": "Recorded design; status from latest #120 preparation receipt"
+      }
     }
   ]
 }
