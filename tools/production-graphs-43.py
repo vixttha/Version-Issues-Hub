@@ -49,7 +49,8 @@ def verify(folder, current_run=True):
                 native(archive,{**r,k:v},"code-verify",False)
             raw=target/"graph.json"; saved=raw.read_bytes()
             raw.write_bytes(saved+b" "); native(archive,r,"code-verify",False); raw.write_bytes(saved)
-            dump(target/"receipt.json",{**r,"production_integrated":False}); native(archive,r,"code-verify",False)
+            for k,v in [("production_integrated",False),("tree","0"*40),("canonical","0"*40),("pr",999),("source_kind","development_snapshot"),("historical_test_claim",True)]:
+                dump(target/"receipt.json",{**r,k:v}); native(archive,r,"code-verify",False)
         print("Verified",r["source"],r["nodes"],r["edges"],r["graph_sha256"],flush=True)
 def build():
     workspace=Path(os.environ["GITHUB_WORKSPACE"])
