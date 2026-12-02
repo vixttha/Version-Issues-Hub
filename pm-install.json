@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "product": "Project Manager",
-  "version": "v0.0.1",
+  "version": "v0.0.1.1",
   "mode": "template",
   "layers": [
     1,
@@ -14,5 +14,7 @@
   "template_source": null,
   "cost_target_usd": 0,
   "authority": "read-only sources; owner-approved own workspace writes",
-  "status": "candidate"
+  "status": "candidate",
+  "profile_schema": 1,
+  "renderer_revision": "PM-STAB-011"
 }
