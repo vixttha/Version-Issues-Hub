@@ -1,8 +1,8 @@
 # Version-Issues-Hub Ideas and Features
 
-## Current catalog — .43 reconciliation candidate
+## Current catalog — Provenistem v0.0.2.23
 
-Start with [the current-state reconciliation](reconciliation/README.md) and [machine-readable catalog](reconciliation/catalog.json). Candidate inventory: 20 ideas (including eight exact recovered research records), 14 historical feature records, 43 assigned checkpoints and 144 immutable criteria. Current feature interpretation is in the reconciliation, not inferred from historic lifecycle fields. The candidate is review-only, not owner acceptance. Review candidate uses Provenistem v0.0.2.23 from the exact integrated upstream source; canonical installation remains v0.0.2 until qualification. See [upgrade receipt and preservation boundary](VIB-ADOPTION.md). No VIB authority or source changes.
+Installed by [PR #121](https://github.com/vixttha/Version-Issues-Hub/pull/121) at `0a484a07bfb72c1b33aee77011b0932463114971`; [post-merge qualification](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46949184309) passed. Start with [VIB purpose and catalog organization](reconciliation/ORGANIZATION.md) (proposed navigation and conflict interpretations), then the [historical .43 reconciliation snapshot](reconciliation/README.md) and [machine-readable observation](reconciliation/catalog.json). 20 ideas, 14 feature records, 43 assigned checkpoints and 144 immutable criteria at the recovered baseline. The snapshot retains its original candidate-era wording and metadata for history; it is not a live installed-version report. See [upgrade receipt](VIB-ADOPTION.md). No product requirement, status promotion, authority or source change is implied.
 
 ## Historical project navigation (retained verbatim below)
 

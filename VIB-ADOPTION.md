@@ -1,3 +1,9 @@
+# VIB Provenistem adoption — accepted installation
+
+Provenistem v0.0.2.23 is installed on the canonical Provenistem branch by [PR #121](https://github.com/vixttha/Version-Issues-Hub/pull/121) at `0a484a07bfb72c1b33aee77011b0932463114971`. The accepted package source is `1b19e2b6f64cd93134a82fb0d599c450e9e62abf`. All 34 original/recovered record blobs, 33 exact distribution files, the two populated indexes, historical MIT notice and immutable ledger observation were preserved. [Source qualification](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46948288922), [proposed merge qualification](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46948198163) and [actual merge qualification](https://github.com/vixttha/Version-Issues-Hub/actions/runs/46949184309) each passed three jobs. No stable upstream release or product VIB qualification implied.
+
+## Original upgrade candidate record (historical, preserved verbatim)
+
 # VIB Provenistem adoption — v0.0.2.23 candidate
 
 **State:** Review candidate; not canonical integration or upstream release. Owner requested latest Provenistem inside VIB. Product main and canonical VIB state are outside this scope.
