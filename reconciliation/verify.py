@@ -21,11 +21,14 @@ def main():
     require(ids == expected, "record inventory")
     preserved = d["preserved_records"] + d["recovered_records"]
     require(len(preserved) == 34 and len({r["path"] for r in preserved}) == 34, "preservation inventory")
+    expected_paths = {f"{kind}/records/{i}.json" for kind, prefix in (("ideas", "IDEA-"), ("features", "FEAT-")) for i in expected if i.startswith(prefix)}
+    require({r["path"] for r in preserved} == expected_paths, "exact preservation path coverage")
     for r in preserved:
         require(blob(r["path"]) == r["sha"], "changed record: " + r["path"])
     require({r["id"] for r in d["ideas"]} == {i for i in ids if i.startswith("IDEA-")} and len(d["ideas"]) == 20, "idea coverage")
     require({r["id"] for r in d["features"]} == {i for i in ids if i.startswith("FEAT-")} and len(d["features"]) == 14, "feature coverage")
     require(all(r["verified"] is False for r in d["features"]), "unsupported verification promotion")
+    require({r["issue"] for r in d["open_issues"] if r["status"] == "deferred_checkpoint"} <= {r["issue"] for r in ledger["issues"] if r["state"] == "deferred"}, "deferred issue consistency")
     rows = ledger["issues"]
     require(len(rows) == 43 and sum(len(r["acceptance"]) for r in rows) == 144, "checkpoint or criterion count")
     require(sum(r["state"] == "integrated" for r in rows) == 33 and sum(r["state"] == "deferred" for r in rows) == 10, "dispositions")
@@ -37,7 +40,7 @@ def main():
     versions = {r["version"] for r in rows}
     require(len(areas) == len(d["coverage_areas"]) == 26, "coverage areas")
     for a in d["coverage_areas"]:
-        require(bool(a["feature_ids"]) and set(a["feature_ids"]) <= ids and set(a["checkpoints"]) <= versions, "area references")
+        require(bool(a["feature_ids"]) and set(a["feature_ids"]) <= {i for i in ids if i.startswith("FEAT-")} and set(a["checkpoints"]) <= versions, "area references")
     for a in d["checkpoints"]:
         require(bool(a["coverage_areas"]) and set(a["coverage_areas"]) <= areas, "checkpoint area references")
         require(set(a["coverage_areas"]) == {x["key"] for x in d["coverage_areas"] if a["version"] in x["checkpoints"]}, "reciprocal checkpoint area mapping")
