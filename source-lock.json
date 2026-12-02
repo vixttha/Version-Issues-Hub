@@ -1,0 +1,154 @@
+{
+  "schema": 1,
+  "repository": "vixttha/Version-Issues-Hub",
+  "refs": {
+    "main": "7aeff32a060e693af48fbbc385721b7b40065380",
+    "Version-Issues-Hub": "d15dc8df0adc4112677bf3adb36fdf7c4e90afb2",
+    "Brand-Identity": "8ada6942a36ba1e830890dcc3f6cf2e557d94b45"
+  },
+  "historical_example": "a131df86537e60daeb2a77c366f4377f66010a7f",
+  "technique_catalog": "88feb6971d2f49c530535f09d0defb1e9e1808bf",
+  "selection_baseline": "ac2c37335ad6ea712ea12852774191cd2586e453",
+  "observation": {
+    "issue": 96,
+    "github_issue_state": "closed",
+    "pull_request": 107,
+    "merged": true,
+    "merge_sha": "7aeff32a060e693af48fbbc385721b7b40065380",
+    "public_releases_observed": 0
+  },
+  "head_acceptance": {
+    "status": "accepted_bounded_incident_only",
+    "canonical_commit": "d15dc8df0adc4112677bf3adb36fdf7c4e90afb2",
+    "canonical_parent": "091ced289f90b9784cc087f24104d337cad987ff",
+    "product_sync_pr": 107,
+    "product_merge_sha": "7aeff32a060e693af48fbbc385721b7b40065380",
+    "closure_state": "closed",
+    "closure_event_id": 37586012361,
+    "closure_event_commit": "824c13ac7a8970c887a0d31a0640c694715973cf",
+    "closure_event_time": "2026-11-29T01:46:18Z",
+    "strict_validation": "BLOCKED",
+    "runtime_recovery_pr": 106,
+    "runtime_recovery_merge_sha": "c8d14165a832ea21085338a15aa4950b16f850c9",
+    "installed_package_commit": "f159ade0c40350e0db88fce1216c3eb2c66e554b",
+    "installed_source_sha": "c8d14165a832ea21085338a15aa4950b16f850c9",
+    "runtime_verification_run": 46354659160,
+    "runtime_verification_attempt": 2,
+    "issue_comment_id": 7285824131
+  },
+  "claims": [
+    {
+      "id": "issue-checkpoints",
+      "claim": "Issue-linked version allocation and a durable record of acceptance criteria, fix identity and handoff.",
+      "sources": [
+        "tools/checkpoint.py",
+        "tools/session.py",
+        "install/branch/WORKFLOW.md"
+      ],
+      "tests": [
+        "tests/test_checkpoint.py",
+        "tests/test_session.py"
+      ],
+      "boundary": "Source and test locations, not a new test verdict."
+    },
+    {
+      "id": "solo-workflow",
+      "claim": "These are five sequential responsibilities of the **same agent**, not five agents.",
+      "sources": [
+        "AGENTS.md",
+        "install/branch/WORKFLOW.md",
+        "install/branch/STANDARD.md"
+      ],
+      "tests": [
+        "tests/test_session.py"
+      ],
+      "boundary": "Owner law; no independent-host qualification."
+    },
+    {
+      "id": "lifecycle",
+      "claim": "Read-only inspection, revision-bound evidence evaluation and owner-controlled installation and lifecycle operations.",
+      "sources": [
+        "tools/session.py",
+        "tools/standard.py",
+        "tools/install.py",
+        "tools/lifecycle.py"
+      ],
+      "tests": [
+        "tests/test_session.py",
+        "tests/test_standard.py",
+        "tests/test_install.py",
+        "tests/test_lifecycle.py"
+      ],
+      "boundary": "Source references, not universal compatibility."
+    },
+    {
+      "id": "integration",
+      "claim": "An explicit separation between engineering completion, product integration, issue closure and release.",
+      "sources": [
+        "install/branch/STANDARD.md",
+        "install/branch/WORKFLOW.md",
+        "AGENTS.md"
+      ],
+      "tests": [
+        "tests/test_session.py",
+        "tests/test_standard.py"
+      ],
+      "boundary": "No integration or closure inferred."
+    },
+    {
+      "id": "isolation",
+      "claim": "Never merge the dedicated VIB installation branch into product source.",
+      "sources": [
+        "install/branch/README.md",
+        "install/branch/WORKFLOW.md",
+        "tools/install.py"
+      ],
+      "tests": [
+        "tests/test_install.py"
+      ],
+      "boundary": "Policy and design, not arbitrary write enforcement."
+    },
+    {
+      "id": "standalone",
+      "claim": "Standard VIB works without another ecosystem tool, mandatory AI provider, GitHub App, branch protection, external database or paid execution service.",
+      "sources": [
+        "ENGINEERING-LAWS.md",
+        "install/branch/STANDARD.md"
+      ],
+      "tests": [],
+      "boundary": "Standard design; optional enforcement separate."
+    },
+    {
+      "id": "license",
+      "claim": "PolyForm Strict 1.0.0 applies to the specified original licensable package portions",
+      "sources": [
+        "LICENSE",
+        "VIB-NOTICE.md"
+      ],
+      "tests": [],
+      "boundary": "License and notice govern."
+    }
+  ],
+  "source_blobs": {
+    "AGENTS.md": "abd9c17ceb3418118858c326cee9c4fbb611c6f3",
+    "ENGINEERING-LAWS.md": "f0b7582cedb8e903b2549a737d40056b713c6d07",
+    "LICENSE": "90abd0e6c64a135f42451762337a397bf27f4862",
+    "VIB-NOTICE.md": "70dd8710828a38118965be3ca8be32457d106789",
+    "install/branch/README.md": "b94553fae7bd487c7a843aadcaf339ea2ecf46e6",
+    "install/branch/STANDARD.md": "e08031e41d0557692ce6e2961c6c1cf9f38d753b",
+    "install/branch/WORKFLOW.md": "970ec6da9a707e72e2ee459d54c0729edf08ffe9",
+    "tests/test_checkpoint.py": "242b3f37fc0769ad930d2369aa8599a0b9fef885",
+    "tests/test_install.py": "968d08c4cbf3f3094f64a7def7f959df08d92d82",
+    "tests/test_lifecycle.py": "8b81afeefcb59b868b85aa1c1c85c58b143e5387",
+    "tests/test_session.py": "34400775f568dc60e9afc9276865225b78f5ab2d",
+    "tests/test_standard.py": "8ec3d78217373003d36a44b2af27a21338df8d03",
+    "tools/checkpoint.py": "23f289cdf802a23789e39aeeffa626a704e035dd",
+    "tools/install.py": "1f44dedecf23afb28a120f4d79ec0b66c1a3ee84",
+    "tools/lifecycle.py": "74d160ffd14fd781407df47d332c570ae73bda31",
+    "tools/session.py": "bc0f6e023ce9a194f9f762c69502dc1a66113514",
+    "tools/standard.py": "c18fd88a5655a2e635bccd4f682920f09a6c17fe"
+  },
+  "publication": "draft_only",
+  "publication_docs_sha": "0970644a772ed063208d4f6642a05a44b714fcea",
+  "publication_target": "main:README.md"
+}
