@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "product": "Project Manager",
+  "version": "v0.0.1",
+  "mode": "template",
+  "layers": [
+    1,
+    2,
+    3
+  ],
+  "bnai_reference": "6a8be841910a2b957907dd969f6ff5c6420dafd1",
+  "repository": null,
+  "branch": null,
+  "template_source": null,
+  "cost_target_usd": 0,
+  "authority": "read-only sources; owner-approved own workspace writes",
+  "status": "candidate"
+}

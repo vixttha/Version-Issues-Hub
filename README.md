@@ -1,0 +1,3 @@
+# Project Manager — v0.0.1 candidate
+
+Independent BNAI Layers 1–3 engineering intelligence workspace. Open [dashboard.html](dashboard.html) by downloading the file and opening it in a browser. No network calls, paid service, required CLI or MCP server. GitHub is durable storage, not a live HTML host. Start with [AGENTS.md](AGENTS.md), [WORKFLOW.md](WORKFLOW.md), [manifest](pm-install.json) and [skills](skills/README.md). Template contains no adopter records. Project Manager only writes its own authorized workspace. Not qualified or released. Use the existing host's authorized GitHub access; no additional subscription required. Public-safe exports only on public refs.

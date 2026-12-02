@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "project": "Unconfigured project",
+  "repository": null,
+  "observed": null,
+  "coverage": "EMPTY TEMPLATE — configure an adopter before collecting data",
+  "sources": [],
+  "issues": [],
+  "prs": [],
+  "checkpoints": [],
+  "ideas": [],
+  "features": [],
+  "graphs": [],
+  "findings": [],
+  "history": [],
+  "decisions": [],
+  "work": [],
+  "dependencies": [],
+  "tests": [],
+  "active": null,
+  "notes": []
+}
