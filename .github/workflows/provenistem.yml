@@ -1,7 +1,7 @@
 name: Provenistem catalog
 on:
   push:
-    branches: [Provenistem]
+    branches: [Provenistem, review/provenistem-043-catalog-recovery]
   pull_request:
     branches: [Provenistem]
 permissions:
@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: vixttha/Provenistem
-          ref: d64d0c73538e79af0292642c1f23bafe2e979ec0
+          ref: 1b19e2b6f64cd93134a82fb0d599c450e9e62abf
           path: upstream
           persist-credentials: false
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
@@ -34,11 +34,15 @@ jobs:
       - name: Verify the blank starter and its regression suite
         working-directory: upstream/packages/provenistem
         run: |
-          python tools/library.py check --expect-empty
-          python -m unittest discover -s tests -v
+          python -B tools/library.py check --expect-empty
+          python -B -m unittest discover -s tests -v
       - name: Verify the populated project catalog
         working-directory: catalog
-        run: python tools/library.py check
+        run: |
+          python -B tools/library.py check
+          python -B reconciliation/verify.py
+      - name: Compare exact upstream distribution to populated host (read only)
+        run: python -B upstream/packages/provenistem/tools/adopter.py catalog --source upstream/packages/provenistem --profile full
       - name: Verify that the catalog checkout stayed clean
         working-directory: catalog
         shell: bash
