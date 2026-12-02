@@ -1,0 +1,6 @@
+---
+name: feature-intelligence
+description: Read feature records, original criteria and explicit idea relations; distinguish claims from tests.
+---
+# feature-intelligence
+Read AGENTS.md and WORKFLOW.md at the installed revision. Read feature records, original criteria and explicit idea relations; distinguish claims from tests. Return target and source pins, observations, limitations and next action. Do not mutate canonical sources or act outside the authorized Project Manager workspace.

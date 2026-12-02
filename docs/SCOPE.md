@@ -1,0 +1,3 @@
+# Initial implementation scope
+
+Derived from VIB-CC-001 revisions 1–2 and owner-selected Project Manager v0.0.1. Six workspaces, 20 navigable views, 12 skills, read-only source data, controlled refresh, portable HTML. Initial views use shared search and expandable source records. Graph metadata is not a live graph renderer; full archive inventory, visual graph rendering, exact feature mapping, snapshot comparisons, automated collector and public hosting remain follow-up. No mandatory backend or dedicated CLI/MCP. No VIB .44 changes. Reference BNAI revision: https://github.com/vixttha/BNAI-Branch-native-agent-infrastructure/tree/6a8be841910a2b957907dd969f6ff5c6420dafd1

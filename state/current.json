@@ -1,0 +1,660 @@
+{
+  "schema": 1,
+  "project": "Version-Issues-Hub",
+  "repository": "vixttha/Version-Issues-Hub",
+  "observed": "2026-12-02",
+  "coverage": "Partial collection — indexed ideas only; other sources pending. No zero count is an assertion of absence.",
+  "sources": [
+    {
+      "title": "Provenistem ideas",
+      "name": "Provenistem ideas",
+      "status": "All indexed records retrieved; directory enumeration not performed",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/ideas/INDEX.md",
+      "data": {
+        "ref": "b090c1107f4f228f318ad3a2bb240d4f3da5a91e",
+        "count": 12
+      }
+    }
+  ],
+  "issues": [],
+  "prs": [],
+  "checkpoints": [],
+  "ideas": [
+    {
+      "id": "IDEA-000001",
+      "title": "IDEA-000001 · One stable version per accepted GitHub issue",
+      "status": "captured",
+      "summary": "Assign a stable four-part development version when the issue enters scope. Keep issue identity independent from the numeric suffix and preserve assignments through retries.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/ideas/records/IDEA-000001.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000001",
+        "title": "One stable version per accepted GitHub issue",
+        "summary": "Assign a stable four-part development version when the issue enters scope. Keep issue identity independent from the numeric suffix and preserve assignments through retries.",
+        "kind": "process",
+        "origin": {
+          "created_by": "joint",
+          "source": "Version-Issues-Hub planning, 2026-11-20, https://github.com/vixttha/Version-Issues-Hub/issues/1"
+        },
+        "lifecycle_status": "captured",
+        "implementation_status": "not_planned",
+        "testing": {
+          "status": "untested"
+        },
+        "importance": "high",
+        "complexity": "unknown",
+        "categories": [
+          "versioning"
+        ],
+        "benefits": [
+          "Find issue, revision and outcome from a single development version."
+        ],
+        "risks": [
+          "Uncoordinated allocation can duplicate or reuse a number."
+        ],
+        "related_ideas": [],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "The draft workflow records this design direction.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "a7e4528740b6a72d16a58b53eefa53f521051950",
+            "path": "docs/v0.0.0.1.md"
+          }
+        ]
+      }
+    },
+    {
+      "id": "IDEA-000002",
+      "title": "IDEA-000002 · One active VIB writer across hosts",
+      "status": "captured",
+      "summary": "Use the same Head, Worker, Validate, Internal Auditor and Head sequence from ChatGPT or another harness, using GitHub records as the handoff.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/ideas/records/IDEA-000002.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000002",
+        "title": "One active VIB writer across hosts",
+        "summary": "Use the same Head, Worker, Validate, Internal Auditor and Head sequence from ChatGPT or another harness, using GitHub records as the handoff.",
+        "kind": "process",
+        "origin": {
+          "created_by": "joint",
+          "source": "Version-Issues-Hub planning, 2026-11-20, https://github.com/vixttha/Version-Issues-Hub/issues/1"
+        },
+        "lifecycle_status": "captured",
+        "implementation_status": "not_planned",
+        "testing": {
+          "status": "untested"
+        },
+        "importance": "high",
+        "complexity": "unknown",
+        "categories": [
+          "workflow"
+        ],
+        "benefits": [
+          "A solo owner can authorize a batch and review the results together."
+        ],
+        "risks": [
+          "An unclear handoff can make two sessions act on the same assignment."
+        ],
+        "related_ideas": [],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "The draft workflow records this design direction.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "a7e4528740b6a72d16a58b53eefa53f521051950",
+            "path": "docs/v0.0.0.1.md"
+          }
+        ]
+      }
+    },
+    {
+      "id": "IDEA-000003",
+      "title": "IDEA-000003 · Tie acceptance evidence to the tested revision",
+      "status": "captured",
+      "summary": "Record the original behavior, acceptance case, effective checkout, CI result and run attempt by issue version, including issues sharing a batch.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/ideas/records/IDEA-000003.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000003",
+        "title": "Tie acceptance evidence to the tested revision",
+        "summary": "Record the original behavior, acceptance case, effective checkout, CI result and run attempt by issue version, including issues sharing a batch.",
+        "kind": "process",
+        "origin": {
+          "created_by": "joint",
+          "source": "Version-Issues-Hub planning, 2026-11-20, https://github.com/vixttha/Version-Issues-Hub/issues/1"
+        },
+        "lifecycle_status": "captured",
+        "implementation_status": "not_planned",
+        "testing": {
+          "status": "untested"
+        },
+        "importance": "high",
+        "complexity": "unknown",
+        "categories": [
+          "verification"
+        ],
+        "benefits": [
+          "A green result remains traceable after a PR changes."
+        ],
+        "risks": [
+          "Branch checks, proposed-merge checks, and final merged commits can be confused."
+        ],
+        "related_ideas": [],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "The draft workflow records this design direction.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "a7e4528740b6a72d16a58b53eefa53f521051950",
+            "path": "docs/v0.0.0.1.md"
+          }
+        ]
+      }
+    },
+    {
+      "id": "IDEA-000004",
+      "title": "IDEA-000004 · Let GitHub prove the required merge check",
+      "status": "parked",
+      "summary": "Test the version-policy check with valid and invalid changes on a disposable protected branch before adopting it on product branches. Parked as a possible future VIB feature. Standard VIB and its v0.0.1 release do not require live hard enforcement, a GitHub App, or rulesets.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/ideas/records/IDEA-000004.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000004",
+        "title": "Let GitHub prove the required merge check",
+        "summary": "Test the version-policy check with valid and invalid changes on a disposable protected branch before adopting it on product branches. Parked as a possible future VIB feature. Standard VIB and its v0.0.1 release do not require live hard enforcement, a GitHub App, or rulesets.",
+        "kind": "architecture",
+        "origin": {
+          "created_by": "joint",
+          "source": "Version-Issues-Hub planning, 2026-11-20, https://github.com/vixttha/Version-Issues-Hub/issues/1"
+        },
+        "lifecycle_status": "parked",
+        "implementation_status": "not_planned",
+        "testing": {
+          "status": "untested"
+        },
+        "importance": "high",
+        "complexity": "unknown",
+        "categories": [
+          "enforcement"
+        ],
+        "benefits": [
+          "The project can demonstrate that a failing verdict prevents a merge."
+        ],
+        "risks": [
+          "A green or red workflow alone cannot establish the active ruleset's behavior."
+        ],
+        "related_ideas": [],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "The draft workflow records this design direction.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "a7e4528740b6a72d16a58b53eefa53f521051950",
+            "path": "docs/v0.0.0.1.md"
+          }
+        ],
+        "decision": {
+          "decided_by": "owner",
+          "decided_at": "2026-11-25T23:27:57Z",
+          "reason": "Keep optional trusted GitHub merge enforcement as a Provenistem idea for future consideration. Defer live App-backed qualification and the linked pilot. Preserve the existing work and evidence for VIB issues #12, #14, and #34. Resume only through a later owner decision."
+        }
+      }
+    },
+    {
+      "id": "IDEA-000005",
+      "title": "IDEA-000005 · Keep public development and product readiness distinct",
+      "status": "captured",
+      "summary": "Use v0.0.x development lines with four-part issue versions. Use a public-ready v0.x release only after the owner's readiness decision.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/ideas/records/IDEA-000005.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000005",
+        "title": "Keep public development and product readiness distinct",
+        "summary": "Use v0.0.x development lines with four-part issue versions. Use a public-ready v0.x release only after the owner's readiness decision.",
+        "kind": "product",
+        "origin": {
+          "created_by": "joint",
+          "source": "Version-Issues-Hub planning, 2026-11-20, https://github.com/vixttha/Version-Issues-Hub/issues/1"
+        },
+        "lifecycle_status": "captured",
+        "implementation_status": "not_planned",
+        "testing": {
+          "status": "untested"
+        },
+        "importance": "high",
+        "complexity": "unknown",
+        "categories": [
+          "release"
+        ],
+        "benefits": [
+          "Public-runner use does not imply product readiness."
+        ],
+        "risks": [
+          "Version labels can be confused with release approval unless recorded explicitly."
+        ],
+        "related_ideas": [],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "The draft workflow records this design direction.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "a7e4528740b6a72d16a58b53eefa53f521051950",
+            "path": "docs/v0.0.0.1.md"
+          }
+        ]
+      }
+    },
+    {
+      "id": "IDEA-000006",
+      "title": "IDEA-000006 · Derive an evidence map from project records",
+      "status": "captured",
+      "summary": "Use Graphify to help people and agents move between the checkpoint plan, linked ideas, and planned capabilities. Extend it to actual fix and CI evidence when available.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/ideas/records/IDEA-000006.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000006",
+        "title": "Derive an evidence map from project records",
+        "summary": "Use Graphify to help people and agents move between the checkpoint plan, linked ideas, and planned capabilities. Extend it to actual fix and CI evidence when available.",
+        "kind": "feature",
+        "origin": {
+          "created_by": "joint",
+          "source": "Version-Issues-Hub planning, 2026-11-20, https://github.com/vixttha/Version-Issues-Hub/issues/1"
+        },
+        "lifecycle_status": "captured",
+        "implementation_status": "not_planned",
+        "testing": {
+          "status": "untested"
+        },
+        "importance": "medium",
+        "complexity": "unknown",
+        "categories": [
+          "navigation"
+        ],
+        "benefits": [
+          "A fresh session can recover project context quickly."
+        ],
+        "risks": [
+          "A graph edge can be misread as proof of implementation if its scope is unclear."
+        ],
+        "related_ideas": [],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "The draft workflow records this design direction.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "a7e4528740b6a72d16a58b53eefa53f521051950",
+            "path": "docs/v0.0.0.1.md"
+          }
+        ]
+      }
+    },
+    {
+      "id": "IDEA-000007",
+      "title": "IDEA-000007 · Independent agent handoff acceptance",
+      "status": "captured",
+      "summary": "Test discovery and recovery in genuinely fresh compatible LLM sessions without shared conversation state.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/ideas/records/IDEA-000007.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000007",
+        "title": "Independent agent handoff acceptance",
+        "summary": "Test discovery and recovery in genuinely fresh compatible LLM sessions without shared conversation state.",
+        "kind": "research",
+        "origin": {
+          "created_by": "joint",
+          "source": "VIB Phase 4 acceptance issue #37"
+        },
+        "lifecycle_status": "captured",
+        "implementation_status": "not_planned",
+        "testing": {
+          "status": "untested"
+        },
+        "importance": "high",
+        "complexity": "unknown",
+        "categories": [
+          "agent portability"
+        ],
+        "benefits": [
+          "Distinguishes actual model behavior from deterministic process recovery."
+        ],
+        "risks": [
+          "Unknown model configuration or shared history invalidates independence."
+        ],
+        "related_ideas": [
+          "IDEA-000002",
+          "IDEA-000006"
+        ],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "Independent host acceptance remains open.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "4fc9ac47462101b941ea2f78fc939d42a9de0032",
+            "path": "docs/v0.0.0.19.md"
+          }
+        ]
+      }
+    },
+    {
+      "id": "IDEA-000008",
+      "title": "IDEA-000008 · Agent-count-independent VIB workflow scalability",
+      "status": "adopted",
+      "summary": "Don't change the way an agent uses VIB. Change the way VIB handles multiple agents using it. Preserve Head → Worker → Validate → Internal Auditor → Head for each independent owner-authorized assignment; qualify one to 100 simulated clients without requiring a fixed team or new agents. Retain stable issue versions, exact evidence, dedicated installation branch and owner authority.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/ideas/records/IDEA-000008.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000008",
+        "title": "Agent-count-independent VIB workflow scalability",
+        "summary": "Don't change the way an agent uses VIB. Change the way VIB handles multiple agents using it. Preserve Head → Worker → Validate → Internal Auditor → Head for each independent owner-authorized assignment; qualify one to 100 simulated clients without requiring a fixed team or new agents. Retain stable issue versions, exact evidence, dedicated installation branch and owner authority.",
+        "kind": "architecture",
+        "origin": {
+          "created_by": "joint",
+          "source": "Owner-approved direction 2026-11-25, recorded in https://github.com/vixttha/Version-Issues-Hub/issues/53 (VIB-PARALLEL-INDEPENDENCE-001)."
+        },
+        "lifecycle_status": "adopted",
+        "implementation_status": "planned",
+        "testing": {
+          "status": "planned"
+        },
+        "importance": "critical",
+        "complexity": "very_high",
+        "categories": [
+          "workflow",
+          "parallel development",
+          "agent independence",
+          "verification",
+          "recovery"
+        ],
+        "benefits": [
+          "Independent ChatGPT or compatible agent sessions do not require another thread to coordinate or validate routine work.",
+          "Persistent issue-level state and conflict-safe version allocation preserve progress and reduce redundant coordination.",
+          "Preserve existing Solo behavior and qualify scalability without delaying the current release."
+        ],
+        "risks": [
+          "Concurrent claims or stale writes may duplicate checkpoint assignments or lose state unless atomic non-force updates and idempotent retry are verified.",
+          "Overlapping changes may invalidate evidence; lane isolation cannot eliminate real code dependencies.",
+          "Self-review is not independent review, and Standard VIB does not enforce GitHub merges.",
+          "Unbounded expansion may delay releases; qualify 1–100 simulated clients, separate real host trials and measure actual completion benefit."
+        ],
+        "related_ideas": [
+          "IDEA-000001",
+          "IDEA-000002",
+          "IDEA-000003",
+          "IDEA-000007"
+        ],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "Existing source defines one active Worker; future qualified migration changes only the global active slot restriction, not the five-stage workflow.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "44573ae95e143116caacd891c842065a6d32743f",
+            "path": "install/branch/WORKFLOW.md"
+          },
+          {
+            "relation": "context",
+            "claim": "All six ecosystem laws remain in force; no mandatory coordinator or dependencies.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "44573ae95e143116caacd891c842065a6d32743f",
+            "path": "ENGINEERING-LAWS.md"
+          },
+          {
+            "relation": "context",
+            "claim": "Original single-writer idea is preserved as historical context and Solo mode.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "be2b4224dade8dc297f5be59b7e94847f5e2e75e",
+            "path": "ideas/records/IDEA-000002.json"
+          }
+        ],
+        "decision": {
+          "decided_by": "owner",
+          "decided_at": "2026-11-25T17:49:24Z",
+          "reason": "Owner approved the architecture direction; timestamp records public decision issue creation, not exact chat approval time. See https://github.com/vixttha/Version-Issues-Hub/issues/53. No implementation, integration or release acceptance is asserted. Owner subsequently locked the exact scalability principle in issue #53 on 2026-11-25; five agents was an example, not a deployment plan. Research only; no active release or installation changes authorized."
+        }
+      }
+    },
+    {
+      "id": "IDEA-000009",
+      "title": "IDEA-000009 · Permanent project-local VIB identity",
+      "status": "adopted",
+      "summary": "VIB is a permanent dedicated Version-Issues-Hub branch inside each adopter's GitHub repository, not a hosted service or orchestration system. Preserve the five-stage workflow, stable checkpoints, six laws and owner-controlled lifecycle.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/ideas/records/IDEA-000009.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000009",
+        "title": "Permanent project-local VIB identity",
+        "summary": "VIB is a permanent dedicated Version-Issues-Hub branch inside each adopter's GitHub repository, not a hosted service or orchestration system. Preserve the five-stage workflow, stable checkpoints, six laws and owner-controlled lifecycle.",
+        "kind": "product",
+        "origin": {
+          "created_by": "joint",
+          "source": "https://github.com/vixttha/Version-Issues-Hub/issues/9#issuecomment-7172184112"
+        },
+        "lifecycle_status": "adopted",
+        "implementation_status": "not_applicable",
+        "testing": {
+          "status": "untested"
+        },
+        "importance": "high",
+        "complexity": "high",
+        "categories": [
+          "product identity",
+          "standalone installation"
+        ],
+        "benefits": [
+          "Persistent engineering state independent of agent sessions."
+        ],
+        "risks": [
+          "Permanent does not imply branch protection or immutable refs; explicit archival and retirement remain supported."
+        ],
+        "related_ideas": [
+          "IDEA-000001",
+          "IDEA-000008"
+        ],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "Existing six laws remain unchanged.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "7ae6626e44d01d29b11968da28e6debd816f8c06",
+            "path": "ENGINEERING-LAWS.md"
+          },
+          {
+            "relation": "context",
+            "claim": "Dedicated branch entrypoint and owner authority.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "7ae6626e44d01d29b11968da28e6debd816f8c06",
+            "path": "install/branch/AGENTS.md"
+          }
+        ],
+        "decision": {
+          "decided_by": "owner",
+          "decided_at": "2026-11-25T19:21:31Z",
+          "reason": "Owner approved product identity and evidence principle; timestamp is the canonical GitHub decision record, not chat timestamp. https://github.com/vixttha/Version-Issues-Hub/issues/9#issuecomment-7172184112"
+        }
+      }
+    },
+    {
+      "id": "IDEA-000010",
+      "title": "IDEA-000010 · Issue-specific reuse of verified evidence",
+      "status": "adopted",
+      "summary": "Reuse verified evidence. Preserve its origin. Confirm its applicability. Revalidate affected or uncertain scope. Keep acceptance issue-specific and owner-controlled. No cross-revision proof substitution, mandatory cache or new agent role.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/ideas/records/IDEA-000010.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000010",
+        "title": "Issue-specific reuse of verified evidence",
+        "summary": "Reuse verified evidence. Preserve its origin. Confirm its applicability. Revalidate affected or uncertain scope. Keep acceptance issue-specific and owner-controlled. No cross-revision proof substitution, mandatory cache or new agent role.",
+        "kind": "process",
+        "origin": {
+          "created_by": "joint",
+          "source": "https://github.com/vixttha/Version-Issues-Hub/issues/9#issuecomment-7172184112"
+        },
+        "lifecycle_status": "adopted",
+        "implementation_status": "planned",
+        "testing": {
+          "status": "planned"
+        },
+        "importance": "high",
+        "complexity": "high",
+        "categories": [
+          "verification",
+          "persistence"
+        ],
+        "benefits": [
+          "Avoid unnecessary identical executions while preserving exact receipt provenance."
+        ],
+        "risks": [
+          "Missing, stale or uncertain proof requires revalidation; independent host trials and owner decisions cannot be inherited."
+        ],
+        "related_ideas": [
+          "IDEA-000003",
+          "IDEA-000008"
+        ],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "Candidate documents reuse after unrelated installed-state change with refreshed policy.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "6f6d7b8b29690bb7dac34f07e1a55b20a7e25cb7",
+            "path": "install/branch/WORKFLOW.md"
+          }
+        ],
+        "decision": {
+          "decided_by": "owner",
+          "decided_at": "2026-11-25T19:21:31Z",
+          "reason": "Owner approved product identity and evidence principle; timestamp is the canonical GitHub decision record, not chat timestamp. https://github.com/vixttha/Version-Issues-Hub/issues/9#issuecomment-7172184112"
+        }
+      }
+    },
+    {
+      "id": "IDEA-000011",
+      "title": "IDEA-000011 · Repository visibility and execution policy research",
+      "status": "exploring",
+      "summary": "Preserve current public free standard hosted runner policy. Explore private standard hosted allowance or owner-approved spend, private self-hosted runners and direct local execution as distinct provenance. No private execution approval or release gate is implied.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/ideas/records/IDEA-000011.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000011",
+        "title": "Repository visibility and execution policy research",
+        "summary": "Preserve current public free standard hosted runner policy. Explore private standard hosted allowance or owner-approved spend, private self-hosted runners and direct local execution as distinct provenance. No private execution approval or release gate is implied.",
+        "kind": "research",
+        "origin": {
+          "created_by": "joint",
+          "source": "https://github.com/vixttha/Version-Issues-Hub/issues/9#issuecomment-7172184112"
+        },
+        "lifecycle_status": "exploring",
+        "implementation_status": "not_planned",
+        "testing": {
+          "status": "untested"
+        },
+        "importance": "high",
+        "complexity": "high",
+        "categories": [
+          "privacy",
+          "execution policy",
+          "portability"
+        ],
+        "benefits": [
+          "Same branch and workflow across authorized environments."
+        ],
+        "risks": [
+          "Private evidence exposure, mutable local runner state, unexpected billing, visibility changes and false public-runner equivalence."
+        ],
+        "related_ideas": [
+          "IDEA-000003",
+          "IDEA-000009",
+          "IDEA-000010"
+        ],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "Current public-runner profile excludes private execution.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "7ae6626e44d01d29b11968da28e6debd816f8c06",
+            "path": "install/branch/STANDARD.md"
+          },
+          {
+            "relation": "context",
+            "claim": "Private target guard remains present.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "6f6d7b8b29690bb7dac34f07e1a55b20a7e25cb7",
+            "path": "tools/standard.py"
+          }
+        ]
+      }
+    },
+    {
+      "id": "IDEA-000020",
+      "title": "IDEA-000020 · Product-first permanent rebrand and commercial name clearance",
+      "status": "captured",
+      "summary": "Defer full product rebranding until engineering readiness is demonstrated and the owner explicitly authorizes the rebrand. The current Version-Issues-Hub name, VIB abbreviation, Circuit Industrial v2 logo, Cobalt Precision palette, slogans and existing visual assets remain frozen as an interim identity under VIB-BRAND-LOCK-001. No public rollout approval is granted for the README/homepage, website, documentation, official releases or marketing; internal review candidates may use unchanged existing assets without publication. Preserve current project and workflow identities, historical evidence and version mappings. The future rebrand should reflect the proven software, audience and value, and evaluate name, abbreviation, logo, palette, typography, slogans, messaging, accessibility and trademark conflicts before separate owner approval for commercial use and rollout. No registration, spending, renaming, release, or implementation is authorized by this record.",
+      "url": "https://github.com/vixttha/Version-Issues-Hub/blob/b090c1107f4f228f318ad3a2bb240d4f3da5a91e/ideas/records/IDEA-000020.json",
+      "data": {
+        "schema_version": 1,
+        "id": "IDEA-000020",
+        "title": "Product-first permanent rebrand and commercial name clearance",
+        "summary": "Defer full product rebranding until engineering readiness is demonstrated and the owner explicitly authorizes the rebrand. The current Version-Issues-Hub name, VIB abbreviation, Circuit Industrial v2 logo, Cobalt Precision palette, slogans and existing visual assets remain frozen as an interim identity under VIB-BRAND-LOCK-001. No public rollout approval is granted for the README/homepage, website, documentation, official releases or marketing; internal review candidates may use unchanged existing assets without publication. Preserve current project and workflow identities, historical evidence and version mappings. The future rebrand should reflect the proven software, audience and value, and evaluate name, abbreviation, logo, palette, typography, slogans, messaging, accessibility and trademark conflicts before separate owner approval for commercial use and rollout. No registration, spending, renaming, release, or implementation is authorized by this record.",
+        "kind": "product",
+        "origin": {
+          "created_by": "human",
+          "source": "Owner direction in project conversation, 2026-11-26; recorded as a future idea, not implementation approval."
+        },
+        "lifecycle_status": "captured",
+        "implementation_status": "not_planned",
+        "testing": {
+          "status": "untested"
+        },
+        "importance": "high",
+        "complexity": "high",
+        "categories": [
+          "branding",
+          "product identity",
+          "commercial readiness",
+          "release presentation"
+        ],
+        "benefits": [
+          "Establish product quality before choosing a permanent public identity.",
+          "Align the future brand with demonstrated capabilities and intended audience.",
+          "Separate visual approval, trademark review and public rollout authority."
+        ],
+        "risks": [
+          "Premature public promotion or renaming could confuse adopters and break durable links or branch discovery.",
+          "Potential trademark conflicts remain unassessed; perform preliminary clearance for shortlisted names, marks and slogans before commercial adoption.",
+          "Do not reinterpret the existing visual lock or .43 README candidate as public rollout approval."
+        ],
+        "related_ideas": [
+          "IDEA-000005",
+          "IDEA-000009"
+        ],
+        "evidence": [
+          {
+            "relation": "context",
+            "claim": "Existing owner-approved visual baseline is locked and public rollout and commercial clearance remain pending.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "388c6ef968aa15edf3caa34e9de6819dcda24e7f",
+            "path": "brand-identity/08-review/BRAND-LOCK.md"
+          },
+          {
+            "relation": "context",
+            "claim": "Exact approved assets, palette, slogans and change-control limitations.",
+            "repository": "vixttha/Version-Issues-Hub",
+            "commit": "388c6ef968aa15edf3caa34e9de6819dcda24e7f",
+            "path": "brand-identity/08-review/brand-lock.json"
+          }
+        ]
+      }
+    }
+  ],
+  "features": [],
+  "graphs": [],
+  "findings": [],
+  "history": [],
+  "decisions": [],
+  "work": [],
+  "dependencies": [],
+  "tests": [],
+  "active": null,
+  "notes": [
+    "Other sources pending"
+  ]
+}
