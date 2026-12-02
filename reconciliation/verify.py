@@ -1,21 +1,37 @@
-"""Read-only checks of the VIB adopter reconciliation snapshot, not product qualification."""
+"""Verify the pinned VIB reconciliation and the evolving project catalog."""
 import hashlib
 import json
 from pathlib import Path
+import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-def load(path):
-    return json.loads((ROOT / path).read_bytes())
-def blob(path):
-    raw = (ROOT / path).read_bytes()
+SNAPSHOT = "0a484a07bfb72c1b33aee77011b0932463114971"
+CATALOG = "reconciliation/catalog.json"
+LEDGER = "reconciliation/ledger-observed.json"
+
+
+def snapshot_bytes(path):
+    return subprocess.check_output(
+        ["git", "--no-replace-objects", "cat-file", "blob", f"{SNAPSHOT}:{path}"],
+        cwd=ROOT,
+    )
+
+
+def blob(raw):
     return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+
+
 def require(condition, message):
     if not condition:
         raise ValueError(message)
-def verify_package(upgrade):
+
+
+def verify_package(upgrade, read):
     manifest_path = "DISTRIBUTION-MANIFEST.json"
-    require(blob(manifest_path) == upgrade["manifest_blob"], "pinned upstream manifest bytes")
-    manifest = load(manifest_path)
+    manifest_bytes = read(manifest_path)
+    require(blob(manifest_bytes) == upgrade["manifest_blob"], "pinned upstream manifest bytes")
+    manifest = json.loads(manifest_bytes)
     require(manifest["version"] == upgrade["target_version"] and len(manifest["files"]) == 34, "distribution identity")
     exceptions = set(upgrade["preserved_host_indexes"])
     require(exceptions == {"ideas/INDEX.md", "features/INDEX.md"}, "host exceptions")
@@ -25,17 +41,24 @@ def verify_package(upgrade):
         path = row["path"]
         if path in exceptions:
             continue
-        raw = (ROOT / path).read_bytes()
+        raw = read(path)
         require(len(raw) == row["size_bytes"] and hashlib.sha256(raw).hexdigest() == row["sha256"], "package mismatch: " + path)
-    require(blob("MIT-LICENSE.md") == upgrade["old_mit_blob"], "historical MIT notice changed")
-    print("Provenistem v0.0.2.23: 33 exact upstream files including manifest; two host indexes preserved")
+    require(blob(read("MIT-LICENSE.md")) == upgrade["old_mit_blob"], "historical MIT notice changed")
+    print("Provenistem v0.0.2.23: 33 exact upstream files including manifest; two host indexes maintained by the catalog")
 
-def main():
-    d = load("reconciliation/catalog.json")
-    verify_package(d["package_upgrade"])
-    ledger = load("reconciliation/ledger-observed.json")
-    require(blob("reconciliation/ledger-observed.json") == d["pins"]["ledger_blob"], "ledger bytes")
-    ids = {p.stem for kind in ("ideas", "features") for p in (ROOT / kind / "records").glob("*.json")}
+
+def verify_snapshot():
+    d = json.loads(snapshot_bytes(CATALOG))
+    ledger_bytes = snapshot_bytes(LEDGER)
+    require(blob(ledger_bytes) == d["pins"]["ledger_blob"], "historical ledger bytes")
+    ledger = json.loads(ledger_bytes)
+    paths = subprocess.check_output(
+        ["git", "--no-replace-objects", "ls-tree", "-r", "--name-only", SNAPSHOT,
+         "--", "ideas/records", "features/records"],
+        cwd=ROOT,
+        text=True,
+    ).splitlines()
+    ids = {Path(path).stem for path in paths if path.endswith(".json")}
     expected = {f"IDEA-{i:06d}" for i in range(1, 21)} | {f"FEAT-{i:06d}" for i in range(1, 15)}
     require(ids == expected, "record inventory")
     preserved = d["preserved_records"] + d["recovered_records"]
@@ -43,7 +66,7 @@ def main():
     expected_paths = {f"{kind}/records/{i}.json" for kind, prefix in (("ideas", "IDEA-"), ("features", "FEAT-")) for i in expected if i.startswith(prefix)}
     require({r["path"] for r in preserved} == expected_paths, "exact preservation path coverage")
     for r in preserved:
-        require(blob(r["path"]) == r["sha"], "changed record: " + r["path"])
+        require(blob(snapshot_bytes(r["path"])) == r["sha"], "changed historical record: " + r["path"])
     require({r["id"] for r in d["ideas"]} == {i for i in ids if i.startswith("IDEA-")} and len(d["ideas"]) == 20, "idea coverage")
     require({r["id"] for r in d["features"]} == {i for i in ids if i.startswith("FEAT-")} and len(d["features"]) == 14, "feature coverage")
     require(all(r["verified"] is False for r in d["features"]), "unsupported verification promotion")
@@ -67,5 +90,17 @@ def main():
     require(all(r["area"] in areas for r in d["open_issues"]), "issue area references")
     require({r["issue"] for r in d["open_issues"] if r["status"] == "confirmed_source_gap"} == {104,119,120}, "confirmed gap classification")
     print("Reconciliation: 34 preserved record blobs, 43 assignments, 144 criteria, 26 areas, 17 issue observations")
+    return d
+
+
+def verify_current(snapshot, root=ROOT):
+    for path in (CATALOG, LEDGER):
+        require((root / path).read_bytes() == snapshot_bytes(path), "Historical observation changed: " + path)
+    for entry in snapshot["preserved_records"] + snapshot["recovered_records"]:
+        require((root / entry["path"]).is_file(), "Missing historical record identity: " + entry["path"])
+    verify_package(snapshot["package_upgrade"], lambda path: (root / path).read_bytes())
+    subprocess.run([sys.executable, "-B", "tools/library.py", "check"], cwd=root, check=True)
+
+
 if __name__ == "__main__":
-    main()
+    verify_current(verify_snapshot())

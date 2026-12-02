@@ -21,6 +21,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           path: catalog
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -39,8 +40,8 @@ jobs:
       - name: Verify the populated project catalog
         working-directory: catalog
         run: |
-          python -B tools/library.py check
           python -B reconciliation/verify.py
+          python -B -m unittest discover -s reconciliation -v
       - name: Compare exact upstream distribution to populated host (read only)
         run: python -B upstream/packages/provenistem/tools/adopter.py catalog --source upstream/packages/provenistem --profile full
       - name: Verify that the catalog checkout stayed clean
@@ -78,7 +79,13 @@ jobs:
           output="$RUNNER_TEMP/provenistem-graph"
           mkdir -p "$output"
           python tools/catalog_graph.py "$output/manifest.json"
-          python "$kit/evidence_map.py" "$output/manifest.json" "$output"
+          export output
+          feature_count=$(python -c 'import json, os; from pathlib import Path; print(len(json.loads((Path(os.environ["output"]) / "manifest.json").read_bytes())["features"]))')
+          if [ "$feature_count" -gt 0 ]; then
+            python "$kit/evidence_map.py" "$output/manifest.json" "$output"
+          else
+            echo "::notice::No features fit the optional mapper. See ideas.json for the catalog navigation and omissions."
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: provenistem-catalog-graph-${{ github.run_id }}-${{ github.run_attempt }}
