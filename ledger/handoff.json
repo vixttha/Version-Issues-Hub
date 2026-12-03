@@ -1,12 +1,14 @@
 {
   "active": {
-    "candidate_sha": null,
+    "candidate_sha": "a56c0eeef1951a42534f7f4f2c3e7cb6b73fba14",
     "evidence": [],
-    "fix_sha": null,
+    "fix_sha": "dc4d29605dc2e69e616461e9a5c9b9973d8aa14e",
+    "integration_base_sha": "506cc6fe9c37cfa86aee4a57fe0c154c751552a4",
+    "integration_merge_sha": "be79a50f6b2309348351ce4411d5adefaf3f5a54",
     "issue": 120,
-    "next_action": "Schedule HQ compatibility review exposed a same-fix staged refresh being refused as a distinct obligation. Preserve historical copies while keeping different fixes fenced.",
-    "phase": "Worker",
-    "pull_request": null,
+    "next_action": "Requalify exact PR 124 candidate after retaining earlier eligible same-fix staged refreshes and separate distinct-fix enforcement.",
+    "phase": "Validate",
+    "pull_request": 124,
     "version": "v0.0.0.44"
   },
   "history": [
