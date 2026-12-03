@@ -1,12 +1,14 @@
 {
   "active": {
-    "candidate_sha": null,
+    "candidate_sha": "427ca2ea9471e7756f7aa10befaf92503a979f14",
     "evidence": [],
-    "fix_sha": null,
+    "fix_sha": "dc4d29605dc2e69e616461e9a5c9b9973d8aa14e",
+    "integration_base_sha": "506cc6fe9c37cfa86aee4a57fe0c154c751552a4",
+    "integration_merge_sha": "6483534a16a298834121b9af675803a57f867e17",
     "issue": 120,
-    "next_action": "Resolve exact-head review: maintain original premerge authorization after unrelated canonical writes by verifying append-only staged history and using a separate current postmerge lease.",
-    "phase": "Worker",
-    "pull_request": null,
+    "next_action": "Requalify the exact independent postmerge lease correction and append-only archival premerge authority against PR 124.",
+    "phase": "Validate",
+    "pull_request": 124,
     "version": "v0.0.0.44"
   },
   "history": [
