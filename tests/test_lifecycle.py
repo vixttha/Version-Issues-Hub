@@ -270,6 +270,43 @@ class LifecycleTests(unittest.TestCase):
                 self.assertEqual(api.read(fresh, path), content)
         install.require_publishable_package(package)
 
+    def test_compatible_upgrade_preserves_bounded_residuals_and_git_blobs(self):
+        from test_session import BoundedAcceptanceLifecycleTests
+        fixture = BoundedAcceptanceLifecycleTests()
+        fixture.setUp()
+        policy = fixture.post()
+        ledger, handoff = session.reconcile(fixture.api, fixture.state, 247,
+                                             policy["approval"]["owner_decision"], policy=policy)
+        api = self.api
+        ledger["repository"] = REPO
+        staged, bounded = handoff["history"]
+        for archive in (staged, bounded):
+            archive["handoff"]["evidence"] = [link.replace("example/existing", REPO)
+                                               for link in archive["handoff"]["evidence"]]
+        pre = fixture.approve({**policy["premerge"], "repository": REPO, "product_branch": "main",
+                               "archive_sha256": session.closure_digest(staged)})
+        policy["merged_at"] = pre["approval"]["approved_at"]
+        policy["premerge"], policy["premerge_sha256"] = pre, session.closure_digest(pre)
+        policy["actual_merge_sha"] = bounded["merged_sha"] = api.product
+        for group in [policy["required_checks"], *policy["exclusion_checks"].values()]:
+            for check in group:
+                check["checkout_sha"] = api.product
+        policy = fixture.approve(policy)
+        bounded["bounded_receipt"].update(policy=policy, policy_sha256=session.closure_digest(policy))
+        pin = self.change(session.LEDGER, install.render(ledger))
+        pin = self.change(session.HANDOFF, install.render(handoff))
+        replacement = {**NEW_FILES, "tools/session.py": "BOUNDED_READER_V1 = True\n"}
+        with patch.object(install, "source_files", side_effect=lambda _, sha: {OLD: OLD_FILES, NEW: replacement}[sha]):
+            result = lifecycle.upgrade(api, REPO, pin, NEW, apply=True, owner_approved=True)
+            fresh = session.load(api, REPO, result["installed_sha"])
+            self.assertEqual(fresh["ledger"], ledger)
+            self.assertEqual(fresh["handoff"], handoff)
+            self.assertFalse(result["integration_debt_resolved"])
+            self.assertEqual(session.unresolved_integration_debt(fresh)[0]["issue"], 247)
+            for path in (session.LEDGER, session.HANDOFF):
+                self.assertEqual(api.git("rev-parse", pin + ":" + path),
+                                 api.git("rev-parse", result["installed_sha"] + ":" + path))
+
     def test_replacement_reader_without_bounded_support_refuses_before_writes(self):
         from test_session import BoundedAcceptanceLifecycleTests
         fixture = BoundedAcceptanceLifecycleTests()

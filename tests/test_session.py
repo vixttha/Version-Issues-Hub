@@ -851,6 +851,7 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
         self.standard = standard
         self.api, self.state = Fake(), state()
         self.api.pre_run["workflow_id"] = 52
+        self.exclusion_disabled = True
         self.check = {"run": 123, "attempt": 1, "workflow_id": 52, "job_name": "product",
                       "steps": ["Confirm excluded capability is disabled"], "checkout_sha": CANDIDATE}
         self.post_check = {"run": 124, "attempt": 1, "workflow_id": 52, "job_name": "test",
@@ -894,7 +895,8 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
             if method == "GET" and "/actions/runs/123/attempts/1/jobs" in path:
                 return {"total_count": 1, "jobs": [{"id": 986, "name": "product", "run_id": 123,
                     "run_attempt": 1, "head_sha": CANDIDATE, "status": "completed", "conclusion": "success",
-                    "steps": [{"name": self.check["steps"][0], "status": "completed", "conclusion": "success"}]}]}
+                    "steps": [{"name": self.check["steps"][0], "status": "completed",
+                               "conclusion": "success" if self.exclusion_disabled else "failure"}]}]}
             return request(method, path, body)
 
         self.api.request = respond
@@ -943,6 +945,11 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
         self.assertFalse(record["complete_acceptance"])
         self.assertEqual(record["residuals"][0]["id"], self.residual)
         self.assertEqual(session.unresolved_integration_debt(current)[0]["issue"], 247)
+        closure = {"schema_version": 2, "repository": REPO, "issue": 247, "version": "v1.0.6.1",
+                   "archive_ref": NEXT, "archive_index": 1, "archive_digest": session.closure_digest(handoff["history"][1]),
+                   "reason": "not_planned", "owner_decision": "Request closure", "engineering": None}
+        with self.assertRaisesRegex(ValueError, "residuals require verified fulfillment"):
+            session.verify_closure_basis(self.api, {**current, "closure_supported": True}, 247, closure)
         with self.assertRaisesRegex(ValueError, "Historical issue"):
             session.claim(self.api, current, 247, self.criteria, "Must not reopen")
         with self.assertRaisesRegex(ValueError, "installed scope differs"):
@@ -965,6 +972,14 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
         self.assertEqual(self.evaluate(self.pre)["status"], "BLOCKED")
         self.successor["assignees"].pop()
         self.api.pre_run["run_attempt"] = 2
+        self.assertEqual(self.evaluate(self.pre)["status"], "BLOCKED")
+        self.assertEqual(self.api.writes, [])
+
+    def test_refuses_nondeferrable_or_enabled_exclusion(self):
+        policy = copy.deepcopy(self.pre)
+        policy["matrix"][0]["deferrable"] = False
+        self.assertEqual(self.evaluate(self.approve(policy))["status"], "BLOCKED")
+        self.exclusion_disabled = False
         self.assertEqual(self.evaluate(self.pre)["status"], "BLOCKED")
         self.assertEqual(self.api.writes, [])
 
