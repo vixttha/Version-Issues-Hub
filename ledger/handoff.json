@@ -1,14 +1,12 @@
 {
   "active": {
-    "candidate_sha": "dc4d29605dc2e69e616461e9a5c9b9973d8aa14e",
+    "candidate_sha": null,
     "evidence": [],
-    "fix_sha": "dc4d29605dc2e69e616461e9a5c9b9973d8aa14e",
-    "integration_base_sha": "506cc6fe9c37cfa86aee4a57fe0c154c751552a4",
-    "integration_merge_sha": "4b3d0c816d3ef1d939d3064a0f9ee1a3c835f61e",
+    "fix_sha": null,
     "issue": 120,
-    "next_action": "Validate exact PR 124 checkout, public-runner evidence and bounded acceptance regressions.",
-    "phase": "Validate",
-    "pull_request": 124,
+    "next_action": "Rework after reproducing a compatible package upgrade blocked by its existing bounded residual despite exact preservation.",
+    "phase": "Worker",
+    "pull_request": null,
     "version": "v0.0.0.44"
   },
   "history": [
@@ -2154,6 +2152,23 @@
         "version": "v0.0.0.43"
       },
       "merged_sha": "7aeff32a060e693af48fbbc385721b7b40065380"
+    },
+    {
+      "decision": "Rework after reproducing a compatible package upgrade blocked by its existing bounded residual despite exact preservation.",
+      "disposition": "rework",
+      "handoff": {
+        "candidate_sha": "dc4d29605dc2e69e616461e9a5c9b9973d8aa14e",
+        "evidence": [],
+        "fix_sha": "dc4d29605dc2e69e616461e9a5c9b9973d8aa14e",
+        "integration_base_sha": "506cc6fe9c37cfa86aee4a57fe0c154c751552a4",
+        "integration_merge_sha": "4b3d0c816d3ef1d939d3064a0f9ee1a3c835f61e",
+        "issue": 120,
+        "next_action": "Validate exact PR 124 checkout, public-runner evidence and bounded acceptance regressions.",
+        "phase": "Validate",
+        "pull_request": 124,
+        "version": "v0.0.0.44"
+      },
+      "merged_sha": null
     }
   ],
   "schema_version": 1
