@@ -96,11 +96,15 @@ bounded review does not prove that the PR was merged.
 
 For `postmerge` use a separate policy with the same version and outcome,
 `phase: postmerge`, exact `premerge` policy and `premerge_sha256`,
-`actual_merge_sha`, `merged_at` in UTC epoch seconds, a fresh separate
-`approval`, mandatory actual-main
+`actual_merge_sha`, `merged_at` in UTC epoch seconds, the current
+`installed_sha` publication lease, a fresh separate `approval`, mandatory actual-main
 `required_checks`, and `exclusion_checks` keyed by every exact residual ID.
 The checkout for these checks must be the actual merge. Reconcile through the
 native session command; publication rechecks the archived scope, both
 approvals, preview and production tree, parents, ancestry, current refs,
 successors and applicable job steps. The actual merge must occur inside the original premerge approval window.
-Renew authority explicitly before the affected operation.
+Renew authority explicitly before the affected operation. If unrelated native
+state advanced after premerge review, the postmerge lease may use the new
+canonical revision. VIB verifies descent from the original review revision,
+the same package provenance, and preservation of the exact staged basis.
+The original premerge approval remains part of the receipt.

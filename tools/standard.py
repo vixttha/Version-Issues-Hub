@@ -731,7 +731,7 @@ def bounded_premerge_shape(policy, criteria, *, fresh):
 
 def bounded_postmerge_shape(policy, criteria, *, fresh):
     bounded_object(policy, BOUNDED_HEADER | {"premerge", "premerge_sha256", "actual_merge_sha", "merged_at",
-                                             "required_checks", "exclusion_checks"}, "postmerge policy")
+                                             "installed_sha", "required_checks", "exclusion_checks"}, "postmerge policy")
     if (type(policy["schema_version"]) is not int or policy["schema_version"] != 1
             or policy["outcome"] != BOUNDED_ACCEPTANCE or policy["phase"] != "postmerge"):
         raise ValueError("Unsupported bounded postmerge policy")
@@ -740,6 +740,7 @@ def bounded_postmerge_shape(policy, criteria, *, fresh):
     if policy["premerge_sha256"] != session.closure_digest(prior):
         raise ValueError("Bounded authorization lineage differs")
     install.require(install.SHA, policy["actual_merge_sha"], "bounded actual merge")
+    install.require(install.SHA, policy["installed_sha"], "postmerge installed lease")
     bounded_checks(policy["required_checks"])
     bounded_object(policy["exclusion_checks"], set(residuals), "postmerge exclusions")
     for checks in policy["exclusion_checks"].values():
@@ -756,14 +757,15 @@ def bounded_postmerge_shape(policy, criteria, *, fresh):
     return residuals
 
 
-def bounded_staged_basis(state, policy):
+def bounded_staged_basis(state, policy, *, publication_sha=None):
     session.require_unheld_scope(state, [policy["issue"]])
     manifest, ledger, handoff = state["manifest"], state["ledger"], state["handoff"]
     if state.get("bounded_supported") is not True:
         raise ValueError("The installed package lacks bounded receipt support; reviewed upgrade required")
     if (handoff["schema_version"] != 1 or manifest.get("enforcement", "disabled") != "disabled"
             or session.pending_closure(handoff) is not None
-            or policy["repository"] != ledger["repository"] or policy["installed_sha"] != state["ref"]
+            or policy["repository"] != ledger["repository"]
+            or (policy["installed_sha"] if publication_sha is None else publication_sha) != state["ref"]
             or policy["repository_id"] != manifest["target_repository_id"]
             or policy["source_sha"] != manifest["source_sha"]
             or policy["product_branch"] != manifest["product_branch"]):
@@ -784,8 +786,10 @@ def bounded_staged_basis(state, policy):
     latest = {record["handoff"]["issue"]: record for record in handoff["history"]}
     scoped = {number for number, record in latest.items()
               if record["disposition"] == "staged" and record["handoff"]["pull_request"] == policy["pull_request"]}
-    if scoped != {row["issue"]} or session.active_rows(handoff):
-        raise ValueError("Bounded review requires one staged issue on this PR and an idle lane")
+    claims = session.active_rows(handoff)
+    if (scoped != {row["issue"]} or (publication_sha is None and claims)
+            or any(claim["pull_request"] == policy["pull_request"] for claim in claims)):
+        raise ValueError("Bounded review requires one staged issue on this PR and no conflicting active claim")
     outstanding = session.outstanding_integration_records(state, proof_basis=True).get(row["issue"], [])
     if any(not session.same_staged_fix(archive, record) for record in outstanding):
         raise ValueError("Bounded acceptance would leave an earlier unresolved fix or archive")
@@ -902,10 +906,31 @@ def evaluate_bounded(api, target, policy):
             "checkout_review_required": True, "published": False}
 
 
+def verify_bounded_premerge_origin(api, state, prior):
+    """Keep the original approval while proving any intervening state is compatible."""
+    approved_ref = prior["installed_sha"]
+    if approved_ref == state["ref"]:
+        return
+    prefix = state["prefix"]
+    gate.check_ancestry(api, prefix, approved_ref, state["ref"])
+    history = {key: checkpoint.parse_json(install.read_text(api, prefix, path, approved_ref))
+               for key, path in (("manifest", "vib-install.json"),
+                                 ("ledger", session.LEDGER), ("handoff", session.HANDOFF))}
+    if history["manifest"] != state["manifest"]:
+        raise ValueError("Package identity changed after bounded premerge approval")
+    session.validate_handoff(history["handoff"], history["ledger"])
+    checkpoint.check_history(state["ledger"], history["ledger"])
+    archived = history["handoff"]["history"]
+    if state["handoff"]["history"][:len(archived)] != archived:
+        raise ValueError("Canonical archive changed after bounded premerge approval")
+    bounded_staged_basis({**state, **history, "ref": approved_ref}, prior)
+
+
 def verify_bounded_integration(api, state, policy):
     prior = policy["premerge"]
-    row, active = bounded_staged_basis(state, prior)
+    row, active = bounded_staged_basis(state, prior, publication_sha=policy["installed_sha"])
     residuals = bounded_postmerge_shape(policy, row["acceptance"], fresh=True)
+    verify_bounded_premerge_origin(api, state, prior)
     verify_bounded_repository(api, state, prior)
     verify_bounded_successors(api, state, prior, residuals)
     verify_bounded_preview(api, state["prefix"], prior)
@@ -915,7 +940,7 @@ def verify_bounded_integration(api, state, policy):
     # jobs. Criterion dispositions remain those established by the matrix.
     projection = {key: prior[key] for key in KEYS - {"schema_version", "issues", "merge_sha"}}
     unique = {session.closure_digest(check): {key: check[key] for key in TEST_KEYS} for check in checks}
-    projection.update(schema_version=1, merge_sha=policy["actual_merge_sha"],
+    projection.update(schema_version=1, merge_sha=policy["actual_merge_sha"], installed_sha=policy["installed_sha"],
                       issues=[{"issue": row["issue"], "version": row["version"], "fix_sha": active["fix_sha"],
                                "criteria": [{"text": text, "checks": list(unique.values())}
                                             for text in row["acceptance"]]}])

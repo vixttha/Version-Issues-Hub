@@ -924,7 +924,8 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
         return self.approve({"schema_version": 1, "outcome": self.standard.BOUNDED_ACCEPTANCE,
                              "phase": "postmerge", "premerge": self.pre,
                              "premerge_sha256": session.closure_digest(self.pre), "actual_merge_sha": NEXT,
-                             "merged_at": merged_at, "required_checks": [self.post_check],
+                             "merged_at": merged_at, "installed_sha": self.state["ref"],
+                             "required_checks": [self.post_check],
                              "exclusion_checks": {self.residual: [self.post_exclusion_check]}})
 
     def evaluate(self, policy):
@@ -1011,6 +1012,38 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
         result = self.evaluate(prior)
         self.assertEqual(result["status"], "BLOCKED")
         self.assertIn("unresolved fix", result["reason"])
+
+    def test_unrelated_native_write_after_premerge_keeps_original_approval(self):
+        original = copy.deepcopy(self.state)
+        ledger, handoff = session.claim(self.api, self.state, 249, ["Unrelated work"], "Begin")
+        self.state.update(ref=TREE, ledger=ledger, handoff=handoff)
+        self.api.ref = TREE
+        policy = self.approve({**self.post(), "installed_sha": TREE})
+        request = self.api.request
+
+        def respond(method, path, body=None):
+            if method == "GET" and path.endswith(f"/compare/{HEAD}...{TREE}"):
+                return {"status": "ahead", "merge_base_commit": {"sha": HEAD}}
+            return request(method, path, body)
+
+        self.api.request = respond
+        files = {"vib-install.json": original["manifest"], session.LEDGER: original["ledger"],
+                 session.HANDOFF: original["handoff"]}
+
+        def historical(_api, _prefix, path, ref):
+            self.assertEqual(ref, HEAD)
+            return install.render(files[path])
+
+        with patch.object(install, "read_text", side_effect=historical):
+            ledger, result = session.reconcile(self.api, self.state, 247, policy["approval"]["owner_decision"],
+                                               policy=policy)
+            files["vib-install.json"]["source_sha"] = NEXT
+            with self.assertRaisesRegex(ValueError, "Package identity changed"):
+                session.reconcile(self.api, self.state, 247, policy["approval"]["owner_decision"], policy=policy)
+        self.assertEqual(result["active"], self.state["handoff"]["active"])
+        self.assertEqual(result["history"][0], self.archive)
+        self.assertEqual(result["history"][-1]["bounded_receipt"]["policy"]["premerge"], self.pre)
+        self.assertEqual(ledger["issues"][0]["state"], session.BOUNDED_STATE)
 
     def test_bounded_refresh_preserves_earlier_stage_of_same_fix(self):
         legacy = copy.deepcopy(self.archive)
