@@ -1,12 +1,14 @@
 {
   "active": {
-    "candidate_sha": null,
+    "candidate_sha": "dd58da69b465e93585ab655c8bdfa12887fa6dca",
     "evidence": [],
-    "fix_sha": null,
+    "fix_sha": "dc4d29605dc2e69e616461e9a5c9b9973d8aa14e",
+    "integration_base_sha": "506cc6fe9c37cfa86aee4a57fe0c154c751552a4",
+    "integration_merge_sha": "1210d985d78d92b421bf30649306b4bdab904ce1",
     "issue": 120,
-    "next_action": "Exact-head review found installed-reader, previous-fix, shared-PR and evidence-freshness gaps. Reproduce and repair within E01.",
-    "phase": "Worker",
-    "pull_request": null,
+    "next_action": "Requalify the public runner checkout after resolving exact-head CodeRabbit findings. Preserve the original fix identity.",
+    "phase": "Validate",
+    "pull_request": 124,
     "version": "v0.0.0.44"
   },
   "history": [
