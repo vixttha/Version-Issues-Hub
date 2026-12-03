@@ -1,0 +1,37 @@
+{
+    "schema_version":  1,
+    "repository":  "vixttha/Version-Issues-Hub",
+    "issue":  120,
+    "version":  "v0.0.0.44",
+    "base_sha":  "506cc6fe9c37cfa86aee4a57fe0c154c751552a4",
+    "reviewed_sha":  "506cc6fe9c37cfa86aee4a57fe0c154c751552a4",
+    "previous_approval_sha":  null,
+    "criteria":  [
+                     "Preserve ordinary Standard v1 behavior, required checks and optional hard-enforcement behavior.",
+                     "Validate every original ordered criterion and separate actual evidence outcomes from owner dispositions without treating unresolved evidence as passed.",
+                     "Require verified safe exclusions, durable residual obligations with exact eligible successors, and revision-bound owner approval for bounded acceptance.",
+                     "Require independent premerge and actual-main evidence and persist only verified bounded integration through the native lifecycle, with closure separate.",
+                     "Preserve historical assignments, criteria, archives and obligations, and verify compatible package lifecycle behavior and safe refusal by unsupported readers.",
+                     "Qualify the exact candidate against ACDS Q01–Q16 and applicable inherited regressions, including the read-only Schedule HQ fixture, on ordinary public Ubuntu and Windows runners."
+                 ],
+    "allowed_paths":  [
+                          "install/branch/LIFECYCLE.md",
+                          "install/branch/STANDARD.md",
+                          "install/branch/WORKFLOW.md",
+                          "ledger/issue-versions.json",
+                          "ledger/self-use-worker.json",
+                          "tests/test_gate.py",
+                          "tests/test_lifecycle.py",
+                          "tests/test_scope_control.py",
+                          "tests/test_session.py",
+                          "tests/test_standard.py",
+                          "tools/checkpoint.py",
+                          "tools/gate.py",
+                          "tools/lifecycle.py",
+                          "tools/session.py",
+                          "tools/standard.py"
+                      ],
+    "qualification":  "ordinary",
+    "disposition":  "engineering_only",
+    "owner_decision":  "The owner instructed me to implement the approved .44 plan and approved the three workflow records in the conversation with “i approve complete for me”. E01 limits product paths. This decision covers engineering and ordinary qualification; main integration remains separately owner-controlled."
+}
