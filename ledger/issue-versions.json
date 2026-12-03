@@ -405,31 +405,28 @@
       "version": "v0.0.0.40"
     },
     {
-      "issue": 92,
-      "version": "v0.0.0.41",
-      "state": "deferred",
       "acceptance": [
         "Enforce a bounded, explicit owner-approved issue scope for changes and qualification; bind any scope amendment to the issue/version and reviewed exact revision, refuse unauthorized expansion and preserve existing immutable acceptance criteria.",
         "Keep experimental capabilities and their evidence separate from accepted production capabilities; default to the singleton workflow and prevent unauthorized activation or promotion of experimental parallel behavior; preserve #53/.37 historical experimental disposition and deferred findings.",
         "Preserve #37/#40 release holds, owner qualification law, exact evidence and owner authority; refuse stale, wrong-scope or contradictory approval and prevent implied integration, migration, release or advanced qualification.",
         "Use small deterministic regression controls, ordinary public Ubuntu/Windows runners, Graphify and CodeRabbit; preserve historical mappings, archive bytes and the six laws. No live migration, production merge, schedule restart, advanced trials, paid runners, new dependencies or .42 recovery/evidence-reuse work."
-      ]
+      ],
+      "issue": 92,
+      "state": "deferred",
+      "version": "v0.0.0.41"
     },
     {
-      "issue": 94,
-      "version": "v0.0.0.42",
-      "state": "deferred",
       "acceptance": [
         "Provide a concise read-only recovery and next-handoff plan from canonical state, including active, staged, stale, merged, closed and pending-closure conditions; never automatically mutate state or infer authorization.",
         "Permit reuse of recorded verification references only for the same issue, fix, candidate, PR, base and proposed merge after fresh exact-run validation and current installed-state lease checks; refuse stale, ambiguous, cross-issue or missing evidence.",
         "Preserve the singleton workflow, immutable version mappings and historical receipts; keep production, issue closure, experimental activation and owner decisions separate; retain #37/#40/#53 holds.",
         "Qualify bounded deterministic regressions on ordinary public Ubuntu/Windows runners, Graphify and CodeRabbit, preserving all six laws and prior evidence; no live migration, main integration, release, advanced qualification, new dependency or schedule restart."
-      ]
+      ],
+      "issue": 94,
+      "state": "deferred",
+      "version": "v0.0.0.42"
     },
     {
-      "issue": 96,
-      "version": "v0.0.0.43",
-      "state": "integrated",
       "acceptance": [
         "Freeze unrelated development; preserve current refs and evidence; inventory concurrent agents/schedules, without unauthorized cancellation.",
         "Inventory all branches with exact SHA, purpose, dependencies, open PRs, ownership evidence, keep/archive/retire proposal. No deletion or default-branch changes without exact approval.",
@@ -443,7 +440,23 @@
         "Integrate only approved software into designated product branch; verify actual post-merge CI and exact tree/ancestry. Stop on mismatch; prepare safe forward correction, no force reset.",
         "Append canonical dispositions and reconcile actual GitHub state, installed package pin and issue-specific evidence; preserve historical mappings and archives. Qualify upgrade plan before any external repository writes; read-only adopter inventory may identify exposure.",
         "Obtain Head acceptance, close only with verified receipt and owner authority; release slot and resume agent instructions (proposed .44) and README HQ (proposed .45) in sequence. No stable release or commercial launch inferred."
-      ]
+      ],
+      "issue": 96,
+      "state": "integrated",
+      "version": "v0.0.0.43"
+    },
+    {
+      "acceptance": [
+        "Preserve ordinary Standard v1 behavior, required checks and optional hard-enforcement behavior.",
+        "Validate every original ordered criterion and separate actual evidence outcomes from owner dispositions without treating unresolved evidence as passed.",
+        "Require verified safe exclusions, durable residual obligations with exact eligible successors, and revision-bound owner approval for bounded acceptance.",
+        "Require independent premerge and actual-main evidence and persist only verified bounded integration through the native lifecycle, with closure separate.",
+        "Preserve historical assignments, criteria, archives and obligations, and verify compatible package lifecycle behavior and safe refusal by unsupported readers.",
+        "Qualify the exact candidate against ACDS Q01\u2013Q16 and applicable inherited regressions, including the read-only Schedule HQ fixture, on ordinary public Ubuntu and Windows runners."
+      ],
+      "issue": 120,
+      "state": "in_progress",
+      "version": "v0.0.0.44"
     }
   ],
   "repository": "vixttha/Version-Issues-Hub",
