@@ -193,7 +193,12 @@ uncertain, inspect the exact canonical state before any retry.
 `bounded_integrated` records production inclusion and preserves acceptance
 residuals. It does not grant full acceptance, discharge other fixes, close the
 issue, or authorize release. Inspection reports the residuals and flags
-successor changes for review while retaining the original binding. For now native closure refuses this state while residuals
+successor changes for review while retaining the original binding. If a
+successor changed after the merge, the PR can prove production inclusion while
+native bounded reconciliation remains blocked. Restore the exact eligible
+successor under its applicable issue authority before retrying, and renew
+postmerge approval when required. Substituting a new successor requires a
+separately supported transfer decision. Native closure refuses this state while residuals
 remain. New unrelated eligible work can proceed. If a legacy staged record
 lacks exact base or preview pins, use the supported same-issue refresh and
 revalidation path before presenting a bounded policy; preserve the original

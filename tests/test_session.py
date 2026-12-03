@@ -1012,6 +1012,20 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
         self.assertEqual(result["status"], "BLOCKED")
         self.assertIn("unresolved fix", result["reason"])
 
+    def test_bounded_refresh_preserves_earlier_stage_of_same_fix(self):
+        legacy = copy.deepcopy(self.archive)
+        for key in session.PIN_KEYS:
+            legacy["handoff"].pop(key)
+        self.state["handoff"]["history"].insert(0, legacy)
+        self.pre = self.approve({**copy.deepcopy(self.pre), "archive_index": 1})
+        result = self.evaluate(self.pre)
+        self.assertEqual(result["status"], "BOUNDED_REVIEW_REQUIRED", result)
+        policy = self.post()
+        _, handoff = session.reconcile(self.api, self.state, 247, policy["approval"]["owner_decision"],
+                                        policy=policy)
+        self.assertEqual(handoff["history"][:2], [legacy, self.archive])
+        self.assertEqual(handoff["history"][-1]["disposition"], session.BOUNDED_STATE)
+
     def test_open_but_terminal_successor_refuses(self):
         self.state["ledger"]["issues"].append({"issue": 248, "version": "v1.0.6.2",
                                                 "state": "retired", "acceptance": ["old work"]})

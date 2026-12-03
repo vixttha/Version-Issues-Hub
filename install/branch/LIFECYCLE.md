@@ -55,10 +55,15 @@ The pinned evidence matrix digest is `95bf4cbdb2934d00e0c08ad14dcd8bfb41dc4ac4d5
 An installation with `bounded_integrated` records requires a replacement
 package that supports the typed bounded receipt. Older readers refuse that
 state. Use the ordinary package-only lifecycle and a pinned compatible source.
+Before authorizing the exact package, exercise its actual reader against an
+isolated copy of the preserved ledger and handoff. Capability declarations
+establish format support and package identity. Ordinary target-reader
+qualification establishes that the candidate can load the preserved state.
 Carry the exact ledger, handoffs, and residuals forward unchanged. A verified
 bounded receipt can preserve its exact original staged occurrence through a
-compatible upgrade. Different fixes and other outstanding archive occurrences
-still require their own applicable preservation basis. Where a
+compatible upgrade, including earlier refreshes of the same fix and PR.
+Different fixes and separate deferred obligations still require their own
+applicable preservation basis. Where a
 staged legacy issue is involved, use the separate staged-preserving procedure
 with its exact reviewed scope digest. Retirement still refuses outstanding
 acceptance obligations. An upgrade neither verifies those obligations nor

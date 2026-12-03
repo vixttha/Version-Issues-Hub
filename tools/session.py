@@ -282,6 +282,15 @@ def supports_bounded_receipts(files):
         return False
 
 
+def same_staged_fix(staged, previous):
+    """Recognize an earlier refresh of the same issue, version, fix and PR."""
+    if staged["disposition"] != "staged" or previous["disposition"] != "staged":
+        return False
+    active, older = staged["handoff"], previous["handoff"]
+    return active["fix_sha"] is not None and all(
+        active[key] == older[key] for key in ("issue", "version", "fix_sha", "pull_request"))
+
+
 def bounded_archive_receipt(record, ledger, history, index):
     from tools import standard
     receipt = record["bounded_receipt"]

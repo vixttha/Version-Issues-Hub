@@ -787,7 +787,7 @@ def bounded_staged_basis(state, policy):
     if scoped != {row["issue"]} or session.active_rows(handoff):
         raise ValueError("Bounded review requires one staged issue on this PR and an idle lane")
     outstanding = session.outstanding_integration_records(state, proof_basis=True).get(row["issue"], [])
-    if any(record is not archive for record in outstanding):
+    if any(not session.same_staged_fix(archive, record) for record in outstanding):
         raise ValueError("Bounded acceptance would leave an earlier unresolved fix or archive")
     return row, active
 

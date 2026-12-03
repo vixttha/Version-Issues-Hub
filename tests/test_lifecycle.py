@@ -283,8 +283,12 @@ class LifecycleTests(unittest.TestCase):
         for archive in (staged, bounded):
             archive["handoff"]["evidence"] = [link.replace("example/existing", REPO)
                                                for link in archive["handoff"]["evidence"]]
+        earlier = copy.deepcopy(staged)
+        for key in session.PIN_KEYS:
+            earlier["handoff"].pop(key)
+        handoff["history"].insert(0, earlier)
         pre = fixture.approve({**policy["premerge"], "repository": REPO, "product_branch": "main",
-                               "archive_sha256": session.closure_digest(staged)})
+                               "archive_index": 1, "archive_sha256": session.closure_digest(staged)})
         policy["merged_at"] = pre["approval"]["approved_at"]
         policy["premerge"], policy["premerge_sha256"] = pre, session.closure_digest(pre)
         policy["actual_merge_sha"] = bounded["merged_sha"] = api.product

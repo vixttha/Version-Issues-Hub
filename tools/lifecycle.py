@@ -121,10 +121,11 @@ def package_upgrade_obligations(state):
         if archive["disposition"] == session.BOUNDED_STATE:
             prior = archive["bounded_receipt"]["policy"]["premerge"]
             number = archive["handoff"]["issue"]
-            # The validated receipt covers this single original occurrence.
-            # Other fixes and other archive occurrences stay under legacy rules.
-            original = history[prior["archive_index"]]
-            records[number] = [record for record in records.get(number, []) if record is not original]
+            # A compatible package may retain the selected stage and its earlier
+            # same-fix refreshes. Distinct fixes and deferred obligations remain.
+            selected = history[prior["archive_index"]]
+            records[number] = [record for record in records.get(number, [])
+                               if not session.same_staged_fix(selected, record)]
             bounded[number] = archive["merged_sha"]
     return records, bounded
 
