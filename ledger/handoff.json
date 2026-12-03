@@ -1,12 +1,14 @@
 {
   "active": {
-    "candidate_sha": null,
+    "candidate_sha": "dc4d29605dc2e69e616461e9a5c9b9973d8aa14e",
     "evidence": [],
-    "fix_sha": null,
+    "fix_sha": "dc4d29605dc2e69e616461e9a5c9b9973d8aa14e",
+    "integration_base_sha": "506cc6fe9c37cfa86aee4a57fe0c154c751552a4",
+    "integration_merge_sha": "4b3d0c816d3ef1d939d3064a0f9ee1a3c835f61e",
     "issue": 120,
-    "next_action": "Implement approved VIB-ACDS-001 r1 under E01 with the three owner-approved .44 workflow records.",
-    "phase": "Worker",
-    "pull_request": null,
+    "next_action": "Validate exact PR 124 checkout, public-runner evidence and bounded acceptance regressions.",
+    "phase": "Validate",
+    "pull_request": 124,
     "version": "v0.0.0.44"
   },
   "history": [
