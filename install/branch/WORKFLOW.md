@@ -180,7 +180,9 @@ The pinned evidence matrix digest is `95bf4cbdb2934d00e0c08ad14dcd8bfb41dc4ac4d5
 
 ### Record bounded production inclusion
 
-Keep the original staged archive. Evaluate `bounded_acceptance_v1` in Standard
+Keep the original staged archive. Install a compatible reviewed package before
+attempting this profile. The PR must cover exactly one staged issue and the
+issue must have no earlier unresolved fix. Evaluate `bounded_acceptance_v1` in Standard
 only with owner-reviewed evidence and explicit bounded scope. After a separately
 authorized actual merge and actual-main qualification, run `session reconcile`
 for that issue with the reviewed postmerge policy, the exact owner decision,
@@ -190,8 +192,8 @@ uncertain, inspect the exact canonical state before any retry.
 
 `bounded_integrated` records production inclusion and preserves acceptance
 residuals. It does not grant full acceptance, discharge other fixes, close the
-issue, or authorize release. Inspection reports the residuals; preserve their
-successor bindings. For now native closure refuses this state while residuals
+issue, or authorize release. Inspection reports the residuals and flags
+successor changes for review while retaining the original binding. For now native closure refuses this state while residuals
 remain. New unrelated eligible work can proceed. If a legacy staged record
 lacks exact base or preview pins, use the supported same-issue refresh and
 revalidation path before presenting a bounded policy; preserve the original

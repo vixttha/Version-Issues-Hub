@@ -263,7 +263,7 @@ def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approve
     archives, bounded = package_upgrade_obligations(state)
     if bounded:
         from tools import gate
-        if "BOUNDED_READER_V1 = True" not in new_files.get("tools/session.py", "").splitlines():
+        if not session.supports_bounded_receipts(new_files):
             raise ValueError("Replacement package cannot read bounded integration receipts")
         for merge in sorted(set(bounded.values()) - {state["product_sha"]}):
             gate.check_ancestry(api, prefix, merge, state["product_sha"])

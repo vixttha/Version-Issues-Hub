@@ -1,6 +1,7 @@
 """Bootstrap VIB from an installed branch; serialize cooperative handoffs on GitHub."""
 import argparse
 import ast
+import ast
 import copy
 import hashlib
 import json
@@ -260,6 +261,25 @@ def _archive_run_ids(repo, index, record):
 
 BOUNDED_READER_V1 = True
 BOUNDED_STATE = "bounded_integrated"
+
+
+def supports_bounded_receipts(files):
+    source = files.get("tools/session.py", "")
+    if "BOUNDED_READER_V1 = True" not in source.splitlines():
+        return False
+    try:
+        reader = ast.parse(source)
+        ledger = ast.parse(files["tools/checkpoint.py"])
+        standard = ast.parse(files["tools/standard.py"])
+        states = next(node.value for node in ledger.body if isinstance(node, ast.Assign)
+                      and any(isinstance(name, ast.Name) and name.id == "STATES" for name in node.targets))
+        return (BOUNDED_STATE in ast.literal_eval(states)
+                and any(isinstance(node, ast.FunctionDef) and node.name == "bounded_archive_receipt"
+                        for node in reader.body)
+                and any(isinstance(node, ast.FunctionDef) and node.name == "bounded_postmerge_shape"
+                        for node in standard.body))
+    except (KeyError, StopIteration, SyntaxError, TypeError, ValueError):
+        return False
 
 
 def bounded_archive_receipt(record, ledger, history, index):
@@ -1020,6 +1040,9 @@ def load(api, target, expected_sha=None, *, _source_cache=None):
         raise ValueError("Ledger belongs to another repository")
     handoff = checkpoint.parse_json(read(HANDOFF))
     closure_supported = supports_closure_execution(expected_files)
+    bounded_supported = supports_bounded_receipts(expected_files)
+    if not bounded_supported and any(row["state"] == BOUNDED_STATE for row in ledger["issues"]):
+        raise ValueError("Installed package lacks bounded integration receipt support")
     require_closure_compatible_history(handoff, closure_supported)
     validate_handoff(handoff, ledger)
     parallel_supported = supports_parallel_package(expected_files)
@@ -1031,7 +1054,7 @@ def load(api, target, expected_sha=None, *, _source_cache=None):
     return {"prefix": prefix, "ref": ref, "manifest": manifest,
             "ledger": ledger, "handoff": handoff, "product_sha": product,
             "parallel_supported": parallel_supported,
-            "closure_supported": closure_supported}
+            "closure_supported": closure_supported, "bounded_supported": bounded_supported}
 
 def get_issue(api, state, number):
     value = api.request("GET", state["prefix"] + "/issues/" + str(issue_number(number)))
@@ -1211,8 +1234,20 @@ def inspect(api, state, requested=None):
             status = "engineering_complete"
     bounded = next((record for record in handoff["history"]
                     if record["disposition"] == BOUNDED_STATE and record["handoff"]["issue"] == issue), None)
+    residuals, successor_status = [], []
     if bounded is not None:
+        from tools import standard
         status = BOUNDED_STATE
+        prior = bounded["bounded_receipt"]["policy"]["premerge"]
+        residuals = [residual for entry in prior["matrix"] for residual in entry["residuals"]]
+        for residual in residuals:
+            details = {"id": residual["id"], "issue": residual["successor"]["issue"]}
+            try:
+                standard.verify_bounded_successor(api, state, prior, residual)
+            except (ValueError, KeyError, TypeError, OSError, install.ApiError) as exc:
+                successor_status.append({**details, "status": "review_required", "reason": str(exc)})
+            else:
+                successor_status.append({**details, "status": "current"})
     pending = pending_closure(handoff)
     if pending is not None and requested is None:
         status = "closure_reconciliation_required"
@@ -1226,8 +1261,7 @@ def inspect(api, state, requested=None):
             "owner_merge_required": True, "evidence_verified": False,
             "staged": staged, **({"lifecycle": closure_status(state, item)} if info is not None else {}),
             **({"bounded_integration": bounded, "complete_acceptance": False,
-                "residuals": [residual for entry in bounded["bounded_receipt"]["policy"]["premerge"]["matrix"]
-                              for residual in entry["residuals"]]} if bounded is not None else {}),
+                "residuals": residuals, "residual_successors": successor_status} if bounded is not None else {}),
             **({"engineering_completion": engineering, "production_integrated": False}
                                   if engineering is not None else {}),
             **({"active_issues": [a["issue"] for a in rows]}

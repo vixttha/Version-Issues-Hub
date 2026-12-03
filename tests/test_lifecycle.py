@@ -293,10 +293,17 @@ class LifecycleTests(unittest.TestCase):
                 check["checkout_sha"] = api.product
         policy = fixture.approve(policy)
         bounded["bounded_receipt"].update(policy=policy, policy_sha256=session.closure_digest(policy))
-        pin = self.change(session.LEDGER, install.render(ledger))
-        pin = self.change(session.HANDOFF, install.render(handoff))
-        replacement = {**NEW_FILES, "tools/session.py": "BOUNDED_READER_V1 = True\n"}
-        with patch.object(install, "source_files", side_effect=lambda _, sha: {OLD: OLD_FILES, NEW: replacement}[sha]):
+        reader = {f"tools/{name}.py": (Path(session.__file__).parent / f"{name}.py").read_text(encoding="utf-8")
+                  for name in ("checkpoint", "session", "standard")}
+        old_package, replacement = {**OLD_FILES, **reader}, {**NEW_FILES, **reader}
+        manifest = {**api.manifest, "package_files_sha256": lifecycle.digest_files(old_package)}
+        previous = api.ref(install.BRANCH)
+        tree = api.tree({**old_package, "vib-install.json": install.render(manifest),
+                         session.LEDGER: install.render(ledger), session.HANDOFF: install.render(handoff)},
+                        api.git("rev-parse", previous + "^{tree}"))
+        pin = api.commit(tree, [previous])
+        api.ref(install.BRANCH, pin)
+        with patch.object(install, "source_files", side_effect=lambda _, sha: {OLD: old_package, NEW: replacement}[sha]):
             result = lifecycle.upgrade(api, REPO, pin, NEW, apply=True, owner_approved=True)
             fresh = session.load(api, REPO, result["installed_sha"])
             self.assertEqual(fresh["ledger"], ledger)
@@ -318,7 +325,8 @@ class LifecycleTests(unittest.TestCase):
         session.validate_handoff(handoff, ledger)
         fixture.api.writes.clear()
         with patch.object(lifecycle, "idle_state", return_value=bounded), \
-             patch.object(lifecycle.install, "source_files", side_effect=[OLD_FILES, NEW_FILES]), \
+             patch.object(lifecycle.install, "source_files", side_effect=[
+                 OLD_FILES, {**NEW_FILES, "tools/session.py": "BOUNDED_READER_V1 = True\n"}]), \
              patch.object(fixture.api, "request", wraps=lambda *_: {
                  "status": "ahead", "merge_base_commit": {"sha": "a" * 40}}):
             with self.assertRaisesRegex(ValueError, "cannot read bounded"):

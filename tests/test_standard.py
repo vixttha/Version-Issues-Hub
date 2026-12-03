@@ -269,7 +269,7 @@ class BoundedMatrixTests(unittest.TestCase):
         self.assertEqual(len(archive["handoff"]["evidence"]), 4)
         self.assertEqual(self.digest(archive),
                          "7e8517b46147bbb6cfb9d2ed18d76467610f311612fe6b6dd92c0218788d6c73")
-        state = {"ref": "61e1af0f1261efa990d09309d961b00ea1e778bb",
+        state = {"ref": "61e1af0f1261efa990d09309d961b00ea1e778bb", "bounded_supported": True,
                  "manifest": {"target_repository_id": 42, "source_sha": SOURCE, "product_branch": "main"},
                  "ledger": {"repository": "vixttha/schedule-HQ", "issues": [row]},
                  "handoff": {"schema_version": 1, "active": None, "history": [archive]}}

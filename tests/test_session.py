@@ -851,11 +851,17 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
         self.standard = standard
         self.api, self.state = Fake(), state()
         self.api.pre_run["workflow_id"] = 52
+        self.state["bounded_supported"] = True
         self.exclusion_disabled = True
         self.check = {"run": 123, "attempt": 1, "workflow_id": 52, "job_name": "product",
-                      "steps": ["Confirm excluded capability is disabled"], "checkout_sha": CANDIDATE}
+                      "steps": ["Run required checks"], "checkout_sha": CANDIDATE}
+        self.scope_check = {**self.check, "steps": ["Verify local operation"]}
+        self.exclusion_check = {**self.check, "steps": ["Confirm live activation is disabled"]}
         self.post_check = {"run": 124, "attempt": 1, "workflow_id": 52, "job_name": "test",
                            "steps": ["Run acceptance"], "checkout_sha": NEXT}
+        self.post_exclusion_check = {**self.post_check, "steps": ["Confirm production live activation is disabled"]}
+        self.api.jobs[0]["steps"].append({"name": self.post_exclusion_check["steps"][0],
+                                         "status": "completed", "conclusion": "success"})
         self.criteria = ["Qualify local operation and live activation"]
         ledger, handoff = session.claim(self.api, self.state, 247, self.criteria, "Implement")
         self.state.update(ledger=ledger, handoff=handoff, product_sha=BASE)
@@ -881,12 +887,12 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
             "required_checks": [self.check],
             "matrix": [{"ordinal": 1, "text": self.criteria[0], "criterion_sha256": self.criterion_digest,
                         "evidence_status": "PARTIAL", "disposition": "DEFERRED", "deferrable": True,
-                        "supported_scope": "Local operation", "evidence": [self.check],
+                        "supported_scope": "Local operation", "evidence": [self.scope_check],
                         "residuals": [{"id": self.residual, "scope": "Live activation", "reason": "Not qualified",
                                        "review_trigger": "Before activating",
                                        "successor": {"issue": 248, "owner": "owner",
                                                      "body_sha256": session.closure_digest(self.successor["body"])},
-                                       "exclusion_checks": [self.check], "adverse_evidence": []}]}]})
+                                       "exclusion_checks": [self.exclusion_check], "adverse_evidence": []}]}]})
         request = self.api.request
 
         def respond(method, path, body=None):
@@ -895,8 +901,9 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
             if method == "GET" and "/actions/runs/123/attempts/1/jobs" in path:
                 return {"total_count": 1, "jobs": [{"id": 986, "name": "product", "run_id": 123,
                     "run_attempt": 1, "head_sha": CANDIDATE, "status": "completed", "conclusion": "success",
-                    "steps": [{"name": self.check["steps"][0], "status": "completed",
-                               "conclusion": "success" if self.exclusion_disabled else "failure"}]}]}
+                    "steps": [{"name": item["steps"][0], "status": "completed",
+                               "conclusion": "success" if item != self.exclusion_check or self.exclusion_disabled
+                               else "failure"} for item in (self.check, self.scope_check, self.exclusion_check)]}]}
             return request(method, path, body)
 
         self.api.request = respond
@@ -918,7 +925,7 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
                              "phase": "postmerge", "premerge": self.pre,
                              "premerge_sha256": session.closure_digest(self.pre), "actual_merge_sha": NEXT,
                              "merged_at": merged_at, "required_checks": [self.post_check],
-                             "exclusion_checks": {self.residual: [self.post_check]}})
+                             "exclusion_checks": {self.residual: [self.post_exclusion_check]}})
 
     def evaluate(self, policy):
         with patch.object(session, "load", return_value=self.state):
@@ -944,6 +951,10 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
         record = session.inspect(self.api, current, 247)
         self.assertFalse(record["complete_acceptance"])
         self.assertEqual(record["residuals"][0]["id"], self.residual)
+        self.assertEqual(record["residual_successors"][0]["status"], "current")
+        self.successor["state"] = "closed"
+        self.assertEqual(session.inspect(self.api, current, 247)["residual_successors"][0]["status"], "review_required")
+        self.assertEqual(handoff["history"][0], self.archive)
         self.assertEqual(session.unresolved_integration_debt(current)[0]["issue"], 247)
         closure = {"schema_version": 2, "repository": REPO, "issue": 247, "version": "v1.0.6.1",
                    "archive_ref": NEXT, "archive_index": 1, "archive_digest": session.closure_digest(handoff["history"][1]),
@@ -973,6 +984,54 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
         self.successor["assignees"].pop()
         self.api.pre_run["run_attempt"] = 2
         self.assertEqual(self.evaluate(self.pre)["status"], "BLOCKED")
+        self.assertEqual(self.api.writes, [])
+
+    def test_bounded_refuses_older_installed_reader(self):
+        self.state["bounded_supported"] = False
+        self.assertEqual(self.evaluate(self.pre)["status"], "BLOCKED")
+        policy = self.post()
+        with self.assertRaisesRegex(ValueError, "installed package lacks bounded"):
+            session.reconcile(self.api, self.state, 247, policy["approval"]["owner_decision"], policy=policy)
+
+    def test_bounded_refuses_other_staged_issues_on_the_same_pr(self):
+        other = copy.deepcopy(self.archive)
+        other["handoff"].update(issue=249, version="v1.0.6.2")
+        self.state["handoff"]["history"].append(other)
+        self.state["ledger"]["issues"].append({"issue": 249, "version": "v1.0.6.2",
+                                                "state": "staged", "acceptance": ["second scope"]})
+        result = self.evaluate(self.pre)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("one staged issue", result["reason"])
+
+    def test_bounded_refuses_older_outstanding_fix_same_issue(self):
+        other = copy.deepcopy(self.archive)
+        other["handoff"]["fix_sha"] = FIX2
+        self.state["handoff"]["history"].insert(0, other)
+        prior = self.approve({**copy.deepcopy(self.pre), "archive_index": 1})
+        result = self.evaluate(prior)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("unresolved fix", result["reason"])
+
+    def test_open_but_terminal_successor_refuses(self):
+        self.state["ledger"]["issues"].append({"issue": 248, "version": "v1.0.6.2",
+                                                "state": "retired", "acceptance": ["old work"]})
+        result = self.evaluate(self.pre)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("terminal", result["reason"])
+
+    def test_refuses_premerge_run_rerun_during_actual_main_verification(self):
+        policy = self.post()
+        request = self.api.request
+
+        def rerun(method, path, body=None):
+            result = request(method, path, body)
+            if "/actions/runs/124/attempts/1/jobs?" in path:
+                self.api.pre_run["run_attempt"] = 2
+            return result
+
+        self.api.request = rerun
+        with self.assertRaisesRegex(ValueError, "stale"):
+            session.reconcile(self.api, self.state, 247, policy["approval"]["owner_decision"], policy=policy)
         self.assertEqual(self.api.writes, [])
 
     def test_refuses_nondeferrable_or_enabled_exclusion(self):
@@ -1005,7 +1064,9 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
         missing = self.approve({**copy.deepcopy(policy), "exclusion_checks": {}})
         with self.assertRaisesRegex(ValueError, "postmerge exclusions"):
             session.reconcile(self.api, self.state, 247, decision, policy=missing)
-        self.api.jobs[0]["steps"][0]["conclusion"] = "failure"
-        with self.assertRaisesRegex(ValueError, "step"):
-            session.reconcile(self.api, self.state, 247, decision, policy=policy)
+        for step in self.api.jobs[0]["steps"]:
+            step["conclusion"] = "failure"
+            with self.subTest(step=step["name"]), self.assertRaisesRegex(ValueError, "step"):
+                session.reconcile(self.api, self.state, 247, decision, policy=policy)
+            step["conclusion"] = "success"
         self.assertEqual(self.api.writes, [])

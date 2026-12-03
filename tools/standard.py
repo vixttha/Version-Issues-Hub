@@ -759,6 +759,8 @@ def bounded_postmerge_shape(policy, criteria, *, fresh):
 def bounded_staged_basis(state, policy):
     session.require_unheld_scope(state, [policy["issue"]])
     manifest, ledger, handoff = state["manifest"], state["ledger"], state["handoff"]
+    if state.get("bounded_supported") is not True:
+        raise ValueError("The installed package lacks bounded receipt support; reviewed upgrade required")
     if (handoff["schema_version"] != 1 or manifest.get("enforcement", "disabled") != "disabled"
             or session.pending_closure(handoff) is not None
             or policy["repository"] != ledger["repository"] or policy["installed_sha"] != state["ref"]
@@ -779,23 +781,38 @@ def bounded_staged_basis(state, policy):
                    (("fix_sha", "fix_sha"), ("candidate_sha", "head_sha"), ("pull_request", "pull_request"),
                     ("integration_base_sha", "base_sha"), ("integration_merge_sha", "merge_sha")))):
         raise ValueError("Bounded staged archive or revision identity differs")
+    latest = {record["handoff"]["issue"]: record for record in handoff["history"]}
+    scoped = {number for number, record in latest.items()
+              if record["disposition"] == "staged" and record["handoff"]["pull_request"] == policy["pull_request"]}
+    if scoped != {row["issue"]} or session.active_rows(handoff):
+        raise ValueError("Bounded review requires one staged issue on this PR and an idle lane")
+    outstanding = session.outstanding_integration_records(state, proof_basis=True).get(row["issue"], [])
+    if any(record is not archive for record in outstanding):
+        raise ValueError("Bounded acceptance would leave an earlier unresolved fix or archive")
     return row, active
 
 
+def verify_bounded_successor(api, state, prior, residual):
+    successor = residual["successor"]
+    if successor["issue"] == prior["issue"]:
+        raise ValueError("Bounded residual requires an independent successor")
+    session.require_unheld_scope(state, [successor["issue"]])
+    row = next((row for row in state["ledger"]["issues"] if row["issue"] == successor["issue"]), None)
+    if row is not None and row["state"] in ("integrated", "retired", session.BOUNDED_STATE):
+        raise ValueError("Bounded successor has a terminal version")
+    item = session.get_issue(api, state, successor["issue"])
+    body = item.get("body")
+    users = install.response_rows(item.get("assignees"), "successor assignees")
+    anchor = f"VIB residual #{prior['issue']} {prior['version']} {residual['id']}"
+    if (item["state"] != "open" or [user.get("login") for user in users] != [successor["owner"]]
+            or not isinstance(body, str) or session.closure_digest(body) != successor["body_sha256"]
+            or body.splitlines().count(anchor) != 1):
+        raise ValueError("Bounded successor is closed, unowned, changed or missing its exact residual")
+
+
 def verify_bounded_successors(api, state, prior, residuals):
-    for identifier, residual in residuals.items():
-        successor = residual["successor"]
-        if successor["issue"] == prior["issue"]:
-            raise ValueError("Bounded residual requires an independent successor")
-        item = session.get_issue(api, state, successor["issue"])
-        body = item.get("body")
-        users = install.response_rows(item.get("assignees"), "successor assignees")
-        anchor = f"VIB residual #{prior['issue']} {prior['version']} {identifier}"
-        if (item["state"] != "open" or [user.get("login") for user in users] != [successor["owner"]]
-                or not isinstance(body, str) or session.closure_digest(body) != successor["body_sha256"]
-                or body.splitlines().count(anchor) != 1):
-            raise ValueError("Bounded successor is closed, unowned, changed or missing its exact residual")
-        session.require_unheld_scope(state, [successor["issue"]])
+    for residual in residuals.values():
+        verify_bounded_successor(api, state, prior, residual)
         for evidence in residual["adverse_evidence"]:
             content = install.read_text(api, state["prefix"], evidence["path"], evidence["revision"])
             if session.closure_digest(content) != evidence["content_sha256"]:
@@ -836,11 +853,16 @@ def bounded_premerge_evidence(api, state, prior, active, residuals):
                 check_test(api, prefix, prior, active["evidence"], check,
                            bounded_checkout=check["checkout_sha"])
                 checked[identity] = check
-    for check in checked.values():
-        root = prefix + "/actions/runs/" + str(check["run"])
-        run = api.request("GET", root)
-        check_pr_run(run, prior, check["run"], check["attempt"], api=api, prefix=prefix)
-        if not install.same_id(run.get("workflow_id"), check["workflow_id"]):
+    attempts = {(check["run"], check["attempt"], check["workflow_id"]) for check in checked.values()}
+    recheck_bounded_premerge_attempts(api, prefix, prior, attempts)
+    return attempts
+
+
+def recheck_bounded_premerge_attempts(api, prefix, prior, attempts):
+    for run_id, attempt, workflow in sorted(attempts):
+        run = api.request("GET", prefix + "/actions/runs/" + str(run_id))
+        check_pr_run(run, prior, run_id, attempt, api=api, prefix=prefix)
+        if not install.same_id(run.get("workflow_id"), workflow):
             raise ValueError("Bounded run workflow changed during review")
 
 
@@ -866,8 +888,9 @@ def evaluate_bounded(api, target, policy):
         gate.check_ancestry(api, state["prefix"], policy["fix_sha"], policy["head_sha"])
         verify_bounded_preview(api, state["prefix"], policy)
         verify_bounded_successors(api, state, policy, residuals)
-        bounded_premerge_evidence(api, state, policy, active, residuals)
+        attempts = bounded_premerge_evidence(api, state, policy, active, residuals)
         verify_bounded_successors(api, state, policy, residuals)
+        recheck_bounded_premerge_attempts(api, state["prefix"], policy, attempts)
         gate.assert_current_pr(api, state["prefix"], policy)
         if install.read_ref(api, state["prefix"], install.BRANCH) != state["ref"]:
             raise ValueError("Bounded installed state changed")
@@ -886,7 +909,7 @@ def verify_bounded_integration(api, state, policy):
     verify_bounded_repository(api, state, prior)
     verify_bounded_successors(api, state, prior, residuals)
     verify_bounded_preview(api, state["prefix"], prior)
-    bounded_premerge_evidence(api, state, prior, active, residuals)
+    attempts = bounded_premerge_evidence(api, state, prior, active, residuals)
     checks = policy["required_checks"] + [check for group in policy["exclusion_checks"].values() for check in group]
     # This internal mapping verifies the exact production merge and mandatory
     # jobs. Criterion dispositions remain those established by the matrix.
@@ -907,6 +930,10 @@ def verify_bounded_integration(api, state, policy):
         raise ValueError("Bounded merged PR head repository, base or merge time differs")
     merged, links = _verify_integration(api, state, active, pr, projection, review_only=True)
     verify_bounded_successors(api, state, prior, residuals)
+    recheck_bounded_premerge_attempts(api, state["prefix"], prior, attempts)
+    if (install.read_ref(api, state["prefix"], install.BRANCH) != state["ref"]
+            or install.read_ref(api, state["prefix"], prior["product_branch"]) != state["product_sha"]):
+        raise ValueError("Bounded target or installed state advanced after final evidence review")
     bounded_approval(policy, fresh=True)
     return active, merged, links
 
