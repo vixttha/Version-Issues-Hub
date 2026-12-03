@@ -270,6 +270,24 @@ class LifecycleTests(unittest.TestCase):
                 self.assertEqual(api.read(fresh, path), content)
         install.require_publishable_package(package)
 
+    def test_replacement_reader_without_bounded_support_refuses_before_writes(self):
+        from test_session import BoundedAcceptanceLifecycleTests
+        fixture = BoundedAcceptanceLifecycleTests()
+        fixture.setUp()
+        policy = fixture.post()
+        ledger, handoff = session.reconcile(fixture.api, fixture.state, 247,
+                                             policy["approval"]["owner_decision"], policy=policy)
+        bounded = {**fixture.state, "ledger": ledger, "handoff": handoff}
+        session.validate_handoff(handoff, ledger)
+        fixture.api.writes.clear()
+        with patch.object(lifecycle, "idle_state", return_value=bounded), \
+             patch.object(lifecycle.install, "source_files", side_effect=[OLD_FILES, NEW_FILES]), \
+             patch.object(fixture.api, "request", wraps=lambda *_: {
+                 "status": "ahead", "merge_base_commit": {"sha": "a" * 40}}):
+            with self.assertRaisesRegex(ValueError, "cannot read bounded"):
+                lifecycle.upgrade(fixture.api, "example/existing", bounded["ref"], NEW, apply=True, owner_approved=True)
+        self.assertEqual(fixture.api.writes, [])
+
     def test_upgrade_requires_owner_and_current_revision(self):
         api=self.api
         with self.assertRaisesRegex(ValueError,"owner approval"):

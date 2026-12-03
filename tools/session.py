@@ -258,6 +258,46 @@ def _archive_run_ids(repo, index, record):
     return {evidence_run(repo, link)[0] for link in evidence_links(repo, links)}
 
 
+BOUNDED_READER_V1 = True
+BOUNDED_STATE = "bounded_integrated"
+
+
+def bounded_archive_receipt(record, ledger, history, index):
+    from tools import standard
+    receipt = record["bounded_receipt"]
+    standard.bounded_object(receipt, {"schema_version", "policy", "policy_sha256"}, "receipt")
+    if type(receipt["schema_version"]) is not int or receipt["schema_version"] != 1:
+        raise ValueError("Unsupported bounded receipt schema")
+    active, policy = record["handoff"], receipt["policy"]
+    row = next(r for r in ledger["issues"] if r["issue"] == active["issue"])
+    residuals = standard.bounded_postmerge_shape(policy, row["acceptance"], fresh=False)
+    prior = policy["premerge"]
+    staged_index = prior["archive_index"]
+    if (row["state"] != BOUNDED_STATE or prior["repository"] != ledger["repository"]
+            or prior["issue"] != active["issue"] or prior["version"] != active["version"]
+            or prior["fix_sha"] != active["fix_sha"] or prior["head_sha"] != active["candidate_sha"]
+            or prior["pull_request"] != active["pull_request"]
+            or prior["base_sha"] != active.get("integration_base_sha")
+            or prior["merge_sha"] != active.get("integration_merge_sha")
+            or receipt["policy_sha256"] != closure_digest(policy)
+            or record["decision"] != policy["approval"]["owner_decision"]
+            or record["merged_sha"] != policy["actual_merge_sha"] or staged_index >= index):
+        raise ValueError("Bounded receipt does not bind the exact archived disposition")
+    staged = history[staged_index]
+    if (staged["disposition"] != "staged" or closure_digest(staged) != prior["archive_sha256"]
+            or any(record["handoff"]["issue"] == active["issue"] for record in history[staged_index + 1:index])
+            or {k: v for k, v in active.items() if k != "evidence"} !=
+               {k: v for k, v in staged["handoff"].items() if k != "evidence"}):
+        raise ValueError("Bounded receipt changed or replaced the staged archive identity")
+    expected_links = {
+        f"https://github.com/{prior['repository']}/actions/runs/{check['run']}/attempts/{check['attempt']}"
+        for group in [policy["required_checks"], *policy["exclusion_checks"].values()] for check in group
+    }
+    if not (expected_links | set(staged["handoff"]["evidence"])).issubset(active["evidence"]):
+        raise ValueError("Bounded receipt omitted production or staged evidence")
+    return residuals
+
+
 def validate_handoff(handoff, ledger):
     if not isinstance(handoff, dict) or set(handoff) != {"schema_version", "active", "history"}:
         raise ValueError("Invalid handoff schema")
@@ -277,22 +317,35 @@ def validate_handoff(handoff, ledger):
         if handoff["schema_version"] == 1 and numbers:
             raise ValueError("Active issue must be the sole in-progress row; owner reconciliation required")
         raise ValueError("Orphan or unmatched in-progress issue without active handoff; owner reconciliation required")
+    bounded = set()
     for index, record in enumerate(handoff["history"]):
-        if not isinstance(record, dict) or set(record) != {"handoff", "disposition", "decision", "merged_sha"}:
+        is_bounded = isinstance(record, dict) and record.get("disposition") == BOUNDED_STATE
+        keys = {"handoff", "disposition", "decision", "merged_sha"}
+        if is_bounded:
+            keys.add("bounded_receipt")
+        if not isinstance(record, dict) or set(record) != keys:
             raise ValueError("Invalid archived handoff")
         validate_active(_archive_operational_handoff(ledger["repository"], index, record), ledger)
-        if record["disposition"] not in ("blocked", "deferred", "staged", "integrated", "rework") or (record["disposition"] != "rework" and record["handoff"]["phase"] != "Head"):
+        if record["disposition"] not in ("blocked", "deferred", "staged", "integrated", "rework", BOUNDED_STATE) or (record["disposition"] != "rework" and record["handoff"]["phase"] != "Head"):
             raise ValueError("Invalid archived disposition")
         text(record["decision"], "owner decision")
-        if record["disposition"] in ("staged", "integrated"):
+        if record["disposition"] in ("staged", "integrated", BOUNDED_STATE):
             archived = record["handoff"]
             if any(archived[key] is None for key in ("fix_sha", "candidate_sha", "pull_request")) or not archived["evidence"]:
                 raise ValueError("Archived staged/integrated handoff requires a fix, candidate, PR and evidence")
-        if record["disposition"] == "integrated":
+        if is_bounded:
+            number = record["handoff"]["issue"]
+            if handoff["schema_version"] != 1 or number in bounded:
+                raise ValueError("Bounded integration requires a unique singleton receipt")
+            bounded_archive_receipt(record, ledger, handoff["history"], index)
+            bounded.add(number)
+        if record["disposition"] in ("integrated", BOUNDED_STATE):
             install.require(install.SHA, record["merged_sha"], "merged revision")
         elif record["merged_sha"] is not None:
             raise ValueError("Non-integrated handoff has merged revision")
         engineering_receipt(record, ledger)
+    if bounded != {row["issue"] for row in ledger["issues"] if row["state"] == BOUNDED_STATE}:
+        raise ValueError("Bounded integrated state lacks an exact receipt")
     validate_closure_history(handoff, ledger)
 
 
@@ -709,6 +762,8 @@ def verify_closure_basis(api, state, number, policy):
         raise ValueError("Owner-held or experimental self-use issue is not eligible")
     archive = closure_archive(handoff, number)
     row = next(r for r in ledger["issues"] if r["issue"] == number)
+    if row["state"] == BOUNDED_STATE:
+        raise ValueError("Bounded acceptance residuals require verified fulfillment or transfer before closure")
     if (archive is None or row["state"] != archive["disposition"]
             or row["state"] not in ("blocked", "deferred")
             or not matches_closure_archive(handoff, number, policy)):
@@ -1154,6 +1209,10 @@ def inspect(api, state, requested=None):
             engineering = engineering_receipt(prior, state["ledger"])
         if engineering is not None:
             status = "engineering_complete"
+    bounded = next((record for record in handoff["history"]
+                    if record["disposition"] == BOUNDED_STATE and record["handoff"]["issue"] == issue), None)
+    if bounded is not None:
+        status = BOUNDED_STATE
     pending = pending_closure(handoff)
     if pending is not None and requested is None:
         status = "closure_reconciliation_required"
@@ -1166,6 +1225,9 @@ def inspect(api, state, requested=None):
             "target": state["manifest"]["target_version"], "issue": info, "active": active,
             "owner_merge_required": True, "evidence_verified": False,
             "staged": staged, **({"lifecycle": closure_status(state, item)} if info is not None else {}),
+            **({"bounded_integration": bounded, "complete_acceptance": False,
+                "residuals": [residual for entry in bounded["bounded_receipt"]["policy"]["premerge"]["matrix"]
+                              for residual in entry["residuals"]]} if bounded is not None else {}),
             **({"engineering_completion": engineering, "production_integrated": False}
                                   if engineering is not None else {}),
             **({"active_issues": [a["issue"] for a in rows]}
@@ -1264,6 +1326,7 @@ def recovery_plan(api, state, requested=None):
         "pr_state_unverified": "Stop and verify the actual PR state.",
         "issue_reconciliation_required": "Return to Head; reconcile the live issue and archived state.",
         "staged": "Review staged evidence; owner decides whether to revalidate or reconcile.",
+        BOUNDED_STATE: "Retain verified bounded production inclusion and outstanding acceptance residuals.",
     }
     phases = {
         "Worker": "Implement only approved scope; record fix and exact candidate before Validate.",
@@ -1327,7 +1390,7 @@ def recovery_plan(api, state, requested=None):
             status = "product_lineage_reconciliation_required"
             action = "Verify target identity, baseline and historical product merge ancestry before claiming work."
     if status == "head_scope_required" and info is not None:
-        terminal = any(row["issue"] == number and row["state"] in ("integrated", "retired")
+        terminal = any(row["issue"] == number and row["state"] in ("integrated", "retired", BOUNDED_STATE)
                        for row in state["ledger"]["issues"])
         if terminal or info["state"] != "open":
             status = "issue_reconciliation_required"
@@ -1525,7 +1588,7 @@ def renewed_staged_basis(state, number, index):
 def unresolved_integration_debt(state):
     outstanding = outstanding_integration_records(state)
     return [r for r in state["ledger"]["issues"]
-            if r["state"] in ("staged", "deferred") or r["issue"] in outstanding]
+            if r["state"] in ("staged", "deferred", BOUNDED_STATE) or r["issue"] in outstanding]
 
 
 def require_all_fixes_resolved(state, ledger, handoff, number):
@@ -1565,10 +1628,10 @@ def require_product_lineage(api, state, *, allow_stale_plan=False):
     revisions = {baseline}
     archives = {}
     for record in state["handoff"]["history"]:
-        if record["disposition"] == "integrated":
+        if record["disposition"] in ("integrated", BOUNDED_STATE):
             archives.setdefault(record["handoff"]["issue"], []).append(record)
     for row in state["ledger"]["issues"]:
-        if row["state"] == "integrated":
+        if row["state"] in ("integrated", BOUNDED_STATE):
             prior = archives.get(row["issue"])
             if prior is None:
                 raise ValueError("Product lineage lacks historical integration archive")
@@ -1714,7 +1777,7 @@ def claim(api, state, number, criteria, note, *, resume_prior_line=False, parall
         require_parallel_package(state)
     baseline = state["manifest"]["baseline_version"]
     row = next((x for x in ledger["issues"] if x["issue"] == number), None)
-    if row is not None and row["state"] in ("integrated", "retired"):
+    if row is not None and row["state"] in ("integrated", "retired", BOUNDED_STATE):
         raise ValueError("Historical issue cannot be reclaimed")
     if rework_staged and (row is None or row["state"] != "staged"):
         raise ValueError("Staged rework requires a staged issue")
@@ -2156,10 +2219,31 @@ def reconcile_historical_batch(api, state, number, decision, policy):
     return ledger, handoff
 
 
+def reconcile_bounded(api, state, number, decision, policy):
+    from tools import standard
+    prior = policy["premerge"]
+    if issue_number(number) != prior["issue"] or decision != policy["approval"]["owner_decision"]:
+        raise ValueError("Bounded reconciliation does not match the approved issue and decision")
+    active, merge, links = standard.verify_bounded_integration(api, state, policy)
+    ledger, handoff = copy.deepcopy(state["ledger"]), copy.deepcopy(state["handoff"])
+    archived = copy.deepcopy(active)
+    archived["evidence"] = list(dict.fromkeys([*active["evidence"], *links]))
+    next(row for row in ledger["issues"] if row["issue"] == number)["state"] = BOUNDED_STATE
+    handoff["history"].append({"handoff": archived, "disposition": BOUNDED_STATE,
+                               "decision": decision, "merged_sha": merge,
+                               "bounded_receipt": {"schema_version": 1, "policy": copy.deepcopy(policy),
+                                                   "policy_sha256": closure_digest(policy)}})
+    validate_handoff(handoff, ledger)
+    return ledger, handoff
+
+
 def reconcile(api, state, number, decision, *, policy=None):
+    from tools import standard
     validate_handoff(state["handoff"], state["ledger"])
     if pending_closure(state["handoff"]) is not None:
         raise ValueError("Reconcile unresolved closure before integration reconciliation")
+    if isinstance(policy, dict) and policy.get("outcome") == standard.BOUNDED_ACCEPTANCE:
+        return reconcile_bounded(api, state, number, decision, policy)
     if isinstance(policy, dict) and policy.get("outcome") == HISTORICAL_BATCH:
         return reconcile_historical_batch(api, state, number, decision, policy)
     if isinstance(policy, dict) and policy.get("outcome") == "historical_product_integration":
@@ -2471,7 +2555,7 @@ def check_issue_delta(state, ledger, handoff, number=None, *, historical=False):
     if number in old_rows:
         if new_rows[number]["acceptance"] != old_rows[number]["acceptance"]:
             raise ValueError("Issue scope violation: existing acceptance criteria changed")
-        if old_rows[number]["state"] in ("integrated", "retired") and new_rows[number] != old_rows[number]:
+        if old_rows[number]["state"] in ("integrated", "retired", BOUNDED_STATE) and new_rows[number] != old_rows[number]:
             raise ValueError("Issue scope violation: terminal issue changed")
     if changed - {number}:
         raise ValueError("Issue scope violation: unrelated active handoff changed")
@@ -2486,7 +2570,7 @@ def check_issue_delta(state, ledger, handoff, number=None, *, historical=False):
         raise ValueError("Issue scope violation: unrelated history appended")
     if number not in new_rows:
         raise ValueError("Issue scope does not identify a ledger record")
-    if number in old_rows and old_rows[number]["state"] in ("integrated", "retired") and appended:
+    if number in old_rows and old_rows[number]["state"] in ("integrated", "retired", BOUNDED_STATE) and appended:
         raise ValueError("Issue scope violation: terminal issue history appended")
 
 
@@ -2559,7 +2643,8 @@ class HandoffRejected(install.ApiError):
 
 def save(api, state, ledger, handoff, apply=False, *, issue=None, operation_id=None,
          on_recovery_ticket=None, policy=None, engineering_approved=False, closure_approved=False,
-         deferral_approved=False, recovery_approved=False, incident_approved=False):
+         deferral_approved=False, recovery_approved=False, incident_approved=False, bounded_approved=False):
+    from tools import standard
     if operation_id is not None and (not isinstance(operation_id, str)
             or not re.fullmatch(r"[0-9a-f]{64}", operation_id)):
         raise ValueError("Invalid operation identity")
@@ -2595,7 +2680,15 @@ def save(api, state, ledger, handoff, apply=False, *, issue=None, operation_id=N
                 or handoff["history"] != state["handoff"]["history"]
                 or proposed[0]["issue"] != policy.get("issue")):
             raise ValueError("Recovery-only policy applies only to a new exact singleton claim")
+    bounded_policy = isinstance(policy, dict) and policy.get("outcome") == standard.BOUNDED_ACCEPTANCE
+
     def revalidate_claim_and_deferrals():
+        appended = handoff["history"][len(state["handoff"]["history"]):]
+        bounded_archives = [record for record in appended if record["disposition"] == BOUNDED_STATE]
+        if bounded_policy or bounded_archives:
+            if (bounded_approved is not True or not bounded_policy or len(bounded_archives) != 1 or len(appended) != 1
+                    or reconcile(api, state, issue, bounded_archives[0]["decision"], policy=policy) != (ledger, handoff)):
+                raise ValueError("Bounded publication requires an exact approved reconciliation")
         verify_active_transition(api, state, ledger, handoff)
         policies = []
         previous = {a["issue"] for a in active_rows(state["handoff"])}
@@ -2856,6 +2949,10 @@ def save(api, state, ledger, handoff, apply=False, *, issue=None, operation_id=N
         raise HandoffStale("Installed branch advanced before publication; reload")
     if policies and install.read_ref(api, prefix, state["manifest"]["product_branch"]) != state["product_sha"]:
         raise ValueError("Integration debt deferral target changed before publication")
+    if bounded_policy:
+        if install.read_ref(api, prefix, state["manifest"]["product_branch"]) != state["product_sha"]:
+            raise ValueError("Bounded product revision changed before publication")
+        standard.bounded_approval(policy, fresh=True)
     if batch:
         # Final bounded recheck after the ordinary publication lease reads.
         # This checks both refs at the end, but cannot make remote evidence
@@ -3023,7 +3120,7 @@ def validate_retry_history(api, previous, fresh, number, path, confirmed=None, *
         for row in prior_ledger["issues"]:
             if current_rows[row["issue"]]["acceptance"] != row["acceptance"]:
                 raise ValueError("Historical acceptance changed during contention")
-            if row["state"] in ("integrated", "retired") and current_rows[row["issue"]] != row:
+            if row["state"] in ("integrated", "retired", BOUNDED_STATE) and current_rows[row["issue"]] != row:
                 raise ValueError("Terminal record changed during contention")
         if handoff["schema_version"] < prior_schema:
             raise ValueError("Handoff schema regressed during contention")
@@ -3320,6 +3417,7 @@ def main():
                     result = save(api, state, ledger, handoff, args.apply, issue=scope, policy=policy,
                                   deferral_approved=bounded_deferral and args.owner_approved,
                                   recovery_approved=args.command == "claim" and args.owner_approved,
+                                  bounded_approved=args.command == "reconcile" and args.owner_approved,
                                   **({"incident_approved":args.owner_approved} if args.command=="finish"
                                      and isinstance(policy,dict) and policy.get("outcome")=="code_stack_1_mixed_evidence_v1" else {}))
         print(install.render(result), end="")

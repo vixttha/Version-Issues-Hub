@@ -845,3 +845,152 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(len(tickets), 1)
         self.assertEqual(self.api.ref, HEAD)
         self.assertFalse(any(method == "PATCH" for method, _, _ in self.api.writes))
+class BoundedAcceptanceLifecycleTests(unittest.TestCase):
+    def setUp(self):
+        from tools import standard
+        self.standard = standard
+        self.api, self.state = Fake(), state()
+        self.api.pre_run["workflow_id"] = 52
+        self.check = {"run": 123, "attempt": 1, "workflow_id": 52, "job_name": "product",
+                      "steps": ["Confirm excluded capability is disabled"], "checkout_sha": CANDIDATE}
+        self.post_check = {"run": 124, "attempt": 1, "workflow_id": 52, "job_name": "test",
+                           "steps": ["Run acceptance"], "checkout_sha": NEXT}
+        self.criteria = ["Qualify local operation and live activation"]
+        ledger, handoff = session.claim(self.api, self.state, 247, self.criteria, "Implement")
+        self.state.update(ledger=ledger, handoff=handoff, product_sha=BASE)
+        for kwargs in ({"fix": FIX, "candidate": CANDIDATE, "pr": 8}, {"evidence": [RUN]}, {}):
+            ledger, handoff = session.advance(self.api, self.state, "Handoff", **kwargs)
+            self.state.update(ledger=ledger, handoff=handoff)
+        ledger, handoff = session.finish(self.api, self.state, "staged", "Owner stages the candidate")
+        self.state.update(ledger=ledger, handoff=handoff)
+        self.archive = copy.deepcopy(handoff["history"][0])
+        self.criterion_digest = session.closure_digest({"ordinal": 1, "text": self.criteria[0]})
+        self.residual = session.closure_digest({"criterion_sha256": self.criterion_digest,
+                                                "scope": "Live activation"})
+        self.successor = {"number": 248, "state": "open", "assignees": [{"login": "owner"}],
+                          "body": f"VIB residual #247 v1.0.6.1 {self.residual}"}
+        self.pre = self.approve({
+            "schema_version": 1, "outcome": standard.BOUNDED_ACCEPTANCE, "phase": "premerge",
+            "repository": REPO, "repository_id": 42, "product_branch": "trunk",
+            "source_sha": PIN, "installed_sha": HEAD, "issue": 247, "version": "v1.0.6.1",
+            "fix_sha": FIX, "head_sha": CANDIDATE, "base_sha": BASE, "merge_sha": PROPOSED,
+            "preview_tree": TREE, "pull_request": 8, "archive_index": 0,
+            "archive_sha256": session.closure_digest(self.archive),
+            "acceptance_sha256": session.closure_digest(self.criteria),
+            "required_checks": [self.check],
+            "matrix": [{"ordinal": 1, "text": self.criteria[0], "criterion_sha256": self.criterion_digest,
+                        "evidence_status": "PARTIAL", "disposition": "DEFERRED", "deferrable": True,
+                        "supported_scope": "Local operation", "evidence": [self.check],
+                        "residuals": [{"id": self.residual, "scope": "Live activation", "reason": "Not qualified",
+                                       "review_trigger": "Before activating",
+                                       "successor": {"issue": 248, "owner": "owner",
+                                                     "body_sha256": session.closure_digest(self.successor["body"])},
+                                       "exclusion_checks": [self.check], "adverse_evidence": []}]}]})
+        request = self.api.request
+
+        def respond(method, path, body=None):
+            if method == "GET" and path.endswith("/issues/248"):
+                return self.successor
+            if method == "GET" and "/actions/runs/123/attempts/1/jobs" in path:
+                return {"total_count": 1, "jobs": [{"id": 986, "name": "product", "run_id": 123,
+                    "run_attempt": 1, "head_sha": CANDIDATE, "status": "completed", "conclusion": "success",
+                    "steps": [{"name": self.check["steps"][0], "status": "completed", "conclusion": "success"}]}]}
+            return request(method, path, body)
+
+        self.api.request = respond
+
+    @staticmethod
+    def approve(policy, *, old=False):
+        policy.pop("approval", None)
+        now = int(time.time()) - (7200 if old else 5)
+        action = {"policy_sha256": session.closure_digest(policy), "approved_at": now,
+                  "expires_at": now + 1800, "owner_decision": "Owner approves this exact bounded fixture"}
+        return {**policy, "approval": {**action, "approval_sha256": session.closure_digest(action)}}
+
+    def post(self):
+        merged_at = self.pre["approval"]["approved_at"]
+        self.api.pr.update(state="closed", merged=True, merge_commit_sha=NEXT,
+                           merged_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(merged_at)))
+        self.api.product = self.state["product_sha"] = NEXT
+        return self.approve({"schema_version": 1, "outcome": self.standard.BOUNDED_ACCEPTANCE,
+                             "phase": "postmerge", "premerge": self.pre,
+                             "premerge_sha256": session.closure_digest(self.pre), "actual_merge_sha": NEXT,
+                             "merged_at": merged_at, "required_checks": [self.post_check],
+                             "exclusion_checks": {self.residual: [self.post_check]}})
+
+    def evaluate(self, policy):
+        with patch.object(session, "load", return_value=self.state):
+            return self.standard.evaluate(self.api, REPO, policy)
+
+    def test_advisory_and_native_publication_preserve_residual_and_original_archive(self):
+        result = self.evaluate(self.pre)
+        self.assertEqual(result["status"], "BOUNDED_REVIEW_REQUIRED", result)
+        self.assertEqual(result["residuals"][0]["id"], self.residual)
+        self.assertFalse(result["published"])
+        policy = self.post()
+        decision = policy["approval"]["owner_decision"]
+        ledger, handoff = session.reconcile(self.api, self.state, 247, decision, policy=policy)
+        with self.assertRaisesRegex(ValueError, "exact approved reconciliation"):
+            session.save(self.api, self.state, ledger, handoff, issue=247, policy=policy)
+        self.assertEqual(self.api.writes, [])
+        result = session.save(self.api, self.state, ledger, handoff, apply=True, issue=247, policy=policy,
+                              bounded_approved=True)
+        self.assertEqual(result["status"], "saved")
+        self.assertEqual(len([write for write in self.api.writes if write[0] == "PATCH"]), 1)
+        self.assertEqual(handoff["history"][0], self.archive)
+        current = {**self.state, "ledger": ledger, "handoff": handoff, "ref": NEXT}
+        record = session.inspect(self.api, current, 247)
+        self.assertFalse(record["complete_acceptance"])
+        self.assertEqual(record["residuals"][0]["id"], self.residual)
+        self.assertEqual(session.unresolved_integration_debt(current)[0]["issue"], 247)
+        with self.assertRaisesRegex(ValueError, "Historical issue"):
+            session.claim(self.api, current, 247, self.criteria, "Must not reopen")
+        with self.assertRaisesRegex(ValueError, "installed scope differs"):
+            session.reconcile(self.api, current, 247, decision, policy=policy)
+        continued, _ = session.claim(self.api, current, 249, ["Independent work"], "Proceed")
+        self.assertEqual(continued["issues"][-1]["version"], "v1.0.6.2")
+
+    def test_refuses_expired_wrong_scope_stale_attempt_and_invalid_successor(self):
+        self.assertEqual(self.evaluate(self.approve(copy.deepcopy(self.pre), old=True))["status"], "BLOCKED")
+        for key, wrong in (("issue", 248), ("source_sha", NEXT), ("installed_sha", NEXT),
+                           ("fix_sha", NEXT), ("head_sha", NEXT), ("pull_request", 9),
+                           ("preview_tree", NEXT), ("archive_index", 1)):
+            with self.subTest(key=key):
+                policy = self.approve({**copy.deepcopy(self.pre), key: wrong})
+                self.assertEqual(self.evaluate(policy)["status"], "BLOCKED")
+        self.successor["state"] = "closed"
+        self.assertEqual(self.evaluate(self.pre)["status"], "BLOCKED")
+        self.successor["state"] = "open"
+        self.successor["assignees"].append({"login": "another-owner"})
+        self.assertEqual(self.evaluate(self.pre)["status"], "BLOCKED")
+        self.successor["assignees"].pop()
+        self.api.pre_run["run_attempt"] = 2
+        self.assertEqual(self.evaluate(self.pre)["status"], "BLOCKED")
+        self.assertEqual(self.api.writes, [])
+
+    def test_unrelated_checkout_and_presumed_success_refuse(self):
+        policy = copy.deepcopy(self.pre)
+        policy["matrix"][0]["evidence"][0]["checkout_sha"] = NEXT
+        self.assertEqual(self.evaluate(self.approve(policy))["status"], "BLOCKED")
+        policy = copy.deepcopy(self.pre)
+        entry = policy["matrix"][0]
+        entry.update(evidence_status="FAILED", supported_scope=None, evidence=[])
+        result = self.evaluate(self.approve(policy))
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("retained source", result["reason"])
+        self.assertEqual(self.api.writes, [])
+
+    def test_refuses_wrong_actual_merge_and_missing_exclusion_or_failed_required_step(self):
+        policy = self.post()
+        decision = policy["approval"]["owner_decision"]
+        self.api.merge_parents.reverse()
+        with self.assertRaisesRegex(ValueError, "parents"):
+            session.reconcile(self.api, self.state, 247, decision, policy=policy)
+        self.api.merge_parents.reverse()
+        missing = self.approve({**copy.deepcopy(policy), "exclusion_checks": {}})
+        with self.assertRaisesRegex(ValueError, "postmerge exclusions"):
+            session.reconcile(self.api, self.state, 247, decision, policy=missing)
+        self.api.jobs[0]["steps"][0]["conclusion"] = "failure"
+        with self.assertRaisesRegex(ValueError, "step"):
+            session.reconcile(self.api, self.state, 247, decision, policy=policy)
+        self.assertEqual(self.api.writes, [])

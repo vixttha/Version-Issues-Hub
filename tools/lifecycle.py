@@ -242,6 +242,9 @@ def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approve
     old_files = install.source_files(api, old_source)
     new_files = install.source_files(api, source_sha)
     session.require_closure_compatible_history(state["handoff"], session.supports_closure_execution(new_files))
+    if (any(row["state"] == session.BOUNDED_STATE for row in state["ledger"]["issues"])
+            and "BOUNDED_READER_V1 = True" not in new_files.get("tools/session.py", "").splitlines()):
+        raise ValueError("Replacement package cannot read bounded integration receipts")
     if manifest.get("product_target_approval") is not None and not install.supports_designated_target(new_files):
         raise ValueError("Upgrade target lacks designated product branch support")
     scope = None
