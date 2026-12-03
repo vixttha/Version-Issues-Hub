@@ -1,12 +1,14 @@
 {
   "active": {
-    "candidate_sha": null,
+    "candidate_sha": "f18cbcdf1d2f8d47e017d80dd928be1b955ad55a",
     "evidence": [],
-    "fix_sha": null,
+    "fix_sha": "dc4d29605dc2e69e616461e9a5c9b9973d8aa14e",
+    "integration_base_sha": "506cc6fe9c37cfa86aee4a57fe0c154c751552a4",
+    "integration_merge_sha": "cad94632a948273676d5af056cf1cfbf6afc7c85",
     "issue": 120,
-    "next_action": "Rework after reproducing a compatible package upgrade blocked by its existing bounded residual despite exact preservation.",
-    "phase": "Worker",
-    "pull_request": null,
+    "next_action": "Qualify exact PR 124 head after byte-preserving bounded upgrade correction. Preserve original fix identity.",
+    "phase": "Validate",
+    "pull_request": 124,
     "version": "v0.0.0.44"
   },
   "history": [
