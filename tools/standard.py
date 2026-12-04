@@ -907,7 +907,6 @@ def recheck_bounded_premerge_attempts(api, prefix, prior, attempts, *, merged_at
                             prior["repository_id"])
                         or following.get("event") != "pull_request"
                         or following.get("head_sha") != run.get("head_sha")
-                        or actions_epoch(following.get("created_at")) <= merged_at
                         or actions_epoch(following.get("run_started_at")) <= merged_at):
                     raise ValueError("Bounded rerun must start strictly after the actual merge")
             else:

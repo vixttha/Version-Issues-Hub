@@ -106,8 +106,8 @@ successors and applicable job steps. The actual merge must occur inside the orig
 Premerge review still requires the latest attempt. During postmerge
 reconciliation, the exact approved attempt can survive a later rerun when
 GitHub still returns its successful run and jobs with completion evidence
-dated no later than approval. If superseded, the first subsequent attempt's
-creation and start must both be strictly after the actual merge. Missing
+dated no later than approval. If superseded, the first subsequent attempt
+must have started strictly after the actual merge. Missing
 attempts, unverified chronology and premerge reruns block reconciliation.
 The subsequent attempt supplies chronology only. It cannot supply original
 qualification or replace exact actual-main checks.

@@ -852,7 +852,7 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
         self.api, self.state = Fake(), state()
         self.api.pre_run["workflow_id"] = 52
         finished = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 7300))
-        self.api.pre_run.update(run_started_at=finished, updated_at=finished)
+        self.api.pre_run.update(created_at=finished, run_started_at=finished, updated_at=finished)
         self.original_pre_run = self.api.pre_run
         self.state["bounded_supported"] = True
         self.exclusion_disabled = True
@@ -1112,8 +1112,8 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
         policy = self.post()
         request = self.api.request
         stamp = lambda epoch: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(epoch))
+        # The provider may retain the original run's creation time.
         later = {**self.original_pre_run, "run_attempt": 2, "conclusion": "failure",
-                 "created_at": stamp(policy["merged_at"] + 1),
                  "run_started_at": stamp(policy["merged_at"] + 1)}
 
         def respond(method, path, body=None):
@@ -1134,10 +1134,6 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "rerun.*merge"):
             session.reconcile(self.api, self.state, 247, policy["approval"]["owner_decision"], policy=policy)
         later["run_started_at"] = stamp(policy["merged_at"] + 1)
-        later["created_at"] = stamp(policy["merged_at"] - 1)
-        with self.assertRaisesRegex(ValueError, "rerun.*merge"):
-            session.reconcile(self.api, self.state, 247, policy["approval"]["owner_decision"], policy=policy)
-        later["created_at"] = stamp(policy["merged_at"] + 1)
         finished = self.original_pre_run["updated_at"]
         self.original_pre_run["updated_at"] = stamp(policy["merged_at"] + 1)
         with self.assertRaisesRegex(ValueError, "approval"):
