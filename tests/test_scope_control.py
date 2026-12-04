@@ -45,6 +45,23 @@ class ScopeControlTests(unittest.TestCase):
                 scope.scope_paths("a" * 40, "b" * 40)
             changed.assert_not_called()
 
+    def test_pinned_git_blob_uses_utf8_under_legacy_console_encoding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run(["git", "-C", tmp, "init", "-q", "--bare"], check=True)
+            criteria = ["Verify owner\u2019s choice \u2014 exact"]
+            raw = json.dumps(criteria, ensure_ascii=False).encode("utf-8")
+            obj = subprocess.check_output(["git", "-C", tmp, "hash-object", "-w", "--stdin"],
+                                          input=raw).decode("ascii").strip()
+            check_output = subprocess.check_output
+
+            def legacy_console(*args, **kwargs):
+                kwargs.setdefault("encoding", "cp1252")
+                return check_output(*args, **kwargs)
+
+            with patch.object(subprocess, "check_output", side_effect=legacy_console):
+                retrieved = scope.checkpoint.git("-C", tmp, "cat-file", "blob", obj)
+            self.assertEqual(scope.checkpoint.parse_json(retrieved), criteria)
+
     def test_exact_scope_and_criteria_refuse_unauthorized_expansion(self):
         scope.validate_scope(self.record, self.ledger, 92, "v0.0.0.41")
         scope.assert_scope_paths(self.record, ["tools/session.py"])

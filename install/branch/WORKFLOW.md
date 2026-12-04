@@ -177,3 +177,29 @@ Package-only recovery: from the reviewed compatible upstream main source, previe
 ### Exact review receipt and publication guard
 
 The pinned evidence matrix digest is `95bf4cbdb2934d00e0c08ad14dcd8bfb41dc4ac4d510cba8ba63e6f7ddf446cf` (canonical JSON string digest). Reviewed pre-merge checkout log-text SHA-256: job 142346746349 `370b396599bf46ce31cc2a60c22b46a353823050bb46b0b6b1f2072fdc74eb91`; job 142346746752 `6a7844a25d8e8ba818dc952e9b2f4e7d8368f10178c6d7362cb16fc461c1272c`. Both are UTF-8 connector-returned job-log text including line endings; they are owner-reviewed evidence, not machine verification of raw provider logs. The actual integration envelope also requires `upgrade_policy_sha256`, matching the preserved package commit's `VIB-Active-Head-Policy` trailer. Independently verify the six changed package paths plus manifest, exact original parent and current upstream main pin. Use `incident_required_checks(n)` for the actual relevant test/checkout steps; do not map unrelated passing steps to manual claims. Native session publication requires the explicit owner-approved incident flag as well as exact policy digest and decision. No new general evidence-policy model or authority to close any other issue is created. After native integration, separately verify and obtain authorization for the GitHub issue close with completed reason, then read back the unchanged integrated ledger; ordinary integrated finish does not close issues automatically. Do not use the deferred-engineering issue-closure command for this integrated disposition.
+
+### Record bounded production inclusion
+
+Keep the original staged archive. Install a compatible reviewed package before
+attempting this profile. The PR must cover exactly one staged issue and the
+issue must have no earlier unresolved fix. Evaluate `bounded_acceptance_v1` in Standard
+only with owner-reviewed evidence and explicit bounded scope. After a separately
+authorized actual merge and actual-main qualification, run `session reconcile`
+for that issue with the reviewed postmerge policy, the exact owner decision,
+current expected installed SHA and `--owner-approved`. Inspect the dry-run
+before `--apply`. Verify the published receipt by readback. If publication is
+uncertain, inspect the exact canonical state before any retry.
+
+`bounded_integrated` records production inclusion and preserves acceptance
+residuals. It does not grant full acceptance, discharge other fixes, close the
+issue, or authorize release. Inspection reports the residuals and flags
+successor changes for review while retaining the original binding. If a
+successor changed after the merge, the PR can prove production inclusion while
+native bounded reconciliation remains blocked. Restore the exact eligible
+successor under its applicable issue authority before retrying, and renew
+postmerge approval when required. Substituting a new successor requires a
+separately supported transfer decision. Native closure refuses this state while residuals
+remain. New unrelated eligible work can proceed. If a legacy staged record
+lacks exact base or preview pins, use the supported same-issue refresh and
+revalidation path before presenting a bounded policy; preserve the original
+archive and its evidence.

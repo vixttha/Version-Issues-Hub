@@ -46,3 +46,73 @@ Package-only recovery: from the reviewed compatible upstream main source, previe
 ### Exact review receipt and publication guard
 
 The pinned evidence matrix digest is `95bf4cbdb2934d00e0c08ad14dcd8bfb41dc4ac4d510cba8ba63e6f7ddf446cf` (canonical JSON string digest). Reviewed pre-merge checkout log-text SHA-256: job 142346746349 `370b396599bf46ce31cc2a60c22b46a353823050bb46b0b6b1f2072fdc74eb91`; job 142346746752 `6a7844a25d8e8ba818dc952e9b2f4e7d8368f10178c6d7362cb16fc461c1272c`. Both are UTF-8 connector-returned job-log text including line endings; they are owner-reviewed evidence, not machine verification of raw provider logs. The actual integration envelope also requires `upgrade_policy_sha256`, matching the preserved package commit's `VIB-Active-Head-Policy` trailer. Independently verify the six changed package paths plus manifest, exact original parent and current upstream main pin. Use `incident_required_checks(n)` for the actual relevant test/checkout steps; do not map unrelated passing steps to manual claims. Native session publication requires the explicit owner-approved incident flag as well as exact policy digest and decision. No new general evidence-policy model or authority to close any other issue is created. After native integration, separately verify and obtain authorization for the GitHub issue close with completed reason, then read back the unchanged integrated ledger; ordinary integrated finish does not close issues automatically. Do not use the deferred-engineering issue-closure command for this integrated disposition.
+
+## Bounded acceptance advisory profile
+
+Select `bounded_acceptance_v1` explicitly for one staged issue and a two-parent
+merge in a public repository with optional hard enforcement disabled. Ordinary
+Standard v1 still requires successful evidence for every criterion. A blocked
+Standard v1 evaluation does not switch profiles.
+
+For `premerge`, set `schema_version` to 1, `outcome` to the profile name and
+`phase` to `premerge`. Bind the repository name and numeric ID, product branch,
+package source and installed revisions, issue, version, fix, candidate
+(`head_sha`), base, preview (`merge_sha`) and preview tree (`preview_tree`),
+PR number, exact zero-based staged archive occurrence (`archive_index` and
+`archive_sha256`) and `acceptance_sha256` for the original ordered text list.
+Supply a nonempty `required_checks` list and a complete ordered `matrix`.
+
+For each matrix entry supply `ordinal` starting at 1, exact `text`,
+`criterion_sha256` (digest of the object containing ordinal and text),
+`evidence_status`, `disposition`, boolean `deferrable`, `supported_scope`,
+`evidence` and `residuals`. `SATISFIED` requires `PASSED`, reviewed supported
+scope and exact applicable checks with no residuals. `PARTIAL` describes only
+the evidenced supported portion. `FAILED`, `BLOCKED` and `NOT_RUN` remain
+unchanged and cannot claim a successful supported portion. `UNRESOLVED` blocks
+bounded acceptance. Required in-scope checks and safe-exclusion checks remain
+mandatory. Every check binds a run, attempt, workflow ID, job name, named steps
+and owner-reviewed `checkout_sha`. Review actual checkout and assertions in the
+logs. GitHub job metadata alone cannot prove what a project's workflow ran.
+
+Each deferred residual binds its `id` (digest of its `criterion_sha256` and
+`scope`), `scope`, `reason`, `review_trigger`, its successful
+`exclusion_checks`, `adverse_evidence`, and a `successor` object with `issue`, `owner`, and
+`body_sha256`. The successor must be a separate open eligible issue with one
+matching assignee and an exact body line
+`VIB residual #ORIGINAL_ISSUE ORIGINAL_VERSION RESIDUAL_ID`. Use an empty `adverse_evidence` list when no source record applies. For failed
+evidence supply at least one immutable `repository_record` with `kind`,
+`revision`, `path` and the canonical text digest `content_sha256`. It documents
+an adverse outcome and cannot stand in for a successful check. Owner review
+establishes criterion correspondence, deferrability and safe exclusion. A
+roadmap pointer or an unrelated green test does not establish either.
+
+Use VIB's canonical JSON rendering for SHA-256. The `approval` object must
+contain `policy_sha256` (digest of the exact policy excluding `approval`),
+`approved_at` and `expires_at` (UTC epoch seconds, at most 24 hours apart), the
+exact `owner_decision`, and `approval_sha256` (digest of those four fields).
+These digests bind an owner decision; they do not authenticate a signature.
+The premerge verdict is `BOUNDED_REVIEW_REQUIRED` or `BLOCKED`. Approving a
+bounded review does not prove that the PR was merged.
+
+For `postmerge` use a separate policy with the same version and outcome,
+`phase: postmerge`, exact `premerge` policy and `premerge_sha256`,
+`actual_merge_sha`, `merged_at` in UTC epoch seconds, the current
+`installed_sha` publication lease, a fresh separate `approval`, mandatory actual-main
+`required_checks`, and `exclusion_checks` keyed by every exact residual ID.
+The checkout for these checks must be the actual merge. Reconcile through the
+native session command; publication rechecks the archived scope, both
+approvals, preview and production tree, parents, ancestry, current refs,
+successors and applicable job steps. The actual merge must occur inside the original premerge approval window.
+Premerge review still requires the latest attempt. During postmerge
+reconciliation, the exact approved attempt can survive a later rerun when
+GitHub still returns its successful run and jobs with completion evidence
+dated no later than approval. If superseded, the first subsequent attempt
+must have started strictly after the actual merge. Missing
+attempts, unverified chronology and premerge reruns block reconciliation.
+The subsequent attempt supplies chronology only. It cannot supply original
+qualification or replace exact actual-main checks.
+Renew authority explicitly before the affected operation. If unrelated native
+state advanced after premerge review, the postmerge lease may use the new
+canonical revision. VIB verifies descent from the original review revision,
+the same package provenance, and preservation of the exact staged basis.
+The original premerge approval remains part of the receipt.

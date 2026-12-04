@@ -112,11 +112,30 @@ def staged_upgrade_scope(api, state, source_sha):
 PRESERVE_DEFERRED_PACKAGE_V1 = True
 
 
+def package_upgrade_obligations(state):
+    """Recognize published bounded inclusion without clearing acceptance residuals."""
+    records = session.outstanding_integration_records(state, proof_basis=True)
+    history = state["handoff"]["history"]
+    bounded = {}
+    for archive in history:
+        if archive["disposition"] == session.BOUNDED_STATE:
+            prior = archive["bounded_receipt"]["policy"]["premerge"]
+            number = archive["handoff"]["issue"]
+            # A compatible package may retain the selected stage and its earlier
+            # same-fix refreshes. Distinct fixes and deferred obligations remain.
+            selected = history[prior["archive_index"]]
+            records[number] = [record for record in records.get(number, [])
+                               if not session.same_staged_fix(selected, record)]
+            bounded[number] = archive["merged_sha"]
+    return records, bounded
+
+
 def deferred_package_binding(state, source_sha, base_tree, old_files, new_files):
     if state["handoff"]["schema_version"] != 1 or session.active_rows(state["handoff"]):
         raise ValueError("Deferred package preservation requires idle singleton state")
     debt = session.unresolved_integration_debt(state)
-    records = session.outstanding_integration_records(state, proof_basis=True)
+    records, bounded = package_upgrade_obligations(state)
+    debt = [row for row in debt if row["issue"] not in bounded or records.get(row["issue"])]
     if not debt or any(row["state"] != "deferred" or not records.get(row["issue"]) for row in debt):
         raise ValueError("Package preservation requires exact deferred obligations; no staged or terminal debt")
     obligations = []
@@ -215,6 +234,19 @@ def check_code_stack_head_policy(policy,binding):
         raise ValueError("Incident exact package preservation binding required")
     standard.incident_approval(policy)
 
+
+def verify_replacement_reader(files, state):
+    """Exercise the locally reviewed reader only after matching its pinned source."""
+    from tools import gate, standard
+
+    readers = (checkpoint, install, gate, standard, session)
+    for reader in readers:
+        relative = reader.__name__.replace(".", "/") + ".py"
+        if Path(reader.__file__).read_text(encoding="utf-8") != files.get(relative):
+            raise ValueError("Use the exact replacement reader from the reviewed package checkout")
+    session.validate_handoff(state["handoff"], state["ledger"])
+
+
 def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approved=False, prepare_only=False,
             preserve_staged=False, staged_scope_sha256=None, preserve_deferred=False, deferred_policy=None,
             preserve_active_head=False, active_head_policy=None):
@@ -242,6 +274,13 @@ def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approve
     old_files = install.source_files(api, old_source)
     new_files = install.source_files(api, source_sha)
     session.require_closure_compatible_history(state["handoff"], session.supports_closure_execution(new_files))
+    archives, bounded = package_upgrade_obligations(state)
+    if bounded:
+        from tools import gate
+        if not session.supports_bounded_receipts(new_files):
+            raise ValueError("Replacement package cannot read bounded integration receipts")
+        for merge in sorted(set(bounded.values()) - {state["product_sha"]}):
+            gate.check_ancestry(api, prefix, merge, state["product_sha"])
     if manifest.get("product_target_approval") is not None and not install.supports_designated_target(new_files):
         raise ValueError("Upgrade target lacks designated product branch support")
     scope = None
@@ -287,11 +326,12 @@ def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approve
                                     for row in debt]
         plan["integration_debt_resolved"] = False
         staged = {item["issue"]: item["archive_sha256"] for item in scope["staged"]} if scope else {}
-        archives = session.outstanding_integration_records(state, proof_basis=True)
         unverified = []
         for row in debt:
             number = row["issue"]
             records = archives.get(number, [])
+            if number in bounded and not records:
+                continue
             if (number not in staged or not records
                     or any(session.closure_digest(record) != staged[number] for record in records)):
                 unverified.append(number)
@@ -338,6 +378,8 @@ def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approve
         return plan
     if not owner_approved:
         raise ValueError("Explicit owner approval required")
+    if bounded:
+        verify_replacement_reader(new_files, state)
     current(api, state)
     tree = install.require(install.SHA, api.request("POST", prefix + "/git/trees", {
         "base_tree":base_tree, "tree":[{"path":p,"type":"blob","mode":"100644","content":s}
