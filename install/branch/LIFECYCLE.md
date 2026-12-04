@@ -59,6 +59,10 @@ Before authorizing the exact package, exercise its actual reader against an
 isolated copy of the preserved ledger and handoff. Capability declarations
 establish format support and package identity. Ordinary target-reader
 qualification establishes that the candidate can load the preserved state.
+Run an approved upgrade from the exact reviewed replacement checkout. When
+bounded receipts are present, the lifecycle matches the local reader sources
+to the replacement package and validates the preserved records before it
+creates Git objects. It does not execute reader code from the GitHub response.
 Carry the exact ledger, handoffs, and residuals forward unchanged. A verified
 bounded receipt can preserve its exact original staged occurrence through a
 compatible upgrade, including earlier refreshes of the same fix and PR.

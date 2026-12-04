@@ -81,13 +81,20 @@ def check_pr_run(item, policy, run, attempt, *, api=None, prefix=None):
         if tree_at(item["head_sha"]) != tree_at(policy["merge_sha"]):
             raise ValueError("Run head tree differs from exact merge preview; head-only metadata cannot qualify a different tree. Require an exact-preview run or an independently reviewed updated head/base with identical trees; rerunning an unchanged head-only PR is insufficient")
 
-def check_test(api, prefix, policy, evidence, test, *, post_merge=False, bounded_checkout=None):
+def check_test(api, prefix, policy, evidence, test, *, post_merge=False, bounded_checkout=None,
+               historical_bounded=False):
+    if historical_bounded and (post_merge or bounded_checkout is None):
+        raise ValueError("Historical attempts are only supported for bounded premerge evidence")
     run, attempt = test["run"], test["attempt"]
     url = f"https://github.com/{policy['repository']}/actions/runs/{run}/attempts/{attempt}"
     if url.lower() not in {link.lower() for link in evidence}:
         raise ValueError("Run is not in staged evidence")
     root = prefix + "/actions/runs/" + str(run)
-    for item in (api.request("GET", root), api.request("GET", root + "/attempts/" + str(attempt))):
+    paths = [root + "/attempts/" + str(attempt)]
+    if not historical_bounded:
+        paths.insert(0, root)
+    for path in paths:
+        item = api.request("GET", path)
         item = install.response_object(item, "workflow run")
         if (not install.same_id(item.get("id"), run) or not install.same_id(item.get("run_attempt"), attempt)
                 or not install.same_id(install.response_object(item.get("repository"), "run repository").get("id"), policy["repository_id"])
@@ -114,6 +121,8 @@ def check_test(api, prefix, policy, evidence, test, *, post_merge=False, bounded
         if (not install.same_id(job.get("run_id"), run) or not install.same_id(job.get("run_attempt"), attempt)
                 or job.get("head_sha") not in (policy["head_sha"], policy["merge_sha"])):
             raise ValueError("Bounded premerge job identity differs")
+        if historical_bounded and actions_epoch(job.get("completed_at")) > policy["approval"]["approved_at"]:
+            raise ValueError("Bounded premerge job completed after owner approval")
         # Job metadata does not expose a workflow's actual checkout. Bind the
         # owner's reviewed checkout and verify its exact Git tree separately.
         verify_bounded_checkout(api, prefix, policy, bounded_checkout)
@@ -844,7 +853,7 @@ def verify_bounded_checkout(api, prefix, policy, checkout):
         raise ValueError("Reviewed checkout tree differs from the bounded preview")
 
 
-def bounded_premerge_evidence(api, state, prior, active, residuals):
+def bounded_premerge_evidence(api, state, prior, active, residuals, *, merged_at=None):
     prefix = state["prefix"]
     checked = {}
     groups = [prior["required_checks"]]
@@ -855,16 +864,54 @@ def bounded_premerge_evidence(api, state, prior, active, residuals):
             identity = session.closure_digest(check)
             if identity not in checked:
                 check_test(api, prefix, prior, active["evidence"], check,
-                           bounded_checkout=check["checkout_sha"])
+                           bounded_checkout=check["checkout_sha"],
+                           historical_bounded=merged_at is not None)
                 checked[identity] = check
     attempts = {(check["run"], check["attempt"], check["workflow_id"]) for check in checked.values()}
-    recheck_bounded_premerge_attempts(api, prefix, prior, attempts)
+    recheck_bounded_premerge_attempts(api, prefix, prior, attempts, merged_at=merged_at)
     return attempts
 
 
-def recheck_bounded_premerge_attempts(api, prefix, prior, attempts):
+def actions_epoch(value):
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", value):
+        raise ValueError("Bounded workflow chronology is unverified")
+    stamp = datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+    return int((stamp - datetime(1970, 1, 1)).total_seconds())
+
+
+def recheck_bounded_premerge_attempts(api, prefix, prior, attempts, *, merged_at=None):
     for run_id, attempt, workflow in sorted(attempts):
-        run = api.request("GET", prefix + "/actions/runs/" + str(run_id))
+        path = prefix + "/actions/runs/" + str(run_id)
+        latest = install.response_object(api.request("GET", path), "latest bounded run")
+        run = latest
+        if merged_at is not None:
+            latest_attempt = latest.get("run_attempt")
+            if (not install.same_id(latest.get("id"), run_id)
+                    or not install.same_id(latest.get("workflow_id"), workflow)
+                    or type(latest_attempt) is not int or latest_attempt < attempt):
+                raise ValueError("Bounded workflow attempt is stale or unverified")
+            run = install.response_object(api.request("GET", f"{path}/attempts/{attempt}"),
+                                          "historical bounded run")
+            if actions_epoch(run.get("updated_at")) > prior["approval"]["approved_at"]:
+                raise ValueError("Bounded premerge attempt completed after owner approval")
+            if latest_attempt > attempt:
+                # Use the first superseding attempt. A later attempt could
+                # otherwise conceal a rerun that already started before merge.
+                following = install.response_object(api.request("GET", f"{path}/attempts/{attempt + 1}"),
+                                                    "first superseding bounded run")
+                if (not install.same_id(following.get("id"), run_id)
+                        or not install.same_id(following.get("workflow_id"), workflow)
+                        or not install.same_id(following.get("run_attempt"), attempt + 1)
+                        or not install.same_id(install.response_object(
+                            following.get("repository"), "superseding run repository").get("id"),
+                            prior["repository_id"])
+                        or following.get("event") != "pull_request"
+                        or following.get("head_sha") != run.get("head_sha")
+                        or actions_epoch(following.get("created_at")) <= merged_at
+                        or actions_epoch(following.get("run_started_at")) <= merged_at):
+                    raise ValueError("Bounded rerun must start strictly after the actual merge")
+            else:
+                check_pr_run(latest, prior, run_id, attempt, api=api, prefix=prefix)
         check_pr_run(run, prior, run_id, attempt, api=api, prefix=prefix)
         if not install.same_id(run.get("workflow_id"), workflow):
             raise ValueError("Bounded run workflow changed during review")
@@ -934,7 +981,6 @@ def verify_bounded_integration(api, state, policy):
     verify_bounded_repository(api, state, prior)
     verify_bounded_successors(api, state, prior, residuals)
     verify_bounded_preview(api, state["prefix"], prior)
-    attempts = bounded_premerge_evidence(api, state, prior, active, residuals)
     checks = policy["required_checks"] + [check for group in policy["exclusion_checks"].values() for check in group]
     # This internal mapping verifies the exact production merge and mandatory
     # jobs. Criterion dispositions remain those established by the matrix.
@@ -950,12 +996,15 @@ def verify_bounded_integration(api, state, policy):
     except (KeyError, ValueError, TypeError) as exc:
         raise ValueError("Bounded actual merge timestamp is unverified") from exc
     actual_epoch = (merged_at - datetime(1970, 1, 1)).total_seconds()
-    if (not install.same_id((pr["head"].get("repo") or {}).get("id"), prior["repository_id"])
+    if (pr.get("state") != "closed" or pr.get("merged") is not True
+            or pr.get("merge_commit_sha") != policy["actual_merge_sha"]
+            or not install.same_id((pr["head"].get("repo") or {}).get("id"), prior["repository_id"])
             or pr["base"].get("sha") != prior["base_sha"] or actual_epoch != policy["merged_at"]):
         raise ValueError("Bounded merged PR head repository, base or merge time differs")
+    attempts = bounded_premerge_evidence(api, state, prior, active, residuals, merged_at=policy["merged_at"])
     merged, links = _verify_integration(api, state, active, pr, projection, review_only=True)
     verify_bounded_successors(api, state, prior, residuals)
-    recheck_bounded_premerge_attempts(api, state["prefix"], prior, attempts)
+    recheck_bounded_premerge_attempts(api, state["prefix"], prior, attempts, merged_at=policy["merged_at"])
     if (install.read_ref(api, state["prefix"], install.BRANCH) != state["ref"]
             or install.read_ref(api, state["prefix"], prior["product_branch"]) != state["product_sha"]):
         raise ValueError("Bounded target or installed state advanced after final evidence review")

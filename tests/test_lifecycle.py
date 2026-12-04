@@ -299,7 +299,10 @@ class LifecycleTests(unittest.TestCase):
         bounded["bounded_receipt"].update(policy=policy, policy_sha256=session.closure_digest(policy))
         reader = {f"tools/{name}.py": (Path(session.__file__).parent / f"{name}.py").read_text(encoding="utf-8")
                   for name in ("checkpoint", "session", "standard")}
-        old_package, replacement = {**OLD_FILES, **reader}, {**NEW_FILES, **reader}
+        old_package = {**OLD_FILES, **reader}
+        root = Path(__file__).resolve().parents[1]
+        replacement = {dest: (root / src).read_text(encoding="utf-8")
+                       for src, dest in install.PACKAGE.items()}
         manifest = {**api.manifest, "package_files_sha256": lifecycle.digest_files(old_package)}
         previous = api.ref(install.BRANCH)
         tree = api.tree({**old_package, "vib-install.json": install.render(manifest),
@@ -307,8 +310,80 @@ class LifecycleTests(unittest.TestCase):
                         api.git("rev-parse", previous + "^{tree}"))
         pin = api.commit(tree, [previous])
         api.ref(install.BRANCH, pin)
+        marker_only = {**replacement, "tools/session.py": replacement["tools/session.py"]
+                       .replace("def validate_handoff(handoff, ledger):",
+                                "def validate_handoff(handoff, ledger):\n    raise ValueError('incompatible replacement')")}
+        self.assertNotEqual(marker_only, replacement)
+        self.assertTrue(session.supports_bounded_receipts(marker_only))
+        with patch.object(install, "source_files", side_effect=lambda _, sha: {OLD: old_package, NEW: marker_only}[sha]):
+            with self.assertRaisesRegex(ValueError, "exact replacement reader"):
+                lifecycle.upgrade(api, REPO, pin, NEW, apply=True, owner_approved=True)
+        self.assertEqual(api.writes, [])
+        self.assertEqual(api.ref(install.BRANCH), pin)
         with patch.object(install, "source_files", side_effect=lambda _, sha: {OLD: old_package, NEW: replacement}[sha]):
+            prepared = lifecycle.upgrade(api, REPO, pin, NEW, apply=True,
+                                         owner_approved=True, prepare_only=True)
+            self.assertFalse(prepared["ref_moved"])
+            self.assertEqual(api.ref(install.BRANCH), pin)
+            with tempfile.TemporaryDirectory() as sandbox:
+                sandbox = Path(sandbox)
+                paths = [*replacement, "vib-install.json", session.LEDGER, session.HANDOFF]
+                original = {}
+                for path in paths:
+                    raw = api.read(prepared["prepared_sha"], path).encode("utf-8")
+                    if path in replacement:
+                        self.assertEqual(raw, replacement[path].encode("utf-8"))
+                    original[path] = raw
+                    destination = sandbox / path
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    destination.write_bytes(raw)
+                # The import starts in an isolated interpreter and resolves
+                # only the package actually present in the proposed tree.
+                script = """
+import hashlib
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path.cwd()))
+from tools import checkpoint, session
+assert Path(session.__file__).resolve() == Path("tools/session.py").resolve()
+def read(path):
+    return checkpoint.parse_json(Path(path).read_bytes().decode("utf-8"))
+manifest = read("vib-install.json")
+for path, digest in manifest["package_files_sha256"].items():
+    assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest
+ledger, handoff = read(session.LEDGER), read(session.HANDOFF)
+session.validate_handoff(handoff, ledger)
+assert handoff["history"][0]["disposition"] == "staged"
+assert ledger["issues"][0]["state"] == "bounded_integrated"
+assert len(session.bounded_archive_receipt(handoff["history"][-1], ledger, handoff["history"], 2)) == 1
+handoff["history"][-1]["bounded_receipt"]["schema_version"] = 99
+try:
+    session.validate_handoff(handoff, ledger)
+except ValueError:
+    pass
+else:
+    raise AssertionError("Unsupported receipt version was accepted")
+"""
+                for _ in range(2):
+                    completed = subprocess.run([sys.executable, "-I", "-B", "-c", script], cwd=sandbox,
+                                               capture_output=True, text=True, timeout=30)
+                    self.assertEqual(completed.returncode, 0, completed.stderr)
+                    self.assertEqual({p: (sandbox / p).read_bytes() for p in paths}, original)
+                self.assertEqual(api.ref(install.BRANCH), pin)
+            request = api.request
+
+            def fail_publication(method, path, body=None):
+                if method == "PATCH":
+                    raise install.ApiError(503, method, "upgrade ref")
+                return request(method, path, body)
+
+            with patch.object(api, "request", side_effect=fail_publication):
+                with self.assertRaises(install.ApiError):
+                    lifecycle.upgrade(api, REPO, pin, NEW, apply=True, owner_approved=True)
+            self.assertEqual(api.ref(install.BRANCH), pin)
+            self.assertEqual(session.load(api, REPO, pin)["handoff"], handoff)
             result = lifecycle.upgrade(api, REPO, pin, NEW, apply=True, owner_approved=True)
+            self.assertEqual(result["tree_sha"], prepared["tree_sha"])
             fresh = session.load(api, REPO, result["installed_sha"])
             self.assertEqual(fresh["ledger"], ledger)
             self.assertEqual(fresh["handoff"], handoff)
@@ -317,6 +392,9 @@ class LifecycleTests(unittest.TestCase):
             for path in (session.LEDGER, session.HANDOFF):
                 self.assertEqual(api.git("rev-parse", pin + ":" + path),
                                  api.git("rev-parse", result["installed_sha"] + ":" + path))
+            with self.assertRaisesRegex(ValueError, "advanced"):
+                lifecycle.upgrade(api, REPO, pin, NEW, apply=True, owner_approved=True)
+            self.assertEqual(api.ref(install.BRANCH), result["installed_sha"])
 
     def test_replacement_reader_without_bounded_support_refuses_before_writes(self):
         from test_session import BoundedAcceptanceLifecycleTests
@@ -389,6 +467,37 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(api.ref(install.BRANCH), pin)
         self.assertEqual(api.read(pin, session.HANDOFF), original)
         self.assertEqual(api.ref("main"), api.product)
+
+    def test_active_head_upgrade_refuses_without_touching_staged_or_deferred_records(self):
+        api = self.api
+        ledger, handoff = json.loads(api.ledger), json.loads(api.handoff)
+        ledger["issues"][0]["state"] = "deferred"
+        original = handoff["history"][0]
+        original.update(disposition="deferred", merged_sha=None, decision="Unresolved original fix")
+        staged = copy.deepcopy(original)
+        staged.update(disposition="staged", decision="Separately staged fix")
+        staged["handoff"].update(issue=8, version="v1.0.6.2", pull_request=9)
+        handoff["history"].append(staged)
+        handoff["active"] = {**staged["handoff"], "issue": 120, "version": "v1.0.6.3",
+                             "pull_request": 124}
+        ledger["issues"].extend([
+            {"issue": 8, "version": "v1.0.6.2", "state": "staged", "acceptance": ["Staged work"]},
+            {"issue": 120, "version": "v1.0.6.3", "state": "in_progress", "acceptance": ["Active work"]},
+        ])
+        session.validate_handoff(handoff, ledger)
+        self.change(session.LEDGER, install.render(ledger))
+        pin = self.change(session.HANDOFF, install.render(handoff))
+        for flags, reason in (
+                ({}, "Finish active work"),
+                ({"preserve_staged": True}, "Finish active work"),
+                ({"preserve_deferred": True}, "Finish active work"),
+                ({"preserve_staged": True, "preserve_deferred": True}, "separate explicit mode")):
+            with self.subTest(flags=flags), self.assertRaisesRegex(ValueError, reason):
+                lifecycle.upgrade(api, REPO, pin, NEW, apply=True, owner_approved=True, **flags)
+        self.assertEqual(api.writes, [])
+        self.assertEqual(api.ref(install.BRANCH), pin)
+        self.assertEqual(api.read(pin, session.HANDOFF), install.render(handoff))
+        self.assertEqual(api.read(pin, session.LEDGER), install.render(ledger))
 
     def test_deferred_package_preservation_binding_is_exact_and_idle_only(self):
         import time

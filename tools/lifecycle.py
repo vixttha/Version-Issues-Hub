@@ -234,6 +234,19 @@ def check_code_stack_head_policy(policy,binding):
         raise ValueError("Incident exact package preservation binding required")
     standard.incident_approval(policy)
 
+
+def verify_replacement_reader(files, state):
+    """Exercise the locally reviewed reader only after matching its pinned source."""
+    from tools import gate, standard
+
+    readers = (checkpoint, install, gate, standard, session)
+    for reader in readers:
+        relative = reader.__name__.replace(".", "/") + ".py"
+        if Path(reader.__file__).read_text(encoding="utf-8") != files.get(relative):
+            raise ValueError("Use the exact replacement reader from the reviewed package checkout")
+    session.validate_handoff(state["handoff"], state["ledger"])
+
+
 def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approved=False, prepare_only=False,
             preserve_staged=False, staged_scope_sha256=None, preserve_deferred=False, deferred_policy=None,
             preserve_active_head=False, active_head_policy=None):
@@ -365,6 +378,8 @@ def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approve
         return plan
     if not owner_approved:
         raise ValueError("Explicit owner approval required")
+    if bounded:
+        verify_replacement_reader(new_files, state)
     current(api, state)
     tree = install.require(install.SHA, api.request("POST", prefix + "/git/trees", {
         "base_tree":base_tree, "tree":[{"path":p,"type":"blob","mode":"100644","content":s}

@@ -851,6 +851,9 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
         self.standard = standard
         self.api, self.state = Fake(), state()
         self.api.pre_run["workflow_id"] = 52
+        finished = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 7300))
+        self.api.pre_run.update(run_started_at=finished, updated_at=finished)
+        self.original_pre_run = self.api.pre_run
         self.state["bounded_supported"] = True
         self.exclusion_disabled = True
         self.check = {"run": 123, "attempt": 1, "workflow_id": 52, "job_name": "product",
@@ -901,6 +904,7 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
             if method == "GET" and "/actions/runs/123/attempts/1/jobs" in path:
                 return {"total_count": 1, "jobs": [{"id": 986, "name": "product", "run_id": 123,
                     "run_attempt": 1, "head_sha": CANDIDATE, "status": "completed", "conclusion": "success",
+                    "completed_at": finished,
                     "steps": [{"name": item["steps"][0], "status": "completed",
                                "conclusion": "success" if item != self.exclusion_check or self.exclusion_disabled
                                else "failure"} for item in (self.check, self.scope_check, self.exclusion_check)]}]}
@@ -1066,20 +1070,86 @@ class BoundedAcceptanceLifecycleTests(unittest.TestCase):
         self.assertEqual(result["status"], "BLOCKED")
         self.assertIn("terminal", result["reason"])
 
+    def test_successor_drift_cannot_replace_the_bound_obligation(self):
+        original = self.successor
+        policy = self.post()
+        decision = policy["approval"]["owner_decision"]
+        for update in ({"state": "closed"}, {"number": 249}, {"assignees": [{"login": "someone-else"}]},
+                       {"assignees": [{"login": "owner"}, {"login": "other"}]},
+                       {"body": original["body"] + "\nUpdated"},
+                       {"body": original["body"] + "\n" + original["body"]}):
+            with self.subTest(update=update):
+                self.successor = {**original, **update}
+                with self.assertRaises(ValueError):
+                    session.reconcile(self.api, self.state, 247, decision, policy=policy)
+                self.assertEqual(self.state["handoff"]["history"], [self.archive])
+        self.successor = {**original, "title": "Editorial title change"}
+        _, handoff = session.reconcile(self.api, self.state, 247, decision, policy=policy)
+        self.assertEqual(handoff["history"][-1]["bounded_receipt"]["policy"]["premerge"], self.pre)
+        self.assertEqual(self.api.writes, [])
+
     def test_refuses_premerge_run_rerun_during_actual_main_verification(self):
         policy = self.post()
         request = self.api.request
+        latest = dict(self.original_pre_run)
 
         def rerun(method, path, body=None):
+            if method == "GET" and path.endswith("/actions/runs/123"):
+                return latest
+            if method == "GET" and path.endswith("/actions/runs/123/attempts/2"):
+                raise install.ApiError(404, "GET", "superseding attempt")
             result = request(method, path, body)
             if "/actions/runs/124/attempts/1/jobs?" in path:
-                self.api.pre_run["run_attempt"] = 2
+                latest["run_attempt"] = 2
             return result
 
         self.api.request = rerun
-        with self.assertRaisesRegex(ValueError, "stale"):
+        with self.assertRaises(install.ApiError):
             session.reconcile(self.api, self.state, 247, policy["approval"]["owner_decision"], policy=policy)
         self.assertEqual(self.api.writes, [])
+
+    def test_recovers_only_the_approved_attempt_after_a_postmerge_rerun(self):
+        policy = self.post()
+        request = self.api.request
+        stamp = lambda epoch: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(epoch))
+        later = {**self.original_pre_run, "run_attempt": 2, "conclusion": "failure",
+                 "created_at": stamp(policy["merged_at"] + 1),
+                 "run_started_at": stamp(policy["merged_at"] + 1)}
+
+        def respond(method, path, body=None):
+            if method == "GET" and path.endswith(("/actions/runs/123", "/actions/runs/123/attempts/2")):
+                return later
+            return request(method, path, body)
+
+        self.api.request = respond
+        self.assertEqual(self.evaluate(self.pre)["status"], "BLOCKED")
+        for _ in range(2):
+            ledger, handoff = session.reconcile(self.api, self.state, 247,
+                policy["approval"]["owner_decision"], policy=policy)
+            self.assertEqual(ledger["issues"][0]["state"], "bounded_integrated")
+            self.assertEqual(handoff["history"][0], self.archive)
+            self.assertEqual(handoff["history"][-1]["bounded_receipt"]["policy"]["premerge"], self.pre)
+        self.assertEqual(self.api.writes, [])
+        later["run_started_at"] = stamp(policy["merged_at"])
+        with self.assertRaisesRegex(ValueError, "rerun.*merge"):
+            session.reconcile(self.api, self.state, 247, policy["approval"]["owner_decision"], policy=policy)
+        later["run_started_at"] = stamp(policy["merged_at"] + 1)
+        later["created_at"] = stamp(policy["merged_at"] - 1)
+        with self.assertRaisesRegex(ValueError, "rerun.*merge"):
+            session.reconcile(self.api, self.state, 247, policy["approval"]["owner_decision"], policy=policy)
+        later["created_at"] = stamp(policy["merged_at"] + 1)
+        finished = self.original_pre_run["updated_at"]
+        self.original_pre_run["updated_at"] = stamp(policy["merged_at"] + 1)
+        with self.assertRaisesRegex(ValueError, "approval"):
+            session.reconcile(self.api, self.state, 247, policy["approval"]["owner_decision"], policy=policy)
+        self.assertEqual(self.api.writes, [])
+        self.original_pre_run["updated_at"] = finished
+        decision = policy["approval"]["owner_decision"]
+        ledger, handoff = session.reconcile(self.api, self.state, 247, decision, policy=policy)
+        result = session.save(self.api, self.state, ledger, handoff, apply=True, issue=247,
+                              policy=policy, bounded_approved=True)
+        self.assertEqual(result["status"], "saved")
+        self.assertEqual(len([write for write in self.api.writes if write[0] == "PATCH"]), 1)
 
     def test_refuses_nondeferrable_or_enabled_exclusion(self):
         policy = copy.deepcopy(self.pre)

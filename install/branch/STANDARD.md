@@ -103,6 +103,14 @@ The checkout for these checks must be the actual merge. Reconcile through the
 native session command; publication rechecks the archived scope, both
 approvals, preview and production tree, parents, ancestry, current refs,
 successors and applicable job steps. The actual merge must occur inside the original premerge approval window.
+Premerge review still requires the latest attempt. During postmerge
+reconciliation, the exact approved attempt can survive a later rerun when
+GitHub still returns its successful run and jobs with completion evidence
+dated no later than approval. If superseded, the first subsequent attempt's
+creation and start must both be strictly after the actual merge. Missing
+attempts, unverified chronology and premerge reruns block reconciliation.
+The subsequent attempt supplies chronology only. It cannot supply original
+qualification or replace exact actual-main checks.
 Renew authority explicitly before the affected operation. If unrelated native
 state advanced after premerge review, the postmerge lease may use the new
 canonical revision. VIB verifies descent from the original review revision,
