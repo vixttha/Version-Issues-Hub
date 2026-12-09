@@ -1,4 +1,4 @@
-# Provenistem — v0.0.2.31
+# Provenistem — v0.0.2.32
 
 Provenistem is a portable **Ideas & Features tracker** for any project. Ideas preserve possibilities and decisions; Features track capabilities, implementation and progress. It is not a governance controller, approval system or external evidence verifier.
 
@@ -89,7 +89,7 @@ Only an actual project's release authority can assert shipped versions. The temp
 - [Isolation / threat boundaries](docs/ISOLATION.md)
 - [Provenance and source separation](docs/PROVENANCE.md)
 
-This package's matching manifest identifies its version; neither that version nor a historical baseline is the adopting project's product version. A private GitHub release must refer to the exact 25-file Basic package revision, not the larger development branch.
+This package's matching manifest identifies its version; neither that version nor a historical baseline is the adopting project's product version. An officially authorized distribution must refer to the exact matching Basic, Tools or Full portable profile, not the larger development repository. The .31 published profiles remain available; .32 is a separate maintenance checkpoint and is not an authorization to distribute it.
 
 ## Owner-approved engineering ecosystem laws
 

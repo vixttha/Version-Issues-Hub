@@ -114,7 +114,7 @@ def load_manifest(source, expected_sha256=None):
         raise ValueError("invalid distribution manifest fields")
     if (value["schema"], value["product"], value["version"], value["manifest_path"],
             value["digest_algorithm"]) != (
-            MANIFEST_SCHEMA, "Provenistem", "v0.0.2.31", MANIFEST, "sha256"):
+            MANIFEST_SCHEMA, "Provenistem", "v0.0.2.32", MANIFEST, "sha256"):
         raise ValueError("unsupported distribution manifest identity")
     profiles = value["profiles"]
     if (not isinstance(profiles, dict) or

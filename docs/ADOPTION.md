@@ -1,4 +1,4 @@
-# Provenistem — Standalone adoption guide (v0.0.2.31)
+# Provenistem — Standalone adoption guide (v0.0.2.32)
 
 **Purpose:** track project Ideas & Features and their status/progress, nothing broader. See [the owner-locked product scope](PRODUCT-SCOPE-LOCK.md).
 
@@ -89,7 +89,7 @@ The frozen .21 notice's RS-003/004/005 line numbers refer only to their exact hi
 
 ### Exact revision selection (.25, .26 and .27)
 
-Use the matching planner and manifest for the explicitly authorized exact source, including .31. Earlier .25, .26, .27, .28, .29 and .30 sources retain their own matching planners. Planners and manifests from different revisions are not interchangeable. The 25/28/35 profiles are unchanged. Never use a pre-manifest planner to copy a manifest-bound source; it may omit required paths. The external digest accepts 64 ASCII hexadecimal digits in either case. The optional audit scripts are qualified with Python 3.12; ordinary manual use needs no Python. The planner's checked entrypoint, not direct calls to the internal license notice helper, is the supported path-safety preflight.
+Use the matching planner and manifest for the explicitly authorized exact source, including .32. Earlier .25, .26, .27, .28, .29, .30 and .31 sources retain their own matching planners. Planners and manifests from different revisions are not interchangeable. The 25/28/35 profiles are unchanged. Never use a pre-manifest planner to copy a manifest-bound source; it may omit required paths. The external digest accepts 64 ASCII hexadecimal digits in either case. The optional audit scripts are qualified with Python 3.12; ordinary manual use needs no Python. The planner's checked entrypoint, not direct calls to the internal license notice helper, is the supported path-safety preflight.
 
 ### Existing permanent branches: legacy catalog conversion
 
@@ -104,7 +104,7 @@ This is a manual/agent-assisted route with no automatic writer, no new runtime d
 
 ### When to keep a pin or upgrade
 
-Keep an existing compatible pin when its current capabilities meet host needs and the host is unaffected by corrected behavior. Consider a qualified successor for new installations or relevant corrected behavior. .31 documents the legacy catalog conversion route and preserves the existing record model; .30 refreshed the repository homepage. Compatible existing users do not need to upgrade solely to maintain their records. No new capabilities, schema changes or migrations are introduced. Preview the exact matching manifest and planner, review local differences, preserve canonical records and host customizations, and apply only explicitly authorized changes. The internal notice helper remains unsupported as a standalone safety API. No automatic upgrade or companion product dependency follows.
+Keep an existing compatible pin when its current capabilities meet host needs and the host is unaffected by corrected behavior. Consider a qualified successor for new installations or relevant corrected behavior. .31 documents the legacy catalog conversion route and preserves the existing record model; .30 refreshed the repository homepage. Compatible existing users do not need to upgrade solely to maintain their records. The .32 maintenance checkpoint records verified .31 adoption and publication; no new capabilities or schemas are introduced. The officially published .31 package may remain installed. No migration is required solely because .32 exists. Preview the exact matching manifest and planner, review local differences, preserve canonical records and host customizations, and apply only explicitly authorized changes. The internal notice helper remains unsupported as a standalone safety API. No automatic upgrade or companion product dependency follows.
 
 ## Recovery
 
