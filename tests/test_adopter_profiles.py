@@ -1165,6 +1165,28 @@ class AdopterProfiles(unittest.TestCase):
         self.assert_manifest_blocked(source)
         self.assertEqual(outside.read_bytes(), original)
 
+    def test_026_supported_notice_boundary_blocks_before_guard(self):
+        from unittest.mock import patch
+        outer = self.root / "notice-source"
+        outer.mkdir()
+        source = outer / "source"
+        shutil.copytree(ROOT, source, ignore=shutil.ignore_patterns("__pycache__"))
+        alias = self.root / "notice-alias"
+        try:
+            alias.symlink_to(outer, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(str(exc))
+        try:
+            with patch.object(adopter, "verify_notices", wraps=adopter.verify_notices) as guard:
+                self.assertEqual(len(adopter.verified_candidates(source, "full")), 35)
+                guard.assert_called_once()
+                guard.reset_mock()
+                with self.assertRaisesRegex(ValueError, "linked or reparse managed path"):
+                    adopter.verified_candidates(alias / "source", "full")
+                guard.assert_not_called()
+        finally:
+            alias.unlink()
+
     def test_hardened_source_ancestor_symlink_blocks_before_read(self):
         from unittest.mock import patch
         outer = self.root / "outer"
@@ -1583,6 +1605,140 @@ class AdopterProfiles(unittest.TestCase):
         self.assertFalse((self.root / "absent").exists())
         with self.assertRaisesRegex(ValueError, "source and host destination may not be the same"):
             adopter.plan(ROOT, ROOT / "tools" / "..", "full")
+
+
+
+    def test_rt004_duplicate_namespace_key_blocks_adoption(self):
+        schema = self.host / "ideas/schema/v1/idea.schema.json"
+        raw = b'{"required":["uid"],"required":["id"]}'
+        schema.write_bytes(raw)
+        result = adopter.plan(ROOT, self.host, "full")
+        self.assertEqual(schema.read_bytes(), raw)
+        self.assertFalse(result["writes"])
+        self.assertEqual(result["status"], "NAMESPACE_COLLISION")
+        self.assertEqual(result["entries"], [])
+
+    def test_rt040_auto_profile_wrong_case_optional_roots_block(self):
+        source = self.manifest_fixture()
+        for name in ("tools", "tests"):
+            temporary = source / (name + "-temporary")
+            (source / name).rename(temporary)
+            temporary.rename(source / name.upper())
+        self.assert_manifest_blocked(source, profile="auto")
+
+    def test_rt041_nested_source_and_destination_block(self):
+        source = self.manifest_fixture()
+        nested = source / "docs" / "nested-destination"
+        before = (source / adopter.MANIFEST).read_bytes()
+        for destination in (nested, source.parent):
+            with self.subTest(destination=destination):
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    code = adopter.main([str(destination), "--source", str(source),
+                                         "--profile", "full"])
+                result = json.loads(output.getvalue())
+                self.assertFalse(result["writes"])
+                self.assertEqual(code, 2)
+                self.assertEqual(result["status"], "BLOCKED")
+                self.assertNotIn("entries", result)
+        self.assertFalse(nested.exists())
+        self.assertEqual((source / adopter.MANIFEST).read_bytes(), before)
+        sibling = self.root / "safe-sibling"
+        self.assertEqual(adopter.plan(source, sibling, "full")["status"],
+                         "NEW_DESTINATION")
+        self.assertFalse(sibling.exists())
+
+    def test_rt044_uppercase_external_digest_pin(self):
+        pin = hashlib.sha256((ROOT / adopter.MANIFEST).read_bytes()).hexdigest()
+        lower = adopter.verified_candidates(ROOT, "full", pin)
+        upper = adopter.verified_candidates(ROOT, "full", pin.upper())
+        self.assertEqual(lower, upper)
+        self.assertEqual(len(upper), 35)
+
+
+    def test_rt040_explicit_profiles_wrong_case_optional_roots_block(self):
+        source = self.manifest_fixture()
+        for name in ("tools", "tests"):
+            temporary = source / (name + "-temporary")
+            (source / name).rename(temporary)
+            temporary.rename(source / name.upper())
+        for profile in ("basic", "tools"):
+            with self.subTest(profile=profile):
+                self.assert_manifest_blocked(source, profile=profile)
+
+    def test_028_planner_help_explains_profiles_without_writes(self):
+        import subprocess
+        import sys
+        result = subprocess.run([sys.executable, "-B", str(ROOT / "tools/adopter.py"),
+                                 "--help"], capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for text in ("Read-only plan", "Basic 25", "Tools 28", "Full 35"):
+            self.assertIn(text, " ".join(result.stdout.split()))
+        self.assertEqual(result.stderr, "")
+
+
+    def test_031_schema_less_legacy_catalog_preserves_custom_views_and_records(self):
+        # Synthetic catalog-only shape observed in adopter census; no actual host
+        # record text, private data, license grant or live migration.
+        for section, kind in (("ideas", "idea"), ("features", "feature")):
+            (self.host / section / "schema/v1" / (kind + ".schema.json")).unlink()
+            (self.host / section / "INDEX.md").write_bytes(
+                ("# Custom " + section + " navigation\n").encode("utf-8"))
+        self.put("ideas", self.example("idea"))
+        feature = self.example("feature")
+        feature["idea_ids"] = ["IDEA-000001"]
+        self.put("features", feature)
+        (self.host / "README.md").write_bytes(b"# Host-owned catalog\n")
+        (self.host / "owner.txt").write_bytes(b"preserve local material\n")
+        def snapshot():
+            return {p.relative_to(self.host).as_posix(): p.read_bytes()
+                    for p in self.host.rglob("*") if p.is_file()}
+        before = snapshot()
+        plan = adopter.plan(ROOT, self.host, "basic")
+        self.assertFalse(plan["writes"])
+        self.assertEqual(snapshot(), before)
+        actions = {row["path"]: row["action"] for row in plan["entries"]}
+        for section, kind in (("ideas", "idea"), ("features", "feature")):
+            self.assertEqual(actions[f"{section}/INDEX.md"], "KEEP_HOST")
+            self.assertEqual(actions[f"{section}/schema/v1/{kind}.schema.json"], "ADD")
+        self.assertEqual(actions["README.md"], "REVIEW_LOCAL_DIFFERENCE")
+        self.assertEqual(actions[adopter.MANIFEST], "ADD")
+        # Explicit fixture-only copy of absent paths; never a general upgrader.
+        for path, action in actions.items():
+            if action == "ADD":
+                dest = self.host / path
+                self.assertFalse(dest.exists())
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes((ROOT / path).read_bytes())
+        for path, raw in before.items():
+            self.assertEqual((self.host / path).read_bytes(), raw)
+        self.assertEqual(library.validate(self.host)[0], [])
+        preserved = snapshot()
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(library.run(self.host, "check"), 1)
+        self.assertIn("stale or missing", output.getvalue())
+        self.assertEqual(snapshot(), preserved)
+        for section in ("ideas", "features"):
+            (self.host / section / "LEGACY-INDEX.md").write_bytes(
+                before[f"{section}/INDEX.md"])
+        # Authorized derived-index regeneration only after preserving custom views.
+        self.assertEqual(library.run(self.host, "build"), 0)
+        self.assertEqual(library.run(self.host, "check"), 0)
+        for path, raw in before.items():
+            if path.endswith("/INDEX.md"):
+                self.assertEqual((self.host / path.replace("INDEX.md", "LEGACY-INDEX.md")).read_bytes(), raw)
+            else:
+                self.assertEqual((self.host / path).read_bytes(), raw)
+        stable = snapshot()
+        repeat = adopter.plan(ROOT, self.host, "basic")
+        self.assertEqual(repeat["writes"], False)
+        self.assertEqual(snapshot(), stable)
+        repeated = {row["path"]: row["action"] for row in repeat["entries"]}
+        self.assertEqual(repeated[adopter.MANIFEST], "SAME")
+        self.assertEqual(repeated["README.md"], "REVIEW_LOCAL_DIFFERENCE")
+        self.assertNotIn("ADD", repeated.values())
+        self.assertEqual(library.run(self.host, "build"), 0)
+        self.assertEqual(snapshot(), stable)
 
 
 if __name__ == "__main__":

@@ -4,8 +4,8 @@
     {
       "group": "basic",
       "path": "LIBRARY-AGENT-GUIDE.md",
-      "sha256": "68f4327b8ace5540642d4cecd9ee11d86f786d590126996f28dcba51a74661c8",
-      "size_bytes": 76874
+      "sha256": "812f6db6a046a5c741773d2c128898fcec24c179e31c561599b8cbb5c0707351",
+      "size_bytes": 84459
     },
     {
       "group": "basic",
@@ -34,14 +34,14 @@
     {
       "group": "basic",
       "path": "README.md",
-      "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025",
-      "size_bytes": 33238
+      "sha256": "f6a1d6c05d8fcf097571a9de3eacd922b16635b2eb170c6ecbb562e182a62a82",
+      "size_bytes": 34843
     },
     {
       "group": "basic",
       "path": "docs/ADOPTION.md",
-      "sha256": "955d0ea2aeb76ad4db92da5f1b45db9a2921280d0763ed9a193e33eaa0ace072",
-      "size_bytes": 14438
+      "sha256": "87f7b942deaa5739e52aba0fe3417b6182ff49abb6cd2e0f36b034c3457a4c64",
+      "size_bytes": 26416
     },
     {
       "group": "basic",
@@ -76,8 +76,8 @@
     {
       "group": "basic",
       "path": "docs/PRODUCT-SCOPE-LOCK.md",
-      "sha256": "86d0f224af86bcf602f35e399abe733bc0fe52fdd072a596c926326b43208e42",
-      "size_bytes": 4603
+      "sha256": "792548b23500f345e8157f97e6496d1ead1a18a80fb79789ccd5b98bf28f18e0",
+      "size_bytes": 4691
     },
     {
       "group": "basic",
@@ -148,26 +148,26 @@
     {
       "group": "full",
       "path": "tests/test_adopter_profiles.py",
-      "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131",
-      "size_bytes": 80634
+      "sha256": "31dd186548d3ca28e42e4025e470b6b3a8d2232a6a2adec0f99b2c4c4f074559",
+      "size_bytes": 88674
     },
     {
       "group": "full",
       "path": "tests/test_hardening.py",
-      "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc",
-      "size_bytes": 72581
+      "sha256": "81cb0c166d593464590e4f70997fa36cc0faea385608ff757970074ad3bba465",
+      "size_bytes": 88025
     },
     {
       "group": "full",
       "path": "tests/test_library.py",
-      "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1",
-      "size_bytes": 157156
+      "sha256": "5c1675fd35ed5fe01a9c289ac441feb913c29a39b39eb527d36db442094446f7",
+      "size_bytes": 175754
     },
     {
       "group": "full",
       "path": "tests/test_modularity_contract.py",
-      "sha256": "48d3d16470e8b7bd3267b9129d8c21e937f57ae0d6401b3c5b833d6eb7e70a1a",
-      "size_bytes": 8514
+      "sha256": "2af16447ad5111f26fb8aaf5dd7d9403085c598a2d15f83b4c3a9afa3c390707",
+      "size_bytes": 9865
     },
     {
       "group": "full",
@@ -190,14 +190,14 @@
     {
       "group": "tools",
       "path": "tools/adopter.py",
-      "sha256": "2150dbff7edb1b157ac2c915c8180937dcaa2380ac439f28aa706ffcede176a6",
-      "size_bytes": 18436
+      "sha256": "f567b85e1e977e9d9bba1d18fe8d9cf71ec7a0418ead19b5ee29b4bf79e2f0b8",
+      "size_bytes": 20085
     },
     {
       "group": "tools",
       "path": "tools/library.py",
-      "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871",
-      "size_bytes": 249276
+      "sha256": "2924f91676eac074ab3d45d7bf3aa03835dc84426213878969516c92bfc24d61",
+      "size_bytes": 259504
     },
     {
       "group": "tools",
@@ -214,5 +214,5 @@
     "tools": 28
   },
   "schema": "provenistem/distribution-manifest/v1",
-  "version": "v0.0.2.23"
+  "version": "v0.0.2.31"
 }

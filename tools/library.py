@@ -62,7 +62,7 @@ def schema_issues(spec, where):
         else:
             try:
                 re.compile(spec["pattern"])
-            except re.error:
+            except (re.error, OverflowError):
                 issues.append(f"{where}: invalid pattern")
     props = spec.get("properties", {})
     if not isinstance(props, dict):
@@ -178,9 +178,11 @@ def shape(value, schema, where):
              "integer": lambda x: type(x) is int}
     if kind in types and not types[kind](value):
         return [f"{where}: expected {kind}"]
-    if "const" in schema and (type(value) is not type(schema["const"]) or value != schema["const"]):
+    if "const" in schema and (type(value) is not type(schema["const"]) or
+                              json_identity(value) != json_identity(schema["const"])):
         issues.append(f"{where}: const mismatch")
-    if "enum" in schema and value not in schema["enum"]:
+    if "enum" in schema and not any(json_identity(value) == json_identity(item)
+                                    for item in schema["enum"]):
         issues.append(f"{where}: invalid enum value")
     if isinstance(value, str):
         if len(value) < schema.get("minLength", 0):
@@ -210,13 +212,30 @@ def shape(value, schema, where):
 
 
 def safe_repo_path(value):
-    return (isinstance(value, str) and bool(value) and
+    if not (isinstance(value, str) and value and valid_unicode(value) and
             "\\" not in value and not PurePosixPath(value).is_absolute() and
             not PureWindowsPath(value).drive and
             not PureWindowsPath(value).is_absolute() and
             not any(c in value for c in '<>:"|?*') and
-            not any(ord(c) < 32 or ord(c) == 127 for c in value) and
-            all(p not in ("", ".", "..") for p in value.split("/")))
+            not any(ord(c) < 32 or 127 <= ord(c) <= 159 or
+                    ord(c) in (0x061c, 0x200e, 0x200f) or
+                    0x2028 <= ord(c) <= 0x202e or
+                    0x2066 <= ord(c) <= 0x2069 for c in value)):
+        return False
+    for part in value.split("/"):
+        if not part.strip() or part in (".", "..") or part.endswith((".", " ")):
+            return False
+        # Windows devices remain reserved when followed by an extension.
+        stem = part.split(".", 1)[0].rstrip(" ").upper()
+        if re.fullmatch(r"(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|COM[1-9\u00b9\u00b2\u00b3]|LPT[1-9\u00b9\u00b2\u00b3])", stem):
+            return False
+    return True
+
+def _linked_metadata(info):
+    return (stat.S_ISLNK(info.st_mode) or
+            bool(getattr(info, "st_file_attributes", 0) &
+                 getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)))
+
 
 def inspect_managed_path(path, *, kind="file", allow_missing=False):
     """Inspect a stable local path in lexical ancestor order, without resolving it.
@@ -244,9 +263,7 @@ def inspect_managed_path(path, *, kind="file", allow_missing=False):
             if allow_missing:
                 return None
             raise
-        if (stat.S_ISLNK(info.st_mode) or
-                getattr(info, "st_file_attributes", 0) &
-                getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+        if _linked_metadata(info):
             raise ValueError(f"linked or reparse managed path: {candidate}")
         if candidate != path:
             if not stat.S_ISDIR(info.st_mode):
@@ -316,8 +333,10 @@ def bounded_managed_bytes(path, limit, *, budget=None, label="input"):
 
 def bounded_managed_text(path, limit, *, budget=None, label="input"):
     # Preserve Path.read_text's previous universal-newline behavior.
-    return (bounded_managed_bytes(path, limit, budget=budget, label=label)
-            .decode("utf-8").replace("\r\n", "\n").replace("\r", "\n"))
+    text = bounded_managed_bytes(path, limit, budget=budget, label=label).decode("utf-8").replace("\r\n", "\n")
+    if label in ("schema", "record") and "\r" in text:
+        raise ValueError("bare CR in JSON input")
+    return text.replace("\r", "\n")
 
 
 def read_records(root, section, schema, budget=None):
@@ -332,6 +351,8 @@ def read_records(root, section, schema, budget=None):
             if len(entries) >= MAX_RECORD_FILES:
                 return [f"{section}/records: too many entries"], records
             entries.append(path)
+        if len({path.name.casefold() for path in entries}) != len(entries):
+            return [f"{section}/records: case-colliding record filenames"], records
         entries.sort()
     except ValueError as exc:
         return [f"{section}/records: symlink component is forbidden or unsafe: {exc}"], records
@@ -379,7 +400,63 @@ def read_records(root, section, schema, budget=None):
     return problems, records
 
 
+def core_record_structure(spec):
+    """Retain canonical field types and required fields, not host ID policies.
+
+    Host schemas may extend or constrain records. They may not remove the
+    structural guarantees on which the core semantic checks and views rely.
+    """
+    result = {key: spec[key] for key in ("type", "required") if key in spec}
+    if "properties" in spec:
+        result["properties"] = {key: core_record_structure(child)
+                                for key, child in spec["properties"].items()}
+    if "items" in spec:
+        result["items"] = core_record_structure(spec["items"])
+    return result
+
+
+def canonical_text_issues(value, spec, where):
+    """Reject whitespace-only required canonical text, without changing host extension fields."""
+    if isinstance(value, str):
+        if spec.get("minLength", 0) > 0 and not value.strip():
+            return [f"{where}: canonical text must not be blank"]
+    elif isinstance(value, dict):
+        return [issue for key, child in spec.get("properties", {}).items()
+                if key in value and key != "categories"
+                for issue in canonical_text_issues(value[key], child, f"{where}.{key}")]
+    elif isinstance(value, list) and "items" in spec:
+        return [issue for i, item in enumerate(value)
+                for issue in canonical_text_issues(item, spec["items"], f"{where}[{i}]")]
+    return []
+
+
+def valid_decision_timestamp(value):
+    if not isinstance(value, str) or re.fullmatch(
+            r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", value) is None:
+        return False
+    year, month, day, hour, minute, second = (int(part) for part in re.findall(r"[0-9]+", value))
+    if not (1 <= year <= 9999 and 1 <= month <= 12 and
+            0 <= hour < 24 and 0 <= minute < 60 and 0 <= second < 60):
+        return False
+    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+    days = (31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+    return 1 <= day <= days[month - 1]
+
+
+def _testing_issues(ident, test):
+    """Shared outcome prerequisites; record-specific evidence rules stay separate."""
+    problems = []
+    if test.get("status") == "tested" and (
+        test.get("outcome") not in {"pass", "fail", "mixed", "inconclusive"} or
+        not test.get("refs")):
+        problems.append(f"{ident}: tested without outcome and references")
+    if test.get("status") != "tested" and "outcome" in test:
+        problems.append(f"{ident}: premature testing outcome")
+    return problems
+
+
 def validate(root=ROOT):
+    root = Path(root)
     problems = []
     budget = [MAX_CORE_INPUT_BYTES]
     # Inspect both sections before opening schemas or generated views.
@@ -409,6 +486,8 @@ def validate(root=ROOT):
     for name, spec in (("ideas", idea_schema), ("features", feat_schema)):
         if not within_depth(spec):
             problems.append(f"{name}: schema nesting exceeds {MAX_JSON_DEPTH}")
+        if not valid_unicode(spec):
+            problems.append(f"{name}: schema contains invalid Unicode (unpaired surrogate)")
     if problems:
         return problems, {}, {}
     for path, schema in (("ideas", idea_schema), ("features", feat_schema)):
@@ -421,26 +500,53 @@ def validate(root=ROOT):
     problems.extend(p)
     p, feats = read_records(root, "features", feat_schema, budget)
     problems.extend(p)
+    # Validate semantic prerequisites independently of custom schema policy.
+    # Keep custom safe IDs and extensions supported; never execute semantic
+    # checks against structurally incompatible canonical fields.
+    structure_errors = []
+    for kind, rows in (("idea", ideas), ("feature", feats)):
+        structure = core_record_structure(COMPARE_STANDARD[kind])
+        for ident, row in rows.items():
+            structure_errors.extend(shape(row, structure, ident))
+            structure_errors.extend(canonical_text_issues(row, COMPARE_STANDARD[kind], ident))
+    if structure_errors:
+        return problems + ["unsupported custom catalog structure: " + issue
+                           for issue in structure_errors], ideas, feats
+    problems.extend(_idea_semantic_issues(ideas))
+    problems.extend(_feature_semantic_issues(ideas, feats))
+    return problems, ideas, feats
+
+
+def _idea_semantic_issues(ideas):
+    problems = []
     for ident, row in ideas.items():
+        decision = row.get("decision")
+        if decision is not None and not valid_decision_timestamp(decision["decided_at"]):
+            problems.append(f"{ident}: invalid decision timestamp")
         if row.get("lifecycle_status") in DECISION_STATES and "decision" not in row:
             problems.append(f"{ident}: decision-bearing state without recorded decision")
         if row.get("lifecycle_status") not in DECISION_STATES and "decision" in row:
             problems.append(f"{ident}: premature decision on non-decision state")
         test = row.get("testing") or {}
-        if test.get("status") == "tested" and (
-            test.get("outcome") not in {"pass", "fail", "mixed", "inconclusive"} or
-            not test.get("refs")):
-            problems.append(f"{ident}: tested without outcome and references")
-        if test.get("status") != "tested" and "outcome" in test:
-            problems.append(f"{ident}: premature testing outcome")
+        problems.extend(_testing_issues(ident, test))
         if test.get("status") == "tested" and not row.get("evidence"):
             problems.append(f"{ident}: tested idea without evidence")
+        if (test.get("status") == "tested" and test.get("outcome") == "pass" and
+                not any(ev.get("relation") == "supports" for ev in row.get("evidence", []))):
+            problems.append(f"{ident}: passing idea test without supporting evidence")
         for target in row.get("related_ideas", []):
             if target == ident or target not in ideas:
                 problems.append(f"{ident}: missing or self-linked idea {target}")
         for ev in row.get("evidence", []):
+            if re.fullmatch(r"[a-f0-9]{40}", ev["commit"]) is None:
+                problems.append(f"{ident}: invalid evidence commit format")
             if not safe_repo_path(ev.get("path")):
                 problems.append(f"{ident}: unsafe evidence path")
+    return problems
+
+
+def _feature_semantic_issues(ideas, feats):
+    problems = []
     compatible_states = {
         "proposed": {"not_planned"},
         "planned": {"not_planned", "planned"},
@@ -461,12 +567,7 @@ def validate(root=ROOT):
             if target not in ideas:
                 problems.append(f"{ident}: unresolved idea {target}")
         test = row.get("testing") or {}
-        if test.get("status") == "tested" and (
-            test.get("outcome") not in {"pass", "fail", "mixed", "inconclusive"} or
-            not test.get("refs")):
-            problems.append(f"{ident}: tested without outcome and references")
-        if test.get("status") != "tested" and "outcome" in test:
-            problems.append(f"{ident}: premature testing outcome")
+        problems.extend(_testing_issues(ident, test))
         if test.get("status") == "tested" and not any(
                 e.get("kind") in ("test", "audit") and e.get("source_sha") and
                 e.get("source_path") and e.get("receipt")
@@ -478,12 +579,14 @@ def validate(root=ROOT):
                 not any(e.get("kind") in ("test", "audit") for e in row.get("evidence", []))):
                 problems.append(f"{ident}: unsupported verified claim")
         for ev in row.get("evidence", []):
+            if re.fullmatch(r"[a-f0-9]{40}", ev["source_sha"]) is None:
+                problems.append(f"{ident}: invalid evidence source SHA format")
             if not safe_repo_path(ev.get("source_path")):
                 problems.append(f"{ident}: unsafe evidence path")
-    return problems, ideas, feats
+    return problems
 
 
-def cell(text):
+def legacy_cell(text):
     """Escape record text as plain data inside a GitHub Markdown table."""
     value = (str(text).replace("&", "&amp;").replace("<", "&lt;")
              .replace(">", "&gt;").replace("|", "&#124;")
@@ -492,16 +595,47 @@ def cell(text):
         value = value.replace(ch, "\\" + ch)
     return value
 
-def record_link(ident):
+def _markdown_control(ch):
+    code = ord(ch)
+    return (code < 32 or 127 <= code <= 159 or
+            code in (0x061c, 0x200e, 0x200f) or
+            0x2028 <= code <= 0x202e or 0x2066 <= code <= 0x2069)
+
+
+def _diagnostic_text(value):
+    """Render unsafe terminal controls visibly without changing ordinary text."""
+    return "".join("\\u%04x" % ord(ch) if _markdown_control(ch) else ch
+                   for ch in str(value))
+
+
+def cell(text):
+    """Escape record text and prevent GFM bare autolinks in new views."""
+    value = "".join(ch if not _markdown_control(ch)
+                    else " " if ch in "\r\n" else "\\u%04x" % ord(ch)
+                    for ch in str(text))
+    value = legacy_cell(value)
+    # Encode delimiters only where needed, preserving ordinary punctuation.
+    value = re.sub(r"(?i)(https?):(?=//)", r"\1&#58;", value)
+    value = re.sub(r"(?i)www\.", lambda match: match[0][:-1] + "&#46;", value)
+    return value.replace("@", "&#64;")
+
+
+def _report_plain(value):
+    """Preserve existing report-specific visible C0/DEL escapes."""
+    return cell("".join(ch if ord(ch) >= 32 and ord(ch) != 127 else
+                        f"\\x{ord(ch):02x}" for ch in value))
+
+
+def record_link(ident, *, legacy=False):
     """Only portable, unambiguous filename segments may become Markdown links."""
     if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", ident)
             or PureWindowsPath(ident + ".json").is_reserved()):
         raise ValueError(f"unsafe record ID for clickable navigation: {ident!r}; "
                          "retain the legacy index until the host reviews its identifier policy")
-    return f"[{cell(ident)}](records/{ident}.json)"
+    return f"[{(legacy_cell if legacy else cell)(ident)}](records/{ident}.json)"
 
 
-def index(kind, rows, *, linked=True):
+def index(kind, rows, *, linked=True, legacy=False):
     name = "Ideas" if kind == "ideas" else "Features"
     prefix = "IDEA" if kind == "ideas" else "FEAT"
     singular = "idea" if kind == "ideas" else "feature"
@@ -517,10 +651,11 @@ def index(kind, rows, *, linked=True):
     if size > MAX_INDEX_BYTES:
         raise ValueError("derived index exceeds byte limit")
     for ident, data in sorted(rows.items()):
-        identifier = record_link(ident) if linked else cell(ident)
-        line = (f"| {identifier} | {cell(data.get('title', ''))} | "
-                f"{cell(data.get('lifecycle_status', ''))} | "
-                f"{cell(data.get('implementation_status', ''))} |")
+        render = legacy_cell if legacy else cell
+        identifier = record_link(ident, legacy=legacy) if linked else render(ident)
+        line = (f"| {identifier} | {render(data.get('title', ''))} | "
+                f"{render(data.get('lifecycle_status', ''))} | "
+                f"{render(data.get('implementation_status', ''))} |")
         size += len(line.encode("utf-8", errors="strict")) + 1
         if size > MAX_INDEX_BYTES:
             raise ValueError("derived index exceeds byte limit")
@@ -530,10 +665,12 @@ def index(kind, rows, *, linked=True):
 
 def index_matches(kind, rows, actual):
     """Accept only complete, accurate legacy or clickable renderings."""
-    if actual == index(kind, rows, linked=False):
+    if any(actual == index(kind, rows, linked=False, legacy=legacy)
+           for legacy in (False, True)):
         return True
     try:
-        return actual == index(kind, rows)
+        return any(actual == index(kind, rows, legacy=legacy)
+                   for legacy in (False, True))
     except ValueError:
         # Customized legacy IDs can remain readable without manufacturing unsafe links.
         return False
@@ -652,9 +789,7 @@ def validate_context(root, ideas, features):
             problem(path, f"context inspection failed: {ascii(str(exc))}")
             return False
         # Reject junctions and other Windows reparse points as well as symlinks.
-        linked = stat.S_ISLNK(info.st_mode) or (
-            getattr(info, "st_file_attributes", 0) &
-            getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0))
+        linked = _linked_metadata(info)
         expected = stat.S_ISDIR if directory else stat.S_ISREG
         if linked or not expected(info.st_mode) or (not directory and info.st_nlink > 1):
             problem(path, "linked or wrong-type context entry")
@@ -691,6 +826,13 @@ def validate_context(root, ideas, features):
                         continue
                     folded_entries.add(folded)
                     if not inspect(path):
+                        continue
+                    if path.name == ".gitkeep":
+                        try:
+                            if path.lstat().st_size != 0:
+                                problem(path, "context placeholder must be empty")
+                        except OSError as exc:
+                            problem(path, f"context placeholder inspection failed: {ascii(str(exc))}")
                         continue
                     ident = path.stem
                     if path.suffix != ".md":
@@ -741,10 +883,15 @@ def validate_context(root, ideas, features):
 
 
 def run(root, action):
-    problems, ideas, feats = validate(root)
+    root = Path(root)
+    return _run_validated(root, action, *validate(root))
+
+
+def _run_validated(root, action, problems, ideas, feats):
+    """Render/check indexes using the validation result from this operation."""
     if problems:
         for issue in problems:
-            print("FAIL:", issue)
+            print("FAIL:", _diagnostic_text(issue))
         return 1
     records = {"ideas": ideas, "features": feats}
     if action == "build":
@@ -759,7 +906,7 @@ def run(root, action):
                 print(f"FAIL: {kind}/INDEX.md: invalid Unicode (unpaired surrogate)")
                 return 1
             except ValueError as exc:
-                print(f"FAIL: {kind}/INDEX.md: {exc}")
+                print(f"FAIL: {kind}/INDEX.md: {_diagnostic_text(exc)}")
                 return 1
         problems.extend(replace_indexes(root, encoded))
     else:
@@ -778,26 +925,33 @@ def run(root, action):
                 problems.append(f"{kind}/INDEX.md: index read failed: {exc}")
     if problems:
         for issue in problems:
-            print("FAIL:", issue)
+            print("FAIL:", _diagnostic_text(issue))
         return 1
     print(f"PASS: {len(ideas)} ideas, {len(feats)} features, index {action}; "
           "STRUCTURE ONLY — no external evidence or authority verified")
     return 0
 
 
-def check_context(root):
-    """Opt-in dossier checks before the unchanged ordinary check."""
+def _check_options(root, *, expect_empty=False, context=False):
+    """Validate once; retain empty, context and index check ordering."""
+    root = Path(root)
     problems, ideas, feats = validate(root)
-    if not problems:
-        problems = validate_context(root, ideas, feats)
     if problems:
-        for issue in problems:
-            print("FAIL:", issue)
+        return _run_validated(root, "check", problems, ideas, feats)
+    if expect_empty and (ideas or feats):
+        print("FAIL: starter must contain zero canonical records")
         return 1
-    result = run(root, "check")
-    if result == 0:
+    if context:
+        problems = validate_context(root, ideas, feats)
+    result = _run_validated(root, "check", problems, ideas, feats)
+    if result == 0 and context:
         print("context checked; STRUCTURE ONLY — no dossier claims verified")
     return result
+
+
+def check_context(root):
+    """Opt-in dossier checks before the ordinary index check."""
+    return _check_options(root, context=True)
 
 
 def reconcile(root, title):
@@ -809,7 +963,10 @@ def reconcile(root, title):
     problems, ideas, feats = validate(root)
     if problems:
         for issue in problems:
-            print("FAIL:", issue)
+            print("FAIL:", _diagnostic_text(issue))
+        return 1
+    if ideas.keys() & feats.keys():
+        print("FAIL: ambiguous record ID across Ideas and Features")
         return 1
     rows = {**ideas, **feats}
     def normalized(value):
@@ -899,10 +1056,7 @@ def relationship_markdown(report):
               ("referenced_ideas", "Referenced ideas (related_ideas)"),
               ("referencing_ideas", "Referencing ideas (reverse related_ideas)"))
 
-    def plain(value):
-        # Keep control characters visible as data, never Markdown syntax.
-        return cell("".join(ch if ord(ch) >= 32 and ord(ch) != 127
-                            else f"\\x{ord(ch):02x}" for ch in value))
+    plain = _report_plain
 
     def line(row):
         link = f"[{plain(row['id'])}]({row['path']})"
@@ -992,9 +1146,7 @@ def priority_path(root, path, directory=False, optional=False):
             raise ValueError(f"missing priority input: {path.relative_to(root)}")
         want_dir = i < len(parts) - 1 or directory
         expected = stat.S_ISDIR if want_dir else stat.S_ISREG
-        if (stat.S_ISLNK(info.st_mode) or not expected(info.st_mode) or
-                getattr(info, "st_file_attributes", 0) &
-                getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0) or
+        if (_linked_metadata(info) or not expected(info.st_mode) or
                 (not want_dir and info.st_nlink > 1)):
             raise ValueError(f"linked or wrong-type priority input: {candidate.relative_to(root)}")
     return True
@@ -1024,16 +1176,20 @@ def priority_entries(root, folder):
     return entries
 
 
+def _update_catalog_digest(digest, path, raw):
+    """Frame the same normalized catalog path and bytes for each independent read."""
+    for part in (path.encode("utf-8"), raw):
+        digest.update(len(part).to_bytes(8, "big"))
+        digest.update(part)
+
+
 def priority_catalog(root):
     """Validate and fingerprint a stable host snapshot; not an atomic FS boundary."""
     # Check lexical ancestors before any catalog read. Do not resolve the
     # supplied root first: resolution would conceal a pre-existing link.
     for ancestor in reversed(root.absolute().parents):
         info = ancestor.lstat()
-        if (not stat.S_ISDIR(info.st_mode) or
-                stat.S_ISLNK(info.st_mode) or
-                getattr(info, "st_file_attributes", 0) &
-                getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+        if not stat.S_ISDIR(info.st_mode) or _linked_metadata(info):
             raise ValueError("linked or wrong-type ancestor of priority catalog root")
     files = {}
     for section, singular in (("ideas", "idea"), ("features", "feature")):
@@ -1052,8 +1208,14 @@ def priority_catalog(root):
             folder = context / section
             if priority_path(root, folder, directory=True, optional=True):
                 for path in priority_entries(root, folder):
+                    if path.name == ".gitkeep":
+                        priority_path(root, path)
+                        if path.lstat().st_size != 0:
+                            raise ValueError("context placeholder must be empty")
+                        continue
                     files[path] = MAX_DOSSIER_BYTES
-    # Check bounded regular inputs before the legacy validator reads them.
+    # Preserve strict text preflight across all selected inputs before semantic
+    # validation. This pass has distinct failure ordering and is not a cache.
     for path, limit in files.items():
         priority_bytes(root, path, limit)
     problems, ideas, features = validate(root)
@@ -1061,6 +1223,8 @@ def priority_catalog(root):
         problems = validate_context(root, ideas, features)
     if problems:
         raise ValueError("; ".join(problems))
+    if ideas.keys() & features.keys():
+        raise ValueError("ambiguous record ID across Ideas and Features")
     for ident in list(ideas) + list(features):
         record_link(ident)
     digest = hashlib.sha256()
@@ -1068,11 +1232,8 @@ def priority_catalog(root):
     refs = set()
     for path, limit in sorted(files.items(), key=lambda item: item[0].relative_to(root).as_posix()):
         rel = path.relative_to(root).as_posix()
-        name = rel.encode("utf-8")
         raw = priority_bytes(root, path, limit)
-        for part in (name, raw):
-            digest.update(len(part).to_bytes(8, "big"))
-            digest.update(part)
+        _update_catalog_digest(digest, rel, raw)
         refs.add(rel)
     return {"algorithm": PRIORITY_ALGORITHM, "digest": digest.hexdigest()}, ideas, features, refs
 
@@ -1201,7 +1362,8 @@ def priority_fulfillment(ident, row, idea, features):
             idea["implementation_status"] in ("in_progress", "removed", "not_applicable")):
         return False
     sources = set(row["source_references"])
-    if idea["implementation_status"] == "implemented" and idea["evidence"]:
+    if (idea["implementation_status"] == "implemented" and
+            any(ev.get("relation") == "supports" for ev in idea["evidence"])):
         return True
     for ref in sorted(sources):
         if not ref.startswith("features/records/") or not ref.endswith(".json"):
@@ -1313,8 +1475,7 @@ def priority_report(basis, ideas, features, assessments, weights, freshness, ass
 
 def priority_markdown(report):
     def plain(value):
-        return cell("".join(ch if ord(ch) >= 32 and ord(ch) != 127 else
-                            f"\\x{ord(ch):02x}" for ch in str(value)))
+        return _report_plain(str(value))
     out = ["# Idea prioritization (derived)", "",
            "> Decision support only; review and evidence claims are not authenticated.",
            "", "Current basis: " + report["basis"]["digest"],
@@ -1346,7 +1507,12 @@ def priority_markdown(report):
         out.extend(["", "### " + plain(r["idea_id"]), "",
                     "| Dimension | Assessment | Rationale |", "| --- | --- | --- |"])
         for k in sorted(PRIORITY_REASON_KEYS):
-            value = ", ".join(a["prerequisites"]) or "none" if k == "dependencies" else a[k]
+            if k == "dependencies":
+                value = ", ".join(a["prerequisites"]) or "none"
+                if a["external_blockers"]:
+                    value += "; external blockers: " + ", ".join(a["external_blockers"])
+            else:
+                value = a[k]
             out.append("| " + " | ".join(plain(x) for x in (k, value, a["reasoning"][k])) + " |")
         out.extend(["", "Canonical importance / complexity: " +
                     plain(r["canonical_importance"]) + " / " + plain(r["canonical_complexity"]),
@@ -1679,12 +1845,33 @@ def capture_load(root):
     return doc, hashlib.sha256(raw).hexdigest()
 
 
+def capture_preview_json(value, level=0):
+    """Exact indented JSON preview, including already bounded Decimal tokens."""
+    if isinstance(value, Decimal):
+        token = str(value)
+        parse_decimal(token)
+        return token
+    if isinstance(value, dict) and value:
+        items = [json.dumps(key, ensure_ascii=False) + ": " +
+                 capture_preview_json(child, level + 1) for key, child in value.items()]
+        opening, closing = "{", "}"
+    elif isinstance(value, list) and value:
+        items = [capture_preview_json(child, level + 1) for child in value]
+        opening, closing = "[", "]"
+    else:
+        return json.dumps(value, ensure_ascii=False, allow_nan=False)
+    return (opening + "\n" + ",\n".join("  " * (level + 1) + item for item in items) +
+            "\n" + "  " * level + closing)
+
+
 def capture_record_check(record, schema, section):
     errors = shape(record, schema, record["id"])
+    kind = "idea" if section == "ideas" else "feature"
+    errors.extend(canonical_text_issues(record, COMPARE_STANDARD[kind], record["id"]))
     if errors:
         raise ValueError("; ".join(errors))
     # Exact preview serialization, not a claim about arbitrary future formatting.
-    raw = (json.dumps(record, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    raw = (capture_preview_json(record) + "\n").encode("utf-8")
     if len(raw) > MAX_RECORD_BYTES:
         raise ValueError("oversized projected capture record")
     links = record["related_ideas" if section == "ideas" else "idea_ids"]
@@ -1726,6 +1913,7 @@ def capture_context_change(root, row, target):
 
 def capture_selection(root, doc, ideas, features):
     existing = {**ideas, **features}
+    existing_folded = {ident.casefold() for ident in existing}
     schemas = {}
     for section, singular in (("ideas", "idea"), ("features", "feature")):
         _, text = capture_read(root, root / section / "schema/v1" / (singular + ".schema.json"), MAX_RECORD_BYTES)
@@ -1743,8 +1931,8 @@ def capture_selection(root, doc, ideas, features):
                 raise ValueError("unknown canonical capture candidate")
             if target is not None and op == "no_change" and target not in existing and target not in all_new:
                 raise ValueError("unknown no-change target")
-            if op in {"create_idea", "create_feature"} and target in existing:
-                raise ValueError("capture creation collision")
+            if op in {"create_idea", "create_feature"} and target.casefold() in existing_folded:
+                raise ValueError("capture creation collision (case-insensitive)")
             if op not in {"create_idea", "create_feature", "no_change"}:
                 if row["match_disposition"] == "new" and target not in all_new:
                     raise ValueError("new dossier requires a proposed creation")
@@ -1852,6 +2040,12 @@ def capture_markdown(report):
         lines.extend("    " + line for line in json.dumps(value, ensure_ascii=True, indent=2, sort_keys=True).splitlines())
         lines.append("")
     block(header)
+    global_findings = [d for d in report["diagnostics"] if "item_id" not in d]
+    if global_findings:
+        lines.extend(["## Global findings", ""])
+        for finding in global_findings:
+            lines.append("- " + search_plain(finding.get("message", "Unspecified diagnostic")))
+        lines.append("")
     lines.extend(["## Sources", ""])
     block(report["sources"])
     lines.extend(["## Review overview", "",
@@ -2335,10 +2529,21 @@ def search_report(root, basis, ideas, features, refs, query, offset):
 
 def search_plain(value):
     # Encode punctuation that can form GFM autolinks; escape controls before table rendering.
-    value = "".join(ch if ord(ch) >= 32 and not 127 <= ord(ch) <= 159 and
-                    not 0x2028 <= ord(ch) <= 0x202e and not 0x2066 <= ord(ch) <= 0x2069
+    value = "".join(ch if not _markdown_control(ch)
                     else "\\u%04x" % ord(ch) for ch in str(value))
-    return cell(value).replace(":", "&#58;").replace("@", "&#64;").replace(".", "&#46;").replace("/", "&#47;")
+    return legacy_cell(value).replace(":", "&#58;").replace("@", "&#64;").replace(".", "&#46;").replace("/", "&#47;")
+
+
+def excerpt_text(excerpt):
+    return (("… " if excerpt["truncated_before"] else "") +
+            search_plain(excerpt["text"]) +
+            (" …" if excerpt["truncated_after"] else ""))
+
+
+def dossier_excerpt_lines(row):
+    dossier = row.get("dossier") or {}
+    return ["- " + side + " dossier excerpt: " + excerpt_text(item)
+            for side, item in dossier.get("excerpts", {}).items() if item is not None]
 
 
 def search_markdown(report):
@@ -2370,6 +2575,8 @@ def search_markdown(report):
                 out.append(f"- {search_plain(match['expression'])}: {search_plain(', '.join(match['fields']))}; tier {match['tier']}")
             for field, values in row["filter_matches"].items():
                 out.append(f"- {search_plain(field)}: {search_plain(', '.join(values))}")
+            if row["excerpt"] is not None:
+                out.append("- Excerpt: " + excerpt_text(row["excerpt"]))
     out += ["", "No matching results." if not report["results"] else "Complete structured report (inert data):", ""]
     out += ["    " + line for line in json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True).splitlines()]
     return "\n".join(out) + "\n"
@@ -2564,9 +2771,7 @@ def compare_load(root, side, claimed_sha):
         rows = {**ideas, **features}
         for path in sorted(refs):
             raw = priority_bytes(root, root / path, MAX_DOSSIER_BYTES if path.startswith("context/") else MAX_RECORD_BYTES)
-            for part in (path.encode("utf-8"), raw):
-                digest.update(len(part).to_bytes(8, "big"))
-                digest.update(part)
+            _update_catalog_digest(digest, path, raw)
             files[path] = hashlib.sha256(raw).hexdigest()
             if path.startswith("context/"):
                 ident = Path(path).stem
@@ -3060,6 +3265,7 @@ def compare_markdown(report):
                 out.append(f"- {group} ({'derived' if relation['derived'] else 'stored'}): "
                            f"{relation['added_count']} added, {relation['removed_count']} removed.")
         out.append("- Dossier: " + row["dossier"]["classification"])
+        out.extend(dossier_excerpt_lines(row))
     out += ["", "Complete structured report (inert data):", ""]
     out += ["    " + line for line in json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True).splitlines()]
     return "\n".join(out) + "\n"
@@ -3531,6 +3737,7 @@ def history_markdown(report):
                 if "preview" in val:
                     out.append("  - " + side + ": " + search_plain(val["preview"]) +
                                (" (truncated)" if val["truncated"] else ""))
+        out.extend(dossier_excerpt_lines(row))
         for rec in row.get("recurrence", []):
             out.append(f"- Recurring {rec['projection']}: previously observed at {rec['last_matching_observation']}; not inferred restoration.")
     out += ["", "Complete structured report (inert data):", ""]
@@ -3873,7 +4080,7 @@ def traceability_markdown(report):
             if criteria:
                 out.extend("- " + search_plain(item) for item in criteria)
             else:
-                out.append("- Not disclosed; use --details to include complete criteria.")
+                out.append("- None recorded.")
             refs = row["recorded_status"]["testing"]["references"].get("items", [])
             out += ["", "### Testing references", ""]
             out.extend("- " + search_plain(item) for item in refs) if refs else out.append("- None recorded.")
@@ -4633,18 +4840,29 @@ def project_map(argv):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "project-map":
-        raise SystemExit(project_map(sys.argv[2:]))
-    if len(sys.argv) > 1 and sys.argv[1] == "record-page":
-        raise SystemExit(record_page(sys.argv[2:]))
-    if len(sys.argv) > 1 and sys.argv[1] == "traceability":
-        raise SystemExit(traceability(sys.argv[2:]))
-    if len(sys.argv) > 1 and sys.argv[1] == "history":
-        raise SystemExit(history(sys.argv[2:]))
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["check", "build", "reconcile", "relationships", "prioritize", "capture", "search", "compare"])
+    special = {"project-map": project_map, "record-page": record_page,
+               "traceability": traceability, "history": history}
+    argv = sys.argv[1:]
+    if argv and argv[0] in special:
+        raise SystemExit(special[argv[0]](argv[1:]))
+    # Accept the same explicit root-before-action spelling as core commands.
+    # Do not scan arbitrary option values for command names.
+    root_prefix = 2 if len(argv) >= 2 and argv[0] == "--root" else (
+        1 if argv and argv[0].startswith("--root=") else 0)
+    if root_prefix and len(argv) > root_prefix and argv[root_prefix] in special:
+        raise SystemExit(special[argv[root_prefix]](argv[:root_prefix] + argv[root_prefix+1:]))
+    parser = argparse.ArgumentParser(
+        description=__doc__, allow_abbrev=False,
+        epilog="From the library root: check validates records and indexes; build "
+               "regenerates derived indexes only (authorized writes). "
+               "Find records: reconcile --title EXAMPLE or search --term EXAMPLE. "
+               "Browse: relationships, traceability, record-page, project-map. "
+               "Review: prioritize, capture (proposal only), compare, history. "
+               "All other actions are read-only. See LIBRARY-AGENT-GUIDE.md for "
+               "action examples and docs/ADOPTION.md for recovery.")
+    parser.add_argument("action", choices=["check", "build", "reconcile", "relationships", "prioritize", "capture", "search", "compare", *special])
     parser.add_argument("--root", type=Path, default=None,
-                        help="Existing host-local library root (no writes for check)")
+                        help="Existing host-local library root (default: installed library)")
     parser.add_argument("--expect-empty", action="store_true",
                         help="Check that a starter has zero canonical records")
     parser.add_argument("--title", help="Literal candidate query for reconcile only")
@@ -4654,7 +4872,7 @@ if __name__ == "__main__":
     parser.add_argument("--context", action="store_true",
                         help="Opt in to read-only dossier validation with check")
     parser.add_argument("--basis", action="store_true", help="Current prioritization catalog fingerprint")
-    parser.add_argument("--term", action="append")
+    parser.add_argument("--term", action="append", help="Literal search term (repeatable)")
     parser.add_argument("--phrase", action="append")
     parser.add_argument("--match", choices=["all", "any"])
     parser.add_argument("--field", action="append", choices=SEARCH_FIELDS)
@@ -4665,7 +4883,7 @@ if __name__ == "__main__":
     parser.add_argument("--limit", type=int)
     parser.add_argument("--offset", type=int)
     parser.add_argument("--categories", action="store_true")
-    parser.add_argument("--navigation", action="store_true")
+    parser.add_argument("--navigation", action="store_true", help="Category navigation with search --categories")
     parser.add_argument("--excerpt", action="store_true")
     parser.add_argument("--source-sha")
     parser.add_argument("--expect-basis")
@@ -4686,6 +4904,8 @@ if __name__ == "__main__":
     parser.add_argument("--expect-after-basis")
     parser.add_argument("--expect-comparison")
     args = parser.parse_args()
+    if args.expect_empty and args.action != "check":
+        parser.error("--expect-empty requires check")
     if args.navigation and args.action != "search":
         parser.error("--navigation requires search --categories")
     if args.action == "compare":
@@ -4737,15 +4957,7 @@ if __name__ == "__main__":
     if args.title is not None:
         parser.error("--title requires reconcile")
     root = args.root.absolute()
-    if args.expect_empty:
-        problems, ideas, feats = validate(root)
-        if problems:
-            for issue in problems:
-                print("FAIL:", issue)
-            raise SystemExit(1)
-        if ideas or feats:
-            print("FAIL: starter must contain zero canonical records")
-            raise SystemExit(1)
-    if args.context:
-        raise SystemExit(check_context(root))
+    if args.expect_empty or args.context:
+        raise SystemExit(_check_options(root, expect_empty=args.expect_empty,
+                                        context=args.context))
     raise SystemExit(run(root, args.action))

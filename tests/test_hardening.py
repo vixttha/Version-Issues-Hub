@@ -165,7 +165,14 @@ class HardeningTests(unittest.TestCase):
                             "implementation_status": "not_planned"}
         })
         self.assertNotIn(raw, rendered)
-        self.assertIn(r"\[Click\]\(https://example.invalid\)", rendered)
+        self.assertIn(r"\[Click\]\(https&#58;//example.invalid\)", rendered)
+        self.assertNotIn("https://example.invalid", rendered)
+        rows = {"IDEA-000001": {"title": raw, "lifecycle_status": "captured",
+                                "implementation_status": "not_planned"}}
+        legacy = library.index("ideas", rows, legacy=True)
+        self.assertIn(r"\[Click\]\(https://example.invalid\)", legacy)
+        self.assertTrue(library.index_matches("ideas", rows, legacy))
+        self.assertTrue(library.index_matches("ideas", rows, rendered))
         self.assertIn(r"\*bold\*", rendered)
         self.assertIn("\\" + tick + "code" + "\\" + tick, rendered)
 
@@ -1389,6 +1396,275 @@ class HardeningTests(unittest.TestCase):
             self.assertEqual(library.run(other, "check"), 0)
         finally:
             alias.unlink()
+
+
+    def test_rt006_core_schema_semantics_fail_closed(self):
+        idea_path = self.root / "ideas/schema/v1/idea.schema.json"
+        original = idea_path.read_bytes()
+        spec = json.loads(original)
+        spec["properties"]["testing"] = {"type": "array"}
+        idea_path.write_text(json.dumps(spec), encoding="utf-8")
+        idea = self.example("idea")
+        idea["testing"] = ["synthetic-invalid-testing"]
+        self.write("ideas", idea)
+        errors, _, _ = library.validate(self.root)
+        self.assertTrue(errors, "incompatible canonical testing shape accepted")
+
+    def test_rt013_cross_library_identity_collision_refused(self):
+        self.write("ideas", self.example("idea"))
+        feature_path = self.root / "features/schema/v1/feature.schema.json"
+        spec = json.loads(feature_path.read_bytes())
+        spec["properties"]["id"]["pattern"] = "^IDEA-[0-9]{6}$"
+        feature_path.write_text(json.dumps(spec), encoding="utf-8")
+        feature = self.example("feature")
+        feature["id"] = "IDEA-000001"
+        self.write("features", feature)
+        before = {p: p.read_bytes() for p in self.root.rglob("*.json")}
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertNotEqual(library.reconcile(self.root, "Example"), 0)
+        self.assertEqual({p: p.read_bytes() for p in before}, before)
+
+    def test_rt007_canonical_evidence_sha_rejects_terminal_newline(self):
+        feature = self.example("feature")
+        feature["evidence"] = [{"kind": "other", "claim": "synthetic",
+                                "source_sha": "a" * 40 + "\n",
+                                "source_path": "src/example.py",
+                                "receipt": "synthetic"}]
+        self.write("features", feature)
+        self.assertTrue(library.validate(self.root)[0])
+        feature["evidence"][0]["source_sha"] = "a" * 40
+        self.write("features", feature)
+        self.assertEqual(library.validate(self.root)[0], [])
+
+    def test_rt009_enum_and_const_json_identity(self):
+        for keyword in ("enum", "const"):
+            for good, bad in ((1, True), (0, False), ({"value": 1}, {"value": True})):
+                with self.subTest(keyword=keyword, good=good):
+                    schema = {keyword: [good] if keyword == "enum" else good}
+                    self.assertEqual(library.shape(good, schema, "value"), [])
+                    self.assertTrue(library.shape(bad, schema, "value"))
+        # Retain the existing concrete-type const contract; enum follows
+        # JSON number equality. Do not weaken the standard schema drift gate.
+        from decimal import Decimal
+        self.assertEqual(library.shape(Decimal("1.0"), {"enum": [1]}, "value"), [])
+        self.assertTrue(library.shape(Decimal("1.0"), {"const": 1}, "value"))
+
+    def test_rt010_core_schema_rejects_lone_surrogate(self):
+        path = self.root / "ideas/schema/v1/idea.schema.json"
+        spec = json.loads(path.read_bytes())
+        spec["title"] = "\ud800"
+        path.write_text(json.dumps(spec), encoding="utf-8")
+        self.assertIn("Unicode", " ".join(library.validate(self.root)[0]))
+
+    def test_rt015_build_expect_empty_never_writes(self):
+        import subprocess
+        paths = [self.root / section / "INDEX.md" for section in ("ideas", "features")]
+        for p in paths:
+            p.write_bytes(b"STALE SYNTHETIC INDEX\n")
+        before = [p.read_bytes() for p in paths]
+        result = subprocess.run([sys.executable, "-B", str(ROOT / "tools/library.py"),
+                                 "build", "--root", str(self.root), "--expect-empty"],
+                                capture_output=True, timeout=30)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual([p.read_bytes() for p in paths], before)
+
+    def test_rt027_portable_evidence_path_components(self):
+        for path in (" ", "src/ /file.py", "src/CON.txt", "src/nul",
+                     "src/COM1.txt", "src/LPT9", "src/name.", "src/name ",
+                     "src/ab\u202ename.py", "src/ab\u2066name.py"):
+            with self.subTest(path=path):
+                self.assertFalse(library.safe_repo_path(path))
+        for path in ("src/Example File.md", "src/console.txt", "src/COM10.txt"):
+            with self.subTest(path=path):
+                self.assertTrue(library.safe_repo_path(path))
+
+    def test_rt007_canonical_idea_evidence_and_decision_formats(self):
+        idea = self.example("idea")
+        idea["evidence"] = [{"relation": "supports", "claim": "synthetic",
+                             "repository": "synthetic/repo", "commit": "a" * 40 + "\n",
+                             "path": "src/example.py"}]
+        self.write("ideas", idea)
+        self.assertTrue(library.validate(self.root)[0])
+        idea["evidence"][0]["commit"] = "a" * 40
+        idea.update(lifecycle_status="adopted", decision={
+            "decided_by": "owner", "reason": "Synthetic decision",
+            "decided_at": "2026-01-01T00:00:00Z"})
+        for stamp in ("2026-02-30T00:00:00Z", "2026-01-01T24:00:00Z",
+                      "\u0662\u0660\u0662\u0666-01-01T00:00:00Z",
+                      "2026-01-01T00:00:00Z\n"):
+            with self.subTest(stamp=stamp):
+                idea["decision"]["decided_at"] = stamp
+                self.write("ideas", idea)
+                self.assertTrue(library.validate(self.root)[0])
+        idea["decision"]["decided_at"] = "2024-02-29T23:59:59Z"
+        self.write("ideas", idea)
+        self.assertEqual(library.validate(self.root)[0], [])
+
+
+    def test_rt030_string_root_api_parity(self):
+        self.assertEqual(library.validate(str(self.root)), library.validate(self.root))
+
+    def test_rt030_string_root_run_api_parity(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(library.run(str(self.root), "check"), 0)
+
+    def test_rt016_all_commands_discoverable(self):
+        import subprocess
+        tool = [sys.executable, "-B", str(ROOT / "tools/library.py")]
+        help_result = subprocess.run(tool + ["--help"], capture_output=True, timeout=30)
+        self.assertEqual(help_result.returncode, 0)
+        for name in ("check", "build", "reconcile", "relationships", "prioritize",
+                     "capture", "search", "compare", "history", "traceability",
+                     "record-page", "project-map"):
+            self.assertIn(name.encode("ascii"), help_result.stdout)
+    def test_rt016_root_first_project_map(self):
+        import subprocess
+        tool = [sys.executable, "-B", str(ROOT / "tools/library.py")]
+        first = subprocess.run(tool + ["--root", str(self.root), "project-map", "--format", "json"],
+                               capture_output=True, timeout=30)
+        last = subprocess.run(tool + ["project-map", "--root", str(self.root), "--format", "json"],
+                              capture_output=True, timeout=30)
+        self.assertEqual((first.returncode, last.returncode), (0, 0), first.stderr)
+        self.assertEqual(json.loads(first.stdout), json.loads(last.stdout))
+
+    def test_rt025_abbreviated_flags_refused(self):
+        import subprocess
+        paths = [self.root / section / "INDEX.md" for section in ("ideas", "features")]
+        before = [p.read_bytes() for p in paths]
+        for args in (
+            [str(ROOT / "tools/library.py"), "search", "--root", str(self.root), "--for", "json"],
+            [str(ROOT / "tools/adopter.py"), str(self.root / "absent"), "--source", str(ROOT),
+             "--prof", "full"],
+        ):
+            with self.subTest(tool=args[0]):
+                result = subprocess.run([sys.executable, "-B", *args], capture_output=True, timeout=30)
+                self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertEqual([p.read_bytes() for p in paths], before)
+        self.assertFalse((self.root / "absent").exists())
+
+    def test_rt011_bare_cr_json_rejected_consistently(self):
+        row = self.example("idea")
+        path = self.root / "ideas/records/IDEA-000001.json"
+        path.write_bytes(json.dumps(row, indent=2).replace("\n", "\r").encode("utf-8"))
+        self.assertTrue(library.validate(self.root)[0])
+        with self.assertRaises(ValueError):
+            library.priority_catalog(self.root)
+        path.write_bytes(json.dumps(row, indent=2).replace("\n", "\r\n").encode("utf-8"))
+        self.assertEqual(library.validate(self.root)[0], [])
+        library.priority_catalog(self.root)
+
+    def test_rt008_index_bare_autolinks_and_controls_inert(self):
+        row = self.example("idea")
+        row["title"] = "https://example.invalid www.example.invalid user@example.invalid \x00\x1b\u202e\u2066"
+        rendered = library.index("ideas", {row["id"]: row})
+        for token in ("https://example.invalid", "www.example.invalid", "user@example.invalid",
+                      "\x00", "\x1b", "\u202e", "\u2066"):
+            self.assertNotIn(token, rendered)
+        self.assertIn("[IDEA-000001](records/IDEA-000001.json)", rendered)
+
+
+    def test_026_search_markdown_bidi_controls_are_inert(self):
+        row = self.example("idea")
+        controls = "\u061c\u200e\u200f"
+        row["title"] = "Visible title " + controls
+        row["summary"] = "Visible summary " + controls
+        self.write("ideas", row)
+        args = library.argparse.Namespace(term=None, phrase=None, field=None, filter=None, id=None,
+                                         sort=None, direction=None, categories=False, excerpt=False,
+                                         include_context=False, limit=None, offset=None, expect_basis=None,
+                                         expect_query=None, source_sha=None, match=None, format="markdown")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(library.search(self.root, args, library.argparse.ArgumentParser()), 0)
+        for ch in controls:
+            self.assertNotIn(ch, output.getvalue())
+            self.assertIn("u%04x" % ord(ch), output.getvalue())
+        for ch in controls:
+            self.assertNotIn(ch, library.search_plain(ch))
+    def test_026_markdown_control_policy_boundaries(self):
+        for code in (0, 9, 10, 13, 31, 127, 159, 0x061c, 0x200e, 0x200f,
+                     0x2028, 0x202e, 0x2066, 0x2069):
+            ch = chr(code)
+            with self.subTest(code=code):
+                self.assertNotIn(ch, library.search_plain(ch))
+                self.assertIn("u%04x" % code, library.search_plain(ch))
+                self.assertNotIn(ch, library.cell(ch))
+        for ch in (" ", "~", chr(160), "é", "漢", "🙂", chr(0x206a)):
+            self.assertEqual(library.search_plain(ch), library.legacy_cell(ch))
+        self.assertEqual(library.cell("\r\n"), "  ")
+        self.assertEqual(library._report_plain("\n\x1b\x7f"),
+                         library.cell(r"\x0a\x1b\x7f"))
+
+    def test_026_report_text_context_boundaries(self):
+        value = "Visible \u061c\u200e\u200f"
+        for render in (library.cell, library.search_plain,
+                       library._report_plain, library.record_page_text,
+                       library.project_map_text):
+            with self.subTest(renderer=render.__name__):
+                rendered = render(value)
+                for ch in value[-3:]:
+                    self.assertNotIn(ch, rendered)
+                self.assertIn("Visible", rendered)
+        excerpt = {"text": value, "truncated_before": False, "truncated_after": False}
+        self.assertEqual(library.excerpt_text(excerpt), library.search_plain(value))
+
+
+    def test_027_schema_regex_overflow_controlled_cli(self):
+        import subprocess
+        schema = self.root / "ideas/schema/v1/idea.schema.json"
+        spec = json.loads(schema.read_text(encoding="utf-8"))
+        spec["properties"]["title"]["pattern"] = "a{4294967296}"
+        schema.write_text(json.dumps(spec), encoding="utf-8")
+        result = subprocess.run([sys.executable, "-B", str(ROOT / "tools/library.py"),
+                                 "check", "--root", str(self.root)],
+                                capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("invalid pattern", result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_027_untrusted_diagnostic_controls_are_visible_cli(self):
+        import subprocess
+        row = self.example("idea")
+        controls = "\u001b\u061c\u200e\u200f\u202e"
+        row["unknown_" + controls] = "value"
+        self.write("ideas", row)
+        for flags in (["check"], ["check", "--context"], ["check", "--expect-empty"],
+                      ["reconcile", "--title", "example"]):
+            with self.subTest(flags=flags):
+                result = subprocess.run([sys.executable, "-B", str(ROOT / "tools/library.py"),
+                                         *flags, "--root", str(self.root)],
+                                        capture_output=True, encoding="utf-8", timeout=30)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("unknown field unknown_", result.stdout)
+                for ch in controls:
+                    self.assertNotIn(ch, result.stdout)
+                    self.assertIn("u%04x" % ord(ch), result.stdout)
+                self.assertNotIn("Traceback", result.stderr)
+    def test_027_shared_testing_rules_preserve_diagnostic_order(self):
+        for section, kind in (("ideas", "idea"), ("features", "feature")):
+            row = self.example(kind)
+            row["testing"] = {"status": "tested"}
+            self.write(section, row)
+            problems, _, _ = library.validate(self.root)
+            self.assertTrue(any("tested without outcome and references" in e for e in problems), problems)
+            row["testing"] = {"status": "planned", "outcome": "pass", "refs": ["claim"]}
+            self.write(section, row)
+            problems, _, _ = library.validate(self.root)
+            self.assertTrue(any("premature testing outcome" in e for e in problems), problems)
+            (self.root / section / "records" / (row["id"] + ".json")).unlink()
+
+    def test_027_valid_custom_regex_and_plain_diagnostics(self):
+        schema = self.root / "ideas/schema/v1/idea.schema.json"
+        spec = json.loads(schema.read_text(encoding="utf-8"))
+        spec["properties"]["title"]["pattern"] = "Example:"
+        schema.write_text(json.dumps(spec), encoding="utf-8")
+        row = self.example("idea")
+        self.write("ideas", row)
+        self.assertEqual(library.validate(self.root)[0], [])
+        self.assertEqual(library._diagnostic_text("ordinary café 漢字"), "ordinary café 漢字")
+        for code in (0, 9, 10, 13, 31, 127, 159, 0x061c, 0x200e, 0x200f,
+                     0x2028, 0x202e, 0x2066, 0x2069):
+            self.assertEqual(library._diagnostic_text(chr(code)), "\\u%04x" % code)
 
 
 if __name__ == "__main__":

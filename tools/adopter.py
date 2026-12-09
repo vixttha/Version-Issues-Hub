@@ -100,8 +100,9 @@ def load_manifest(source, expected_sha256=None):
     path = required_file(source, MANIFEST)
     raw = library.bounded_managed_bytes(path, MANIFEST_MAX, label="distribution manifest")
     if expected_sha256 is not None and (
-            not sha256_text(expected_sha256) or
-            hashlib.sha256(raw).hexdigest() != expected_sha256):
+            not isinstance(expected_sha256, str) or
+            re.fullmatch(r"[0-9A-Fa-f]{64}", expected_sha256) is None or
+            hashlib.sha256(raw).hexdigest() != expected_sha256.lower()):
         raise ValueError("expected manifest SHA-256 mismatch or invalid pin")
     try:
         value = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_members)
@@ -113,7 +114,7 @@ def load_manifest(source, expected_sha256=None):
         raise ValueError("invalid distribution manifest fields")
     if (value["schema"], value["product"], value["version"], value["manifest_path"],
             value["digest_algorithm"]) != (
-            MANIFEST_SCHEMA, "Provenistem", "v0.0.2.23", MANIFEST, "sha256"):
+            MANIFEST_SCHEMA, "Provenistem", "v0.0.2.31", MANIFEST, "sha256"):
         raise ValueError("unsupported distribution manifest identity")
     profiles = value["profiles"]
     if (not isinstance(profiles, dict) or
@@ -159,7 +160,9 @@ def verify_managed_directories(source, names):
             if entry.name not in allowed:
                 raise ValueError(f"unexpected managed source entry under {directory.as_posix()}")
     # A case-insensitive filesystem must not accept a misspelled root member.
-    top = {Path(name).parts[0] for name in names}
+    # Include optional managed roots even when their payloads are unselected.
+    # Wrong-case spellings must not silently downgrade automatic detection.
+    top = {Path(name).parts[0] for name in (*payload_groups(), MANIFEST)}
     folded = {name.casefold() for name in top}
     for entry in library.iter_local_entries(source):
         if entry.name.casefold() in folded and entry.name not in top:
@@ -293,7 +296,7 @@ def governance_collision(destination):
                 if len(raw) > library.MAX_RECORD_BYTES:
                     found.append(relative + " (unrecognized oversized schema)")
                 else:
-                    spec = json.loads(raw.decode("utf-8"))
+                    spec = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_members)
                     if isinstance(spec, dict) and (
                         "uid" in spec.get("required", []) or
                         "uid" in spec.get("properties", {}) or
@@ -344,12 +347,29 @@ def verified_plan(source, destination, profile="auto", expected_sha256=None):
                     Path(*destination.parts[:i]), kind="directory",
                     allow_missing=True) is None:
                 raise ValueError("parent traversal after missing destination component")
+        # Resolve only the inspected existing prefix, never the absent suffix.
+        # Parent steps after the first absence were rejected above.
+        for prefix in (*reversed(destination.parents), destination):
+            if library.inspect_managed_path(prefix, kind="directory",
+                                            allow_missing=True) is None:
+                suffix = destination.parts[len(prefix.parent.parts):]
+                destination_resolved = prefix.parent.resolve().joinpath(*suffix)
+                break
+        else:
+            raise ValueError("destination changed during preflight")
+    else:
+        # Both complete paths have passed lexical inspection before resolution.
+        destination_resolved = destination.resolve()
+    source_resolved = source.resolve()
+    if source_resolved == destination_resolved:
+        raise ValueError("source and host destination may not be the same")
+    if (source_resolved.is_relative_to(destination_resolved) or
+            destination_resolved.is_relative_to(source_resolved)):
+        raise ValueError("source and host destination may not overlap")
+    if destination_info is None:
         return {"status": "NEW_DESTINATION", "writes": False,
                 "entries": [{"path": p.as_posix(), "action": "ADD"}
                             for p in verified_candidates(source, profile, expected_sha256)]}
-    # Both complete paths have passed lexical inspection before resolution.
-    if source.resolve() == destination.resolve():
-        raise ValueError("source and host destination may not be the same")
     collision = governance_collision(destination)
     if collision:
         return {"status": "NAMESPACE_COLLISION", "writes": False,
@@ -375,11 +395,15 @@ def verified_plan(source, destination, profile="auto", expected_sha256=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False,
+                                     epilog="Read-only plan; never installs or overwrites. "
+                                            "Basic 25 (manual), Tools 28, Full 35 files. "
+                                            "Use the matching pinned source and manifest. "
+                                            "See docs/ADOPTION.md for recovery.")
     parser.add_argument("destination", type=Path, help="chosen host library directory")
     parser.add_argument("--source", type=Path, default=library.ROOT)
     parser.add_argument("--profile", choices=PROFILES, default="auto",
-                        help="source copy profile (default: detect optional groups)")
+                        help="basic: manual; tools: optional helpers; full: tests; auto: detect groups")
     parser.add_argument("--expect-manifest-sha256", help="trusted exact manifest digest (optional)")
     args = parser.parse_args(argv)
     try:
